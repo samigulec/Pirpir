@@ -1331,3 +1331,41 @@ ara kodlar (ör. "TIA · SAW") kaybolmasın. 12.2'deki düzen (saatler 1. satır
     2. Tarih şeridi (`FlightMatrix`) fiyatları Travelpayouts'un kendi önbellekli 1-yetişkin bagajsız takvim API'sinden gelir;
        canlı kart fiyatıyla eşlenmek yerine dürüst `"Yaklaşık fiyat (1 kişi, bagajsız)"` notuyla etiketlendi.
     3. `src/lib/airlines.ts` tablosunda bulunmayan nadir havayollarında ham IATA kodu basılmaz, yalnızca widget'ın kendi logosu kalır.
+- [13.3] Canlı doğrulama (Claude'un 13.1 & 13.2 düzeltmeleri — `https://www.flypirpir.nl`, gerçek Chrome, `Europe/Amsterdam`):
+
+| Senaryo | Beklenen | Görülen |
+|---|---|---|
+| **1. İki kalkışlı doğrudan URL + yenileme** (`/ara?from=AMS,EIN&to=IST&date=2027-01-15&return=2027-01-22&adults=1`) | Adres `from=AMS,EIN` kalmalı (`flightSearch=` olmamalı), `tpwl-main` yüklenmemeli, yenilemede iki havalimanı korunmalı, 0 konsol hatası | Adres açılışta ve yenilemede aynen `from=AMS,EIN&to=IST&date=2027-01-15&return=2027-01-22&adults=1` kaldı; `script#tpwl-main`: `0`; kutuda `"Amsterdam +1"` görünür (`13-verify-multi-origin.png`); 0 JS/konsol hatası ✓ |
+| **2. Ana sayfadan 2 kalkış → 1'ini silip tek rota** (`/` → Amsterdam + Eindhoven → İstanbul → EIN kaldır) | İlk aramada çoklu kalkış önbellekli liste (`from=AMS,EIN`, `tpwl-main: 0`); EIN silinip aranınca canlı widget açılıp adres `flightSearch=...` olmalı | İlk arama `from=AMS%2CEIN&to=IST&date=2026-12-15&return=2026-12-22&adults=1` (`"Amsterdam +1"`, `tpwl-main: 0`); EIN silinince `/ara?flightSearch=AMS1512IST22121`, `tpwl-main: 1`, 10 canlı kart, 0 JS hatası ✓ |
+| **3. Tek rotalı akışlar (`npm run verify:live`)** | Tarih kayması yok, TR/EN dil eşitleme, bagaj `1→0`, `marker=812756`, `"Seç"` → satıcı, 0 JS hatası | **12/12 geçti**: `AMS0201ADB09011` (TR+EN), TR `"Seçme bilet"` → EN `"Select ticket"`, bagaj `checkedBags=1` ve `1→0` eşit, `marker="812756…"`, `tpwgt.com/wl/redirect`, 0 JS/React hatası ✓ |
+| **4. DE masaüstü `"Aufgabegepäck"`** (`/de/suche?from=AMS&to=AYT&date=2026-12-11&return=2026-12-17&adults=1&checkedBags=1`, 1440 px) | `"Aufgabegepäck"` tek satır ya da Almanca heceyle bölünmüş (`Aufgabege-päck`), `"Aufgabegepäc / k"` olmamalı | `<html lang="de">`, `hyphens-auto` etkin; sol bagaj kartında temiz hecelemeyle `"Aufgabege- / päck"` olarak bölündü (`13-verify-de-baggage.png`), 0 hata ✓ |
+
+- [13.4] Telefonda tekrarlayan havalimanı kodları kaldırıldı, ara aktarma kodları korundu — commit a86cdfd —
+  Değişen dosyalar: `src/components/results/LiveWidget.tsx`, `tests/e2e/live-widget.spec.ts`.
+  - **Neden:** `tpwl-index.js` içindeki rota çizgisi sarmalayıcısında `cardFlightTravelLine` sınıfı `undefined` olduğu için
+    12. turdaki `[class*="Flight-module__cardFlightTravelLine___"] { display: none }` kuralı eşleşmiyordu; bu yüzden
+    mobilde hem saatlerin altında (`cardFlightAirport`) hem `"Direkt uçuş · süre"` altında (`cardFlightTravelLineAirport`)
+    kalkış/varış kodları iki kez görünüyordu (`13-before-mobile-360-en.png`).
+  - **Yapılan:**
+    - `enhanceShadow` içine `markTravelLineTransfers` eklendi (`data-pirpir-has-transfers="1" | "0"`).
+    - `<= 640 px` içinde `cardFlightTravelLineTop`, `cardFlightTravelLineOrigin` ve `cardFlightTravelLineDestination`
+      gizlendi; aktarmasız uçuşta (`has-transfers="0"` / `:not(:has(...Transfer))`) `cardFlightTravelLineAirport` tamamen
+      gizlenir (kalkış/varış kodları yalnızca saatlerin altında kalır). Çok aktarmalı uçuşlarda (`has-transfers="1"`)
+      yalnızca ara aktarma kodları (`IST`, `SAW`, `WAW · TIA · SAW`, `BEG · TIA · SAW`) `·` ayırıcısıyla tek satırda korunur.
+      Masaüstü (`> 640 px`) ve 12.2 mobil düzeni (saatler 1. satır, süre 2. satır, ≥ 12 px kenar boşluğu) bozulmadı.
+  - **Testler & canlı doğrulama (`https://www.flypirpir.nl`, gerçek Chrome, `Europe/Amsterdam`):**
+    - `tests/e2e/live-widget.spec.ts`: sahte DOM gerçek widget'taki sınıfsız sarmalayıcıya eşitlendi; 360/375/390 px TR & EN
+      testi hem direkt (`c1`: rota satırı gizli, yalnızca saatlerin altında `AMS`/`ADB`) hem 2/3 aktarmalı (`c2`: `WAW, SAW`;
+      `c3`: `WAW, TIA, SAW` görünür, kalkış/varış tekrar etmez) kontrolleriyle genişletildi.
+    - `npm run lint` ve `npm run check:messages`: 0 hata.
+    - `npm run e2e` iki derlemede de geçti: `NEXT_PUBLIC_TP_WL_WIDGET_ID=25161` ile (**26/26**, 16.5 sn) ve widget kimliksiz
+      (**26/26**, 16.3 sn).
+    - Canlı 360 / 375 / 390 px (TR `AMS→AYT` direkt + 1 aktarma `IST`, EN `AMS→IST` direkt ve `AMS→ADB` 1 aktarma `SAW` +
+      3 aktarma `WAW · TIA · SAW` / `BEG · TIA · SAW`): tüm genişliklerde 0 tekrar, 0 çakışma, 0 yatay taşma, 0 JS hatası.
+    - Son `npm run verify:live`: **12/12 geçti**.
+    - Ekran görüntüleri: öncesi `docs/ekran/13-before-mobile-360-en.png`; 13.3 doğrulamaları
+      `docs/ekran/13-verify-multi-origin.png`, `docs/ekran/13-verify-de-baggage.png`; 13.4 sonrası
+      `docs/ekran/13-after-mobile-360-tr.png`, `docs/ekran/13-after-mobile-375-tr.png`,
+      `docs/ekran/13-after-mobile-390-tr.png`, `docs/ekran/13-after-mobile-360-en.png`,
+      `docs/ekran/13-after-mobile-375-en.png`, `docs/ekran/13-after-mobile-390-en.png`,
+      `docs/ekran/13-after-mobile-360-multistop.png`.
