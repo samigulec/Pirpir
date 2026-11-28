@@ -1,7 +1,7 @@
 "use client";
 
 import { brand } from "@/config/brand";
-import { isAffiliate, outboundPartner } from "@/config/affiliate";
+import { accountsEnabled, isAffiliate, outboundPartner } from "@/config/affiliate";
 import { useTranslations } from "next-intl";
 import { Pirpir } from "../characters";
 import { CloudShape, Check, Clock, Lock } from "../icons";
@@ -54,7 +54,7 @@ export function HomeHero({
         {isAffiliate() ? (
           <>
             <li className="flex items-center gap-2"><Check className="text-primary" />{t("trust.free")}</li>
-            <li className="flex items-center gap-2"><Clock className="text-primary" />{t("trust.alerts")}</li>
+            {accountsEnabled() && <li className="flex items-center gap-2"><Clock className="text-primary" />{t("trust.alerts")}</li>}
             <li className="flex items-center gap-2"><Lock className="text-primary" />{t("trust.partner", { partner: outboundPartner(), brand: brand.name })}</li>
           </>
         ) : (

@@ -685,6 +685,19 @@ altında hem "Direct flight · süre" satırının altında tekrar ediyor. Tek y
 ara kodlar (ör. "TIA · SAW") kaybolmasın. 12.2'deki düzen (saatler 1. satır, süre 2. satır, kenarda ≥ 12 px) bozulmasın.
 360/375/390 px, TR ve EN ile ekran görüntüsü al (`docs/ekran/13-*.png`) ve testi genişlet.
 
+### 13.5 (CLAUDE YAPTI, bilgi) Hesap ve fiyat alarmı görünümden kaldırıldı — kullanıcı kararı
+Kullanıcı: "profilin bir anlamı kalmadıysa kaldıralım". Bilet satılmadığı için hesap yalnızca fiyat alarmına yarıyordu.
+Alarm düğmesi 10. turda zaten kaldırılmıştı. Tek ayar: `accountsEnabled()` (`src/config/affiliate.ts`). Ortaklık modunda
+kapalı; `NEXT_PUBLIC_ACCOUNTS=1` ile geri açılır. Kapalıyken:
+- başlıkta profil menüsü / "Giriş yap" yok;
+- telefon alt menüsünde "Alarmlar" yok (Ara · Yardım);
+- önbellekli listede kartlardaki favori (kalp) düğmesi yok;
+- ana sayfada "Fiyat alarmı" bölümü, Pırpır'ın alarm ipucu kartı ve güven satırındaki "Fiyat düşünce haber veririz" vaadi yok;
+- `metaDescriptionAff` (7 dil) "fiyat düşünce haber al" yerine "canlı fiyatları karşılaştır".
+Altyapı (Supabase, `/hesap`, `/giris`, alarm kodu) **silinmedi**. Yönetim sayfaları `/giris` ile çalışmaya devam ediyor.
+Test: `affiliate.spec.ts` → "Hesap kapalı…". **Bunları geri ekleme.** Canlıda 13.3 sırasında başlığın ve ana sayfanın bu
+halini de kontrol et.
+
 ---
 
 ## İş günlüğü

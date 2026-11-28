@@ -8,7 +8,7 @@ import { formatDayShort } from "@/lib/dates";
 import { intlLocale } from "@/lib/intl";
 import { searchHref } from "@/lib/search";
 import type { Deal, DealMap } from "@/lib/deals";
-import { isAffiliate } from "@/config/affiliate";
+import { accountsEnabled, isAffiliate } from "@/config/affiliate";
 
 /**
  * Karakter ipuçları. Her kart konusuyla ilgili yere götürür ve altında nereye gideceği yazar: fırsatlar aramaya,
@@ -34,7 +34,7 @@ export async function CharacterTips({ deals, from }: { deals: DealMap; from: str
     { key: "pasi", anchor: "sss-docs", bg: "bg-pink-soft", name: "text-plum-text", art: <Pasi aria-label={tc("pasi")} width={64} height={80} className="flex-none" />, quote: t("pasi.quote") },
     { key: "biletcik", ...(aff ? { anchor: "sss-checkin" } : { href: "/biletlerim" as const }), bg: "bg-green-soft", name: "text-green-text", art: <Biletcik aria-label={tc("biletcik")} width={100} height={65} className="flex-none" />, quote: t(aff ? "biletcik.quoteAff" : "biletcik.quote") },
     { key: "gunes", href: dealHref("AYT", deals.ayt), bg: "bg-sun-softer", name: "text-sun-text", art: <Gunes aria-label={tc("gunes")} width={80} height={80} className="flex-none" />, quote: quote("gunes", deals.ayt), seen: seenNote(deals.ayt) },
-  ];
+  ].filter((tip) => tip.key !== "pirpir" || accountsEnabled()); // Pırpır'ın kartı fiyat alarmına götürür
 
   return (
     <section className="mx-auto flex max-w-page flex-col gap-6 px-4 pt-14 md:px-6 md:pt-[88px]">

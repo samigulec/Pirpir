@@ -7,6 +7,13 @@ export const salesMode = (): SalesMode => (process.env.NEXT_PUBLIC_SALES_MODE ==
 export const isAffiliate = () => salesMode() === "affiliate";
 
 /**
+ * Hesap özellikleri (giriş, profil menüsü, favoriler, alarm sayfası bağlantıları) görünür mü?
+ * Ortaklık modunda kapalı (kullanıcı kararı: bilet satılmadığı için profilin anlamı yok). Altyapı kodda duruyor;
+ * fiyat alarmı geri gelince NEXT_PUBLIC_ACCOUNTS=1 ile açılır. Satış modunda her zaman açık.
+ */
+export const accountsEnabled = () => !isAffiliate() || process.env.NEXT_PUBLIC_ACCOUNTS === "1";
+
+/**
  * Travelpayouts White Label: kendi alt alan adımızda (ör. ucus.flypirpir.nl) canlı Aviasales araması. Tanımlıysa
  * "Fırsata git" oraya gider (canlı fiyat, aynı komisyon). Alan adının CNAME kaydı whitelabel.travelpayouts.com'a gider.
  */

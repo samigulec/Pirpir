@@ -1,7 +1,7 @@
 "use client";
 
 import { brand } from "@/config/brand";
-import { outboundPartner } from "@/config/affiliate";
+import { accountsEnabled, outboundPartner } from "@/config/affiliate";
 import { seenDays } from "@/lib/freshness";
 import { formatDayWithWeekday } from "@/lib/dates";
 import { intlLocale } from "@/lib/intl";
@@ -251,7 +251,7 @@ export function ResultsView({
             cityNames={cityNames}
             badge={!settled ? null : g.key === cheapestKey ? "cheap" : g.key === fastestKey ? "fast" : null}
             favorite={favKeys.has(favoriteKey(g.best.offer))}
-            onFavorite={() => toggleFav(g.best.offer, g.best.price)}
+            onFavorite={accountsEnabled() ? () => toggleFav(g.best.offer, g.best.price) : undefined}
           />
         ))}
 

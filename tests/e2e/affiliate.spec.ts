@@ -18,6 +18,16 @@ function nextMonthDay(day: number): string {
 }
 
 test.describe("Ortaklık modu (sahte Travelpayouts sunucusu)", () => {
+  test("Hesap kapalı (kullanıcı kararı): giriş/profil, alarm bölümü, Pırpır alarm kartı ve alarm vaadi görünmez", async ({ page }) => {
+    await page.goto("/", { waitUntil: "networkidle" });
+    await expect(page.getByRole("button", { name: /Giriş yap|Profil/ })).toHaveCount(0);
+    await expect(page.locator("section#alarm")).toHaveCount(0);
+    await expect(page.locator('a[href="#alarm"]')).toHaveCount(0);
+    await expect(page.getByText("Fiyat düşünce haber veririz")).toHaveCount(0);
+    await page.setViewportSize({ width: 390, height: 844 });
+    await expect(page.getByRole("navigation").filter({ hasText: "Ara" }).getByRole("link", { name: /Alarmlar/ })).toHaveCount(0);
+  });
+
   test("Rota sayfası gerçek aylık grafik, veri olmayan ayda 'Fiyata bak' ve en ucuz tarihleri gösterir", async ({ page }) => {
     const errors = trackErrors(page);
     // Viyana → İstanbul derlemede statik üretilmediği için ortaklık sunucusunda ISR ile sahte Travelpayouts'tan dolar

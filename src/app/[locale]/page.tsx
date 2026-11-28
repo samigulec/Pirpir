@@ -8,6 +8,7 @@ import { CharacterTips } from "@/components/home/CharacterTips";
 import { PopularRoutes } from "@/components/home/PopularRoutes";
 import { Steps } from "@/components/home/Steps";
 import { PriceAlert } from "@/components/home/PriceAlert";
+import { accountsEnabled } from "@/config/affiliate";
 import { Faq } from "@/components/home/Faq";
 import { MobileNav } from "@/components/home/MobileNav";
 import { SiteFooter } from "@/components/SiteFooter";
@@ -51,7 +52,8 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
           <RoutesWithDates routes={market.routes} dates={routeDates} />
         </Suspense>
         <Steps />
-        <PriceAlert defaultFrom={market.from} />
+        {/* Fiyat alarmı hesapla birlikte kapalı (kullanıcı kararı); NEXT_PUBLIC_ACCOUNTS=1 ile geri gelir */}
+        {accountsEnabled() && <PriceAlert defaultFrom={market.from} />}
         <Faq />
       </main>
       <SiteFooter />
