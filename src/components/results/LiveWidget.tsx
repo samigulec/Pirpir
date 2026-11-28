@@ -694,8 +694,42 @@ button:focus-visible, a:focus-visible, input:focus-visible { outline: 3px solid 
     text-align: left !important;
     width: 100% !important;
   }
-  [class*="Flight-module__cardFlightTravelLine___"] {
+  /* 13.4 Mobilde saatlerin altında zaten görünen kalkış/varış kodlarını rota çizgisinde tekrarlama; ara aktarma kodlarını koru */
+  [class*="Flight-module__cardFlightTravelLineTop___"],
+  [class*="Flight-module__cardFlightTravelLineOrigin___"],
+  [class*="Flight-module__cardFlightTravelLineDestination___"] {
     display: none !important;
+  }
+  [class*="Flight-module__cardFlightTravelLineAirport___"][data-pirpir-has-transfers="0"],
+  [class*="Flight-module__cardFlightTravelLineAirport___"]:not(:has([class*="Flight-module__cardFlightTravelLineTransfer___"])) {
+    display: none !important;
+  }
+  [class*="Flight-module__cardFlightTravelLineAirport___"][data-pirpir-has-transfers="1"],
+  [class*="Flight-module__cardFlightTravelLineAirport___"]:has([class*="Flight-module__cardFlightTravelLineTransfer___"]) {
+    display: flex !important;
+    justify-content: flex-start !important;
+    align-items: center !important;
+    flex-wrap: wrap !important;
+    gap: 2px 6px !important;
+    margin-top: 2px !important;
+  }
+  [class*="Flight-module__cardFlightTravelLineTransfer___"] {
+    display: inline-flex !important;
+    align-items: center !important;
+    font-size: 12px !important;
+    font-weight: 700 !important;
+    color: #56607a !important;
+  }
+  [class*="Flight-module__cardFlightTravelLineTransfer___"] [class*="Flight-module__airportCode___"],
+  [class*="Flight-module__cardFlightTravelLineTransfer___"] [class*="Flight-module__differentAirportsText___"] {
+    color: #56607a !important;
+    font-weight: 700 !important;
+  }
+  [class*="Flight-module__cardFlightTravelLineTransfer___"] ~ [class*="Flight-module__cardFlightTravelLineTransfer___"]::before {
+    content: "·";
+    margin-right: 6px;
+    color: #56607a;
+    font-weight: 700;
   }
   [class*="Flight-module__cardFlightTravelDetailMobile___"] {
     grid-column: 1 / -1 !important;
@@ -778,6 +812,16 @@ function localizeWidgetTexts(root: ShadowRoot, l10n: WidgetL10n) {
       if (el.dataset.pirpirL10n !== label) el.dataset.pirpirL10n = label;
     } else if (el.dataset.pirpirL10n) {
       delete el.dataset.pirpirL10n;
+    }
+  });
+}
+
+/** 13.4 Mobilde direkt uçuşta boş rota satırını gizleyip çok aktarmalıda ara kodları koruyabilmek için işaretler. */
+function markTravelLineTransfers(root: ShadowRoot) {
+  root.querySelectorAll<HTMLElement>('[class*="Flight-module__cardFlightTravelLineAirport___"]').forEach((row) => {
+    const hasTransfer = row.querySelector('[class*="Flight-module__cardFlightTravelLineTransfer___"]') !== null ? "1" : "0";
+    if (row.dataset.pirpirHasTransfers !== hasTransfer) {
+      row.dataset.pirpirHasTransfers = hasTransfer;
     }
   });
 }
@@ -967,6 +1011,7 @@ function enhanceShadow(
 
   const processDom = (root: ShadowRoot) => {
     localizeWidgetTexts(root, l10n);
+    markTravelLineTransfers(root);
     syncMatrixVisibility(root);
     hideDuplicateFilterBlocks(root);
     enhanceAirlineLogos(root);

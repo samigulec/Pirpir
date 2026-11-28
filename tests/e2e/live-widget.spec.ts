@@ -281,7 +281,7 @@ const MOCK_WIDGET_SCRIPT = `
                         <span>\${x.dur}</span>
                       </div>
                     </div>
-                    <div class="Flight-module__cardFlightTravelLine___mock">
+                    <div>
                       <div class="Flight-module__cardFlightTravelLineTop___mock">
                         \${x.direct ? "" : '<div class="Flight-module__cardFlightTravelLineTopTransfer___mock"></div>'}
                       </div>
@@ -694,7 +694,7 @@ test.describe("Canlı widget (8.1–12.8)", () => {
     expect(clickState?.selectedCard).toBe("c1");
   });
 
-  test("12.2 & 12.6 Mobil (360, 375, 390 px, TR 24s & EN 12s, 2 yetişkin): saat/süre çakışmaz, kenar boşluğu >= 12px, '2 kişi toplam' notu görünür", async ({ page }) => {
+  test("12.2, 12.6 & 13.4 Mobil (360, 375, 390 px, TR 24s & EN 12s, 2 yetişkin): saat/süre çakışmaz, havalimanı kodları tek yerde kalır, ara aktarma kodları korunur", async ({ page }) => {
     await interceptWidget(page);
 
     for (const width of [360, 375, 390]) {
@@ -713,6 +713,20 @@ test.describe("Canlı widget (8.1–12.8)", () => {
           const arr = card?.querySelector<HTMLElement>('[data-role="flight-arrival-time"]')?.getBoundingClientRect();
           const travel = card?.querySelector<HTMLElement>('[class*="Flight-module__cardFlightTravelTime___"]')?.getBoundingClientRect();
           const cardRect = card?.getBoundingClientRect();
+          const visibleTexts = (els: NodeListOf<HTMLElement> | undefined) =>
+            [...(els ?? [])]
+              .filter((el) => getComputedStyle(el).display !== "none" && el.getBoundingClientRect().width > 0)
+              .map((el) => el.textContent?.trim() ?? "");
+          const inspectCard = (id: string) => {
+            const row = sr?.querySelector<HTMLElement>(`[data-mock-flight-row="${id}"]`);
+            const underTimes = visibleTexts(row?.querySelectorAll<HTMLElement>('[class*="Flight-module__cardFlightAirport___"]'));
+            const lineRow = row?.querySelector<HTMLElement>('[class*="Flight-module__cardFlightTravelLineAirport___"]');
+            const lineHidden = lineRow ? getComputedStyle(lineRow).display === "none" : true;
+            const lineVisibleCodes = lineHidden
+              ? []
+              : visibleTexts(lineRow?.querySelectorAll<HTMLElement>('[data-role="flight-airport-code"]'));
+            return { underTimes, lineHidden, lineVisibleCodes };
+          };
           return {
             overflow: document.documentElement.scrollWidth > window.innerWidth,
             multiPaxAttr: host?.getAttribute("data-multi-pax"),
@@ -721,6 +735,9 @@ test.describe("Canlı widget (8.1–12.8)", () => {
             travelBelowTimes: dep && arr && travel ? travel.top >= Math.max(dep.bottom, arr.bottom) - 1 : false,
             leftPad: dep && cardRect ? Math.round(dep.left - cardRect.left) : -1,
             rightPad: arr && cardRect ? Math.round(cardRect.right - arr.right) : -1,
+            c1: inspectCard("c1"),
+            c2: inspectCard("c2"),
+            c3: inspectCard("c3"),
           };
         });
         expect(m.overflow).toBe(false);
@@ -730,6 +747,11 @@ test.describe("Canlı widget (8.1–12.8)", () => {
         expect(m.travelBelowTimes).toBe(true);
         expect(m.leftPad).toBeGreaterThanOrEqual(12);
         expect(m.rightPad).toBeGreaterThanOrEqual(12);
+        // 13.4 Direkt uçuşta kalkış/varış kodları yalnızca saatlerin altında (rota çizgisi gizli)
+        expect(m.c1).toEqual({ underTimes: ["AMS", "ADB"], lineHidden: true, lineVisibleCodes: [] });
+        // 13.4 Çok aktarmalı uçuşlarda kalkış/varış tekrar etmez, ara kodlar (WAW, TIA, SAW) kaybolmaz
+        expect(m.c2).toEqual({ underTimes: ["AMS", "ADB"], lineHidden: false, lineVisibleCodes: ["WAW", "SAW"] });
+        expect(m.c3).toEqual({ underTimes: ["AMS", "ADB"], lineHidden: false, lineVisibleCodes: ["WAW", "TIA", "SAW"] });
       }
     }
 
