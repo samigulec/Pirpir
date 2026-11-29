@@ -171,6 +171,22 @@
       "gzt": {
         "badge": "Culinaire stop",
         "alt": "Illustratie van Gaziantep: een kasteel met ronde torens, een pistacheboom en een schaal baklava"
+      },
+      "dlm": {
+        "badge": "Turquoise baaien",
+        "alt": "Illustratie van Dalaman: een turquoise lagune, beboste heuvels en een zeilboot"
+      },
+      "szf": {
+        "badge": "Zwarte Zeekust",
+        "alt": "Illustratie van Samsun: de kust van de Zwarte Zee, boulevard en groene heuvels"
+      },
+      "ada": {
+        "badge": "Seyhan en kebab",
+        "alt": "Illustratie van Adana: de stenen boogbrug, de Seyhan-rivier en palmbomen"
+      },
+      "mlx": {
+        "badge": "Abrikozenstreek",
+        "alt": "Illustratie van Malatya: bergtoppen, abrikozenboomgaarden en zon"
       }
     },
     "badges": {
@@ -184,8 +200,9 @@
     "showLess": "Minder tonen",
     "seen": "{time} gevonden",
     "priceFrom": "vanaf {price}",
+    "priceInMonth": "{month}: vanaf {price}",
     "seenDate": "Gezien op {date}",
-    "noteLiveAff": "Prijzen zijn per persoon, retour, gebaseerd op de laagste tarieven die de komende 60 dagen in de Aviasales-cache zijn gezien. Op elke kaart staat wanneer de prijs is gezien; klikken opent live prijzen."
+    "noteLiveAff": "Prijzen zijn per persoon, retour — laagste onlangs geziene tarief. Klik voor live prijzen."
   },
   "tips": {
     "title": "Tips van ons team",

@@ -4,16 +4,15 @@
 // sırayla (her 10 dakikada başka bir tarih) aranır; bulunan fiyatlar fiyat takvimine yazılır ve kartta
 // son saatlerde görülen en ucuz tarih gösterilir. Örnek veri modunda tüm tarihler bir kerede taranır.
 import "server-only";
-import { unstable_cache } from "next/cache";
 import { after } from "next/server";
 import { popularDestinations } from "@/data/mock/home";
 import { toTry, type Rates } from "./currency";
 import { getRates } from "./currency-server";
-import { itemSeenAt } from "./deal-scanner";
 import { publishedDealsForOrigins, type DealRow } from "./deal-store";
 import { dataMode, priceSource, searchFlightsCached } from "./flights";
 import { backgroundRetryIn, inBackground, isSkipped } from "./providers/rate-limit";
-import { airlineName, groupedPrices, type GroupedPriceItem } from "./providers/travelpayouts";
+import { airlineName } from "./providers/travelpayouts";
+import { cachedRouteMonthly, editorialRouteFacts, routeSlugsForCodes, type MonthlyRouteEntry } from "./route-data";
 import { addDays, todayIso, type MultiQuery } from "./search";
 import type { Offer } from "./providers/types";
 import { cheapestWithBags } from "./extras";
@@ -37,9 +36,32 @@ export type Deal = {
   seenAt?: string;
   /** Ortaklık / Aviasales önbelleğinde fiyatın görüldüğü gün (YYYY-MM-DD) */
   seenDate?: string;
+  /** 12 aylık ortaklık önbelleğinden seçilen "en ucuz ay" fiyatı (ör. "Aralık'ta €141'dan") */
+  monthPrice?: boolean;
 };
 
 export type DealMap = Record<string, Deal | null>;
+
+/** Fiyat olmasa bile kartta gösterilebilecek doğrulanmış uçuş bilgileri (uydurma süre içermez). */
+export type RouteFact = {
+  stops?: number;
+  mins?: number;
+  airlines?: string[];
+};
+
+export type RouteFactMap = Record<string, RouteFact | null>;
+
+export type RouteLinkMap = Record<string, { nereden: string; nereye: string }>;
+
+/** Verilen kalkış kodu için katalogda rota sayfası bulunan popüler şehirlerin slug eşleşmesi. */
+export function popularRouteLinks(fromCode: string): RouteLinkMap {
+  const out: RouteLinkMap = {};
+  for (const d of popularDestinations) {
+    const slugs = routeSlugsForCodes(fromCode, d.searchCode);
+    if (slugs) out[d.id] = slugs;
+  }
+  return out;
+}
 
 /**
  * Taranan gezi tarihleri: ilk Cuma en az iki hafta sonra; 8 hafta sonu (Cuma → Pazartesi) ve
@@ -102,8 +124,8 @@ async function mapLimit<T, R>(items: T[], limit: number, fn: (item: T) => Promis
   return out;
 }
 
-// Canlıda/testte Duffel istek sınırını zorlamaz; Travelpayouts `grouped_prices` hafiftir.
-const concurrency = () => (dataMode() === "demo" ? 16 : priceSource() === "travelpayouts" ? 6 : 3);
+// Canlıda/testte Duffel istek sınırını zorlamaz; Travelpayouts aylık önbelleği rota başına tek istektir.
+const concurrency = () => (dataMode() === "demo" ? 16 : priceSource() === "travelpayouts" ? 8 : 3);
 
 // Ayrı bir fırsat önbelleği yok: kart fiyatı her seferinde sonuç sayfasının kullandığı arama önbelleğinden
 // hesaplanır. Böylece karta tıklayınca açılan aramadaki en ucuz fiyat, kartta yazanla aynıdır.
@@ -140,8 +162,8 @@ function cheaper(found: Deal | null, known: KnownPrice | undefined): Deal | null
  * Sayfa en fazla `ms` bekler: o ana kadar bulunanlar döner, kalan aramalar arka planda sürüp önbelleğe yazılır
  * (ilk ziyaretçi birkaç kartta "Fiyatlara bak" görür, sonrakiler fiyatları hemen görür).
  */
-async function withDeadline(keys: string[], run: (key: string) => Promise<Deal | null>, ms: number): Promise<DealMap> {
-  const out: DealMap = {};
+async function withDeadline<T>(keys: string[], run: (key: string) => Promise<T>, ms: number): Promise<Record<string, T>> {
+  const out: Record<string, T> = {};
   const all = mapLimit(keys, concurrency(), async (k) => {
     out[k] = await run(k);
   });
@@ -156,105 +178,147 @@ async function withDeadline(keys: string[], run: (key: string) => Promise<Deal |
 }
 
 const DEADLINE_MS = 9000;
-const TP_HOME_TTL = 2 * 3600; // 2 saat
+/** 16.1: 2 haftadan (14 gün) eski fiyatlar ana sayfada gösterilmez. */
+const MAX_SEEN_AGE_DAYS = 14;
 
-type TpCheapest60d = {
-  priceEur: number;
-  date: string;
-  returnDate: string;
-  stops: number;
-  mins: number;
-  airlines: string[];
-  airports: string[];
-  seenDate?: string;
-};
+const daysBetween = (a: string, b: string) =>
+  Math.round((Date.parse(`${b}T00:00:00Z`) - Date.parse(`${a}T00:00:00Z`)) / 86_400_000);
 
-/** Bugünden sonraki 60 günü (3..60 gün) kapsayan takvim ayları (YYYY-MM). */
-function monthsNext60Days(today: string): string[] {
-  const set = new Set<string>();
-  for (let d = 3; d <= 60; d += 7) set.add(addDays(today, d).slice(0, 7));
-  set.add(addDays(today, 60).slice(0, 7));
-  return [...set].sort();
+function isFreshSeenDate(seenAt: string | null | undefined, today: string): seenAt is string {
+  if (!seenAt || !/^\d{4}-\d{2}-\d{2}$/.test(seenAt)) return false;
+  const age = daysBetween(seenAt, today);
+  return age >= -1 && age <= MAX_SEEN_AGE_DAYS;
 }
 
-async function fetchTpCheapest60d(origin: string, destination: string): Promise<TpCheapest60d | null> {
-  const today = todayIso();
-  const minDate = addDays(today, 3);
-  const maxDate = addDays(today, 60);
-  const months = monthsNext60Days(today);
+/** Gerçek Travelpayouts aylık kayıtlarından yalnızca doğrulanmış uçuş bilgilerini çıkarır (uydurma süre yok). */
+function factsFromMonthlyEntries(entries: MonthlyRouteEntry[]): RouteFact | null {
+  if (!entries.length) return null;
+  const withTransfers = entries.filter((e) => typeof e.transfers === "number");
+  const hasDirect = withTransfers.some((e) => e.transfers === 0);
+  const stops = hasDirect
+    ? 0
+    : withTransfers.length
+      ? Math.min(...withTransfers.map((e) => e.transfers!))
+      : undefined;
 
-  const settled = await Promise.allSettled(
-    months.map((m) =>
-      groupedPrices({
-        origin,
-        destination,
-        departureAt: m,
-        returnAt: m,
-        groupBy: "departure_at",
-        minTripDuration: 2,
-        maxTripDuration: 10,
-      }),
-    ),
-  );
+  const durPool = hasDirect ? entries.filter((e) => e.transfers === 0) : entries;
+  const validDurs = durPool
+    .map((e) => e.durationTo)
+    .filter((d): d is number => typeof d === "number" && d >= 35);
+  const mins = validDurs.length ? Math.min(...validDurs) : undefined;
 
-  const valid: GroupedPriceItem[] = [];
-  for (const r of settled) {
-    if (r.status !== "fulfilled") continue;
-    for (const item of Object.values(r.value)) {
-      if (!item || typeof item.price !== "number" || item.price <= 0 || !item.departure_at || !item.return_at) continue;
-      const dep = item.departure_at.slice(0, 10);
-      const ret = item.return_at.slice(0, 10);
-      if (dep < minDate || dep > maxDate || ret <= dep) continue;
-      valid.push(item);
-    }
+  const counts = new Map<string, number>();
+  for (const e of entries) {
+    if (!e.airline) continue;
+    const name = airlineName(e.airline);
+    if (name) counts.set(name, (counts.get(name) ?? 0) + 1);
   }
-  if (!valid.length) return null;
+  const airlines = [...counts.entries()]
+    .sort((a, b) => b[1] - a[1])
+    .slice(0, 3)
+    .map(([name]) => name);
 
-  valid.sort((a, b) => a.price - b.price || (a.transfers ?? 9) - (b.transfers ?? 9) || a.departure_at.localeCompare(b.departure_at));
-  const best = valid[0];
-  const airlines = [...new Set(valid.slice(0, 8).map((x) => (x.airline ? airlineName(x.airline) : "")).filter(Boolean))].slice(0, 3);
-  const airports = [...new Set(valid.slice(0, 8).map((x) => x.destination_airport || destination).filter(Boolean))].slice(0, 3);
-  const seen = itemSeenAt(best);
-
+  if (stops === undefined && mins === undefined && airlines.length === 0) return null;
   return {
-    priceEur: best.price,
-    date: best.departure_at.slice(0, 10),
-    returnDate: best.return_at!.slice(0, 10),
-    stops: typeof best.transfers === "number" ? best.transfers : 0,
-    mins: typeof best.duration_to === "number" && best.duration_to > 0 ? best.duration_to : 0,
-    airlines,
-    airports: airports.length ? airports : [destination],
-    seenDate: seen ?? undefined,
+    ...(stops !== undefined ? { stops } : {}),
+    ...(mins !== undefined ? { mins } : {}),
+    ...(airlines.length ? { airlines } : {}),
   };
 }
 
-const cachedTpCheapest60d = unstable_cache(fetchTpCheapest60d.bind(null), ["tp-home-60d-v1"], { revalidate: TP_HOME_TTL });
-
-async function tpDealFor(from: string[], to: string, fallbackAirport: string, rates: Rates): Promise<Deal | null> {
+/**
+ * 16.1 + 16.2: Rota sayfalarıyla aynı 12 aylık Travelpayouts önbelleğinden (`cachedRouteMonthly`)
+ * hem en ucuz taze ayı (seenAt ≤ 14 gün, gidiş +3..+365 gün) hem de gerçek uçuş bilgisini üretir.
+ */
+async function tpMonthlyFor(
+  from: string[],
+  to: string,
+  fallbackAirport: string,
+  rates: Rates,
+): Promise<{ deal: Deal | null; fact: RouteFact | null }> {
   const dest = to.replace(/^city:/, "");
   const origins = [...new Set(from.map((c) => c.replace(/^city:/, "")))].filter((o) => o && o !== dest);
-  if (!origins.length) return null;
-  const settled = await Promise.allSettled(origins.map((o) => cachedTpCheapest60d(o, dest)));
-  const hits = settled
-    .filter((r): r is PromiseFulfilledResult<TpCheapest60d | null> => r.status === "fulfilled" && !!r.value)
-    .map((r) => r.value!);
-  if (!hits.length) return null;
-  hits.sort((a, b) => a.priceEur - b.priceEur);
-  const best = hits[0];
+  if (!origins.length) return { deal: null, fact: null };
+
+  const settled = await Promise.allSettled(origins.map((o) => cachedRouteMonthly(o, dest)));
+  const allEntries: MonthlyRouteEntry[] = [];
+  for (const r of settled) {
+    if (r.status === "fulfilled" && r.value) {
+      allEntries.push(...Object.values(r.value));
+    }
+  }
+
+  const fact = factsFromMonthlyEntries(allEntries) ?? editorialRouteFacts(origins[0], dest);
+
+  const today = todayIso();
+  const minDate = addDays(today, 3);
+  const maxDate = addDays(today, 365);
+
+  const eligible = allEntries.filter(
+    (e) =>
+      typeof e.priceEur === "number" &&
+      e.priceEur > 0 &&
+      e.date >= minDate &&
+      e.date <= maxDate &&
+      !!e.returnDate &&
+      e.returnDate > e.date &&
+      isFreshSeenDate(e.seenAt, today),
+  );
+
+  if (!eligible.length) return { deal: null, fact };
+
+  eligible.sort(
+    (a, b) => a.priceEur - b.priceEur || (a.transfers ?? 9) - (b.transfers ?? 9) || a.date.localeCompare(b.date),
+  );
+  const best = eligible[0];
+
+  const airlines = [
+    ...new Set(
+      [best, ...eligible.slice(1, 8)]
+        .map((x) => (x.airline ? airlineName(x.airline) : ""))
+        .filter(Boolean),
+    ),
+  ].slice(0, 3);
+
+  const airports = [
+    ...new Set(
+      [best, ...eligible.slice(1, 8)]
+        .map((x) => x.destinationAirport || dest)
+        .filter(Boolean),
+    ),
+  ].slice(0, 3);
+
+  const bestMins = typeof best.durationTo === "number" && best.durationTo >= 35 ? best.durationTo : (fact?.mins ?? 0);
+
   return {
-    price: toTry(best.priceEur, "EUR", rates),
-    date: best.date,
-    returnDate: best.returnDate,
-    stops: best.stops,
-    mins: best.mins,
-    airlines: best.airlines,
-    airports: best.airports.length ? best.airports : [fallbackAirport],
-    seenDate: best.seenDate,
+    deal: {
+      price: toTry(best.priceEur, "EUR", rates),
+      date: best.date,
+      returnDate: best.returnDate!,
+      stops: typeof best.transfers === "number" ? best.transfers : (fact?.stops ?? 0),
+      mins: bestMins,
+      airlines: airlines.length ? airlines : (fact?.airlines ?? []),
+      airports: airports.length ? airports : [fallbackAirport],
+      seenDate: best.seenAt!,
+      monthPrice: true,
+    },
+    fact,
   };
 }
 
-/** Popüler uçuş kartları için seçilen kalkış yerlerinden fırsatlar. Yayınlanmış fırsatlar önceliklidir; yoksa ortaklık modunda 60 günlük `groupedPrices`. */
-export async function getDestinationDeals(from: string[], deadlineMs = DEADLINE_MS): Promise<DealMap> {
+async function tpDealFor(from: string[], to: string, fallbackAirport: string, rates: Rates): Promise<Deal | null> {
+  return (await tpMonthlyFor(from, to, fallbackAirport, rates)).deal;
+}
+
+/**
+ * Popüler uçuş kartları için seçilen kalkış yerlerinden fırsatlar + doğrulanmış uçuş bilgileri.
+ * Yayınlanmış fırsatlar önceliklidir (seen_at ≤ 14 gün); yoksa ortaklık modunda rota sayfalarıyla
+ * paylaşılan 12 aylık `cachedRouteMonthly` önbelleği kullanılır.
+ */
+export async function getDestinationDealsWithMeta(
+  from: string[],
+  deadlineMs = DEADLINE_MS,
+): Promise<{ deals: DealMap; meta: RouteFactMap }> {
   const list = popularDestinations.map((d, i) => ({
     id: d.id as string,
     code: d.code,
@@ -265,25 +329,35 @@ export async function getDestinationDeals(from: string[], deadlineMs = DEADLINE_
 
   const src = priceSource();
   const rates = src !== "demo" ? await getRates() : undefined;
+  const today = todayIso();
 
-  // Yayınlanmış fırsat motoru kayıtları (yalnızca gerçek modda)
+  // Yayınlanmış fırsat motoru kayıtları (yalnızca gerçek modda ve 14 gün kuralına uyanlar)
   const publishedMap = new Map<string, Deal>();
   if (src !== "demo" && rates) {
     const pubRows = await publishedDealsForOrigins(from).catch((): DealRow[] => []);
     for (const d of list) {
       const destCodes = new Set([d.code, d.to.replace(/^city:/, ""), ...d.airports]);
-      const match = pubRows.find((r) => destCodes.has(r.destination) && r.return_date);
+      const match = pubRows.find(
+        (r) =>
+          destCodes.has(r.destination) &&
+          r.return_date &&
+          r.return_date > r.depart &&
+          r.depart >= addDays(today, 3) &&
+          isFreshSeenDate(r.seen_at, today),
+      );
       if (match && match.return_date) {
+        const ed = editorialRouteFacts(from[0], d.to);
         publishedMap.set(d.id, {
           dealId: match.id,
           price: toTry(match.price_eur, "EUR", rates),
           date: match.depart,
           returnDate: match.return_date,
-          stops: match.transfers ?? 0,
-          mins: 0,
-          airlines: match.airline ? [airlineName(match.airline)] : [],
+          stops: match.transfers ?? ed?.stops ?? 0,
+          mins: ed?.mins ?? 0,
+          airlines: match.airline ? [airlineName(match.airline)] : (ed?.airlines ?? []),
           airports: [match.destination],
           seenDate: match.seen_at ?? undefined,
+          monthPrice: true,
         });
       }
     }
@@ -292,19 +366,32 @@ export async function getDestinationDeals(from: string[], deadlineMs = DEADLINE_
   const remaining = list.filter((d) => !publishedMap.has(d.id));
   const byId = new Map(remaining.map((d) => [d.id, d]));
 
-  // Ortaklık modunda (Travelpayouts): yayınlanmış fırsat olmayan her hedef için önümüzdeki 60 günün en ucuz günü (`groupedPrices`)
+  // Ortaklık modunda (Travelpayouts): paylaşılan 12 aylık önbellekten hem fiyat hem uçuş bilgisi
   if (src === "travelpayouts" && rates) {
     const tpFound = remaining.length
       ? await withDeadline(
           [...byId.keys()],
           (id) => {
             const item = byId.get(id)!;
-            return tpDealFor(from, item.to, item.code, rates);
+            return tpMonthlyFor(from, item.to, item.code, rates);
           },
           deadlineMs,
         )
       : {};
-    return Object.fromEntries(list.map((d) => [d.id, publishedMap.get(d.id) ?? tpFound[d.id] ?? null]));
+    const deals: DealMap = {};
+    const meta: RouteFactMap = {};
+    for (const d of list) {
+      const pub = publishedMap.get(d.id);
+      if (pub) {
+        deals[d.id] = pub;
+        meta[d.id] = editorialRouteFacts(from[0], d.to);
+      } else {
+        const hit = tpFound[d.id];
+        deals[d.id] = hit?.deal ?? null;
+        meta[d.id] = hit?.fact ?? editorialRouteFacts(from[0], d.to);
+      }
+    }
+    return { deals, meta };
   }
 
   const [found, known] = remaining.length
@@ -314,12 +401,18 @@ export async function getDestinationDeals(from: string[], deadlineMs = DEADLINE_
       ])
     : [{}, {} as Record<string, KnownPrice>];
 
-  return Object.fromEntries(
-    list.map((d) => [
-      d.id,
-      publishedMap.get(d.id) ?? cheaper(found[d.id] ?? null, known[routeKey({ from, to: [d.to] })]),
-    ]),
-  );
+  const deals: DealMap = {};
+  const meta: RouteFactMap = {};
+  for (const d of list) {
+    deals[d.id] = publishedMap.get(d.id) ?? cheaper(found[d.id] ?? null, known[routeKey({ from, to: [d.to] })]);
+    meta[d.id] = editorialRouteFacts(from[0], d.to);
+  }
+  return { deals, meta };
+}
+
+/** Popüler uçuş kartları için seçilen kalkış yerlerinden fırsatlar. */
+export async function getDestinationDeals(from: string[], deadlineMs = DEADLINE_MS): Promise<DealMap> {
+  return (await getDestinationDealsWithMeta(from, deadlineMs)).deals;
 }
 
 /**

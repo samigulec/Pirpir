@@ -8,22 +8,27 @@ import { MobileDeal } from "./MobileDeal";
 import { PopularFlights } from "./PopularFlights";
 import type { AirportValue } from "./AirportField";
 import type { PopularDestination } from "@/data/mock/home";
-import type { DealMap } from "@/lib/deals";
+import type { DealMap, RouteFactMap, RouteLinkMap } from "@/lib/deals";
+
+type DealsPayload = { deals: DealMap; meta: RouteFactMap };
 
 /**
  * Arama kutusu ile "… çıkışlı" başlığı aynı "Nereden" değerini paylaşır; kartların fiyatları da o yerden.
- * Fiyatlar sayfayı bekletmez: sunucu sayfayı hemen gönderir, `deals` sözü (Promise) hazır olunca kartlar dolar.
+ * Fiyatlar sayfayı bekletmez: sunucu sayfayı hemen gönderir, `dealsWithMeta` sözü (Promise) hazır olunca kartlar dolar.
  */
 export function HomeView({
   destinations,
-  deals,
+  dealsWithMeta,
+  routeLinks,
   live,
   defaults,
   defaultFrom: DEFAULT_FROM,
 }: {
   destinations: PopularDestination[];
-  /** `defaultFrom` çıkışlı fırsatlar (sunucuda hesaplanır, akışla gelir) */
-  deals: Promise<DealMap>;
+  /** `defaultFrom` çıkışlı fırsatlar ve uçuş bilgileri (sunucuda hesaplanır, akışla gelir) */
+  dealsWithMeta: Promise<DealsPayload>;
+  /** `defaultFrom` çıkışlı katalog rota bağlantıları */
+  routeLinks: RouteLinkMap;
   live: boolean;
   defaults: { today: string };
   /** Ziyaretçinin ülkesine göre kalkış yeri; varış boş başlar (herkese aynı şehri önermeyelim) */
@@ -46,52 +51,74 @@ export function HomeView({
         defaults={defaults}
         afterHero={
           <Suspense fallback={<MobileDeal deal={null} from={fromCodes} />}>
-            <MobileDealFrom deals={deals} from={fromCodes} />
+            <MobileDealFrom dealsWithMeta={dealsWithMeta} from={fromCodes} />
           </Suspense>
         }
       />
-      <Suspense fallback={<PopularFlights {...flights} deals={{}} loading />}>
-        <LiveFlights {...flights} initial={deals} defaultFrom={DEFAULT_FROM} />
+      <Suspense fallback={<PopularFlights {...flights} deals={{}} meta={{}} routeLinks={routeLinks} loading />}>
+        <LiveFlights {...flights} initial={dealsWithMeta} initialRouteLinks={routeLinks} defaultFrom={DEFAULT_FROM} />
       </Suspense>
     </>
   );
 }
 
-function MobileDealFrom({ deals, from }: { deals: Promise<DealMap>; from: string[] }) {
-  return <MobileDeal deal={use(deals).fco ?? null} from={from} />;
+function MobileDealFrom({ dealsWithMeta, from }: { dealsWithMeta: Promise<DealsPayload>; from: string[] }) {
+  return <MobileDeal deal={use(dealsWithMeta).deals.fco ?? null} from={from} />;
 }
 
 /** Popüler uçuş kartları: sunucudan gelen fiyatlarla başlar, kalkış yeri değişince o yer için yeniden alınır. */
 function LiveFlights({
   initial,
+  initialRouteLinks,
   defaultFrom: DEFAULT_FROM,
   ...props
-}: Omit<ComponentProps<typeof PopularFlights>, "deals" | "loading"> & { initial: Promise<DealMap>; defaultFrom: string }) {
+}: Omit<ComponentProps<typeof PopularFlights>, "deals" | "meta" | "routeLinks" | "loading"> & {
+  initial: Promise<DealsPayload>;
+  initialRouteLinks: RouteLinkMap;
+  defaultFrom: string;
+}) {
   const first = use(initial);
   const key = props.fromCodes.join(",");
-  const [loaded, setLoaded] = useState({ key: DEFAULT_FROM, deals: first });
+  const [loaded, setLoaded] = useState({
+    key: DEFAULT_FROM,
+    deals: first.deals,
+    meta: first.meta,
+    routeLinks: initialRouteLinks,
+  });
 
-  // Sunucunun süresi içinde bitmeyen kartlar tamamlanır, diğerleri arama önbelleğinin güncel fiyatıyla
-  // eşitlenir (karta tıklayınca açılan aramadaki fiyatla aynı olsun).
+  // Sunucunun süresi içinde bitmeyen kartlar tamamlanır, diğerleri paylaşılan önbelleğin güncel fiyatıyla eşitlenir.
   useEffect(() => {
     fetch(`/api/deals?from=${encodeURIComponent(DEFAULT_FROM)}`)
       .then((r) => (r.ok ? r.json() : null))
-      .then((res: { deals: DealMap } | null) => {
-        if (res) setLoaded((l) => (l.key === DEFAULT_FROM ? { key: l.key, deals: { ...l.deals, ...stripNulls(res.deals) } } : l));
+      .then((res: { deals: DealMap; meta?: RouteFactMap; routeLinks?: RouteLinkMap } | null) => {
+        if (res) {
+          setLoaded((l) =>
+            l.key === DEFAULT_FROM
+              ? {
+                  key: l.key,
+                  deals: { ...l.deals, ...stripNulls(res.deals) },
+                  meta: { ...l.meta, ...(res.meta ? stripNulls(res.meta) : {}) },
+                  routeLinks: res.routeLinks ?? l.routeLinks,
+                }
+              : l,
+          );
+        }
       })
       .catch(() => {});
   }, [DEFAULT_FROM]);
 
-  // Kalkış yeri değişince fırsatlar o yer için yeniden alınır
+  // Kalkış yeri değişince fırsatlar ve rota bilgileri o yer için yeniden alınır
   useEffect(() => {
     if (key === loaded.key) return;
     const ctrl = new AbortController();
     const timer = setTimeout(() => {
       fetch(`/api/deals?from=${encodeURIComponent(key)}`, { signal: ctrl.signal })
-        .then((r) => (r.ok ? r.json() : { deals: {} }))
-        .then((res: { deals: DealMap }) => setLoaded({ key, deals: res.deals }))
+        .then((r) => (r.ok ? r.json() : { deals: {}, meta: {}, routeLinks: {} }))
+        .then((res: { deals: DealMap; meta?: RouteFactMap; routeLinks?: RouteLinkMap }) =>
+          setLoaded({ key, deals: res.deals, meta: res.meta ?? {}, routeLinks: res.routeLinks ?? {} }),
+        )
         .catch(() => {
-          if (!ctrl.signal.aborted) setLoaded({ key, deals: {} });
+          if (!ctrl.signal.aborted) setLoaded({ key, deals: {}, meta: {}, routeLinks: {} });
         });
     }, 300);
     return () => {
@@ -100,7 +127,16 @@ function LiveFlights({
     };
   }, [key, loaded.key]);
 
-  return <PopularFlights {...props} deals={loaded.deals} loading={loaded.key !== key} />;
+  return (
+    <PopularFlights
+      {...props}
+      deals={loaded.deals}
+      meta={loaded.meta}
+      routeLinks={loaded.routeLinks}
+      loading={loaded.key !== key}
+    />
+  );
 }
 
-const stripNulls = (m: DealMap): DealMap => Object.fromEntries(Object.entries(m).filter(([, v]) => v));
+const stripNulls = <T,>(m: Record<string, T | null>): Record<string, T> =>
+  Object.fromEntries(Object.entries(m).filter((e): e is [string, T] => e[1] != null));

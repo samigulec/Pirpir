@@ -170,6 +170,22 @@
       "gzt": {
         "badge": "Lezzet durağı",
         "alt": "Gaziantep illüstrasyonu: tepede yuvarlak burçlu kale, fıstık ağacı ve baklava tepsisi"
+      },
+      "dlm": {
+        "badge": "Turkuaz koylar",
+        "alt": "Dalaman illüstrasyonu: turkuaz lagün, çam ormanlı tepeler ve yelkenli"
+      },
+      "szf": {
+        "badge": "Karadeniz kıyısı",
+        "alt": "Samsun illüstrasyonu: Karadeniz sahili, kıyı yürüyüş yolu ve yeşil tepeler"
+      },
+      "ada": {
+        "badge": "Seyhan ve kebap",
+        "alt": "Adana illüstrasyonu: Taşköprü kemerleri, Seyhan Nehri ve palmiyeler"
+      },
+      "mlx": {
+        "badge": "Kayısı diyarı",
+        "alt": "Malatya illüstrasyonu: dağlar, kayısı bahçeleri ve güneş"
       }
     },
     "badges": {
@@ -183,8 +199,9 @@
     "showLess": "Daha az göster",
     "seen": "{time} bulundu",
     "priceFrom": "{price}’dan",
+    "priceInMonth": "{month} {price}’dan",
     "seenDate": "{date} tarihinde görüldü",
-    "noteLiveAff": "Fiyatlar kişi başı gidiş-dönüş olup önümüzdeki 60 gün içinde Aviasales önbelleğinde görülen en düşük fiyatlardır. Kartta fiyatın görüldüğü gün yazar; tıklayınca canlı fiyatlar açılır."
+    "noteLiveAff": "Fiyatlar kişi başı, gidiş-dönüş; son günlerde görülen en düşük fiyat. Tıklayınca canlı fiyat açılır."
   },
   "tips": {
     "title": "Ekibimizden ipuçları",

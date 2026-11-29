@@ -5,11 +5,11 @@ import { useState } from "react";
 import { useLocale, useTranslations } from "next-intl";
 import { useCurrency } from "../CurrencyProvider";
 import {
-  Amsterdam, Ankara, Antalya, Barselona, Bodrum, Dubai, Gaziantep, Istanbul, Izmir, Kapadokya, Kayseri, Konya, Lizbon, Londra,
-  NewYork, Paris, Roma, Trabzon,
+  Adana, Amsterdam, Ankara, Antalya, Barselona, Bodrum, Dalaman, Dubai, Gaziantep, Istanbul, Izmir, Kapadokya, Kayseri, Konya,
+  Lizbon, Londra, Malatya, NewYork, Paris, Roma, Samsun, Trabzon,
 } from "../cities";
 import type { CategoryId, PopularDestination } from "@/data/mock/home";
-import type { Deal, DealMap } from "@/lib/deals";
+import type { Deal, DealMap, RouteFactMap, RouteLinkMap } from "@/lib/deals";
 import { coreCityByCode, countryName, expandMetro, findCoreAirport } from "@/data/airports-core";
 import { isAffiliate } from "@/config/affiliate";
 import { searchHref } from "@/lib/search";
@@ -22,10 +22,27 @@ const ILLUSTRATIONS = {
   ist: Istanbul, ayt: Antalya, fco: Roma, bcn: Barselona, lhr: Londra, cdg: Paris,
   adb: Izmir, bjv: Bodrum, dxb: Dubai, nyc: NewYork, lis: Lizbon, ams: Amsterdam,
   nav: Kapadokya, asr: Kayseri, kya: Konya, tzx: Trabzon, esb: Ankara, gzt: Gaziantep,
+  dlm: Dalaman, szf: Samsun, ada: Adana, mlx: Malatya,
 };
 
 /** Başta gösterilen kart sayısı (masaüstünde üç satır) */
 const INITIAL = 9;
+
+/** Türkçe ay adlarının bulunma hali (ses uyumuna uygun, hidrasyon farkı yaratmaz). */
+const TR_MONTH_LOC = [
+  "Ocak’ta", "Şubat’ta", "Mart’ta", "Nisan’da", "Mayıs’ta", "Haziran’da",
+  "Temmuz’da", "Ağustos’ta", "Eylül’de", "Ekim’de", "Kasım’da", "Aralık’ta",
+] as const;
+
+function monthLabelFor(isoDate: string, locale: string, loc: string): string {
+  const m = Number(isoDate.slice(5, 7));
+  if (m < 1 || m > 12) return "";
+  if (locale === "tr") return TR_MONTH_LOC[m - 1];
+  const raw = new Intl.DateTimeFormat(loc, { timeZone: "UTC", month: "long" }).format(
+    new Date(`${isoDate.slice(0, 7)}-15T12:00:00Z`),
+  );
+  return raw ? raw.charAt(0).toLocaleUpperCase(loc) + raw.slice(1) : raw;
+}
 
 /** "En ucuz" ve "En kısa uçuş" rozetleri bulunan fırsatlardan hesaplanır (en kısa: direkt uçuşlar arasında). */
 function computedBadges(deals: DealMap, ids: string[]) {
@@ -41,6 +58,8 @@ export function PopularFlights({
   fromCodes,
   destinations,
   deals,
+  meta = {},
+  routeLinks = {},
   loading,
   live,
 }: {
@@ -48,6 +67,8 @@ export function PopularFlights({
   fromCodes: string[];
   destinations: PopularDestination[];
   deals: DealMap;
+  meta?: RouteFactMap;
+  routeLinks?: RouteLinkMap;
   loading: boolean;
   live: boolean;
 }) {
@@ -60,9 +81,34 @@ export function PopularFlights({
   const [expanded, setExpanded] = useState(false);
 
   // Kalkış şehriyle aynı yerdeki kart gösterilmez (İstanbul'dan İstanbul'a fırsat olmaz).
-  const origin = new Set(fromCodes.flatMap((c) => expandMetro(c)));
+  const originAirports = fromCodes.flatMap((c) => expandMetro(c));
+  const origin = new Set(originAirports);
+  // Türkiye dışından (NL, DE, BE...) bakanlar için "Tümü"nde Türkiye şehirleri önde;
+  // Türkiye'den bakanlar için bunlar yurt içi olduğundan Avrupa/yurt dışı şehirleri önde.
+  const isTrOrigin =
+    originAirports.length > 0 && originAirports.every((a) => findCoreAirport(a)?.country === "TR");
+
   const available = destinations.filter((d) => !d.airports.some((a) => origin.has(a)) && !origin.has(d.code));
-  const inCategory = available.filter((d) => cat === "all" || d.tags.includes(cat));
+  const indexMap = new Map(available.map((d, i) => [d.id, i]));
+  const inCategory = available
+    .filter((d) => cat === "all" || d.tags.includes(cat))
+    .sort((a, b) => {
+      if (cat === "all") {
+        const aTr = a.tags.includes("tr");
+        const bTr = b.tags.includes("tr");
+        const aGroup = isTrOrigin ? (aTr ? 1 : 0) : aTr ? 0 : 1;
+        const bGroup = isTrOrigin ? (bTr ? 1 : 0) : bTr ? 0 : 1;
+        if (aGroup !== bGroup) return aGroup - bGroup;
+      }
+      const da = deals[a.id];
+      const db = deals[b.id];
+      const aHas = da ? 0 : 1;
+      const bHas = db ? 0 : 1;
+      if (aHas !== bHas) return aHas - bHas;
+      if (da && db && da.price !== db.price) return da.price - db.price;
+      return (indexMap.get(a.id) ?? 0) - (indexMap.get(b.id) ?? 0);
+    });
+
   const shown = expanded ? inCategory : inCategory.slice(0, INITIAL);
   const hidden = inCategory.length - shown.length;
   const badges = computedBadges(deals, available.map((d) => d.id));
@@ -108,38 +154,71 @@ export function PopularFlights({
 
       <div
         aria-busy={loading}
-        className={`grid grid-cols-[repeat(auto-fill,minmax(min(320px,100%),1fr))] gap-[18px] transition-opacity ${loading ? "opacity-60" : ""}`}
+        className={`grid grid-cols-[repeat(auto-fill,minmax(min(320px,100%),1fr))] items-stretch gap-[18px] transition-opacity ${loading ? "opacity-60" : ""}`}
       >
         {shown.map((d) => {
           const Illustration = ILLUSTRATIONS[d.id];
           const deal = deals[d.id];
+          const fact = meta[d.id] ?? null;
+          const routeSlug = routeLinks[d.id];
           const href = deal?.dealId
             ? ({ pathname: "/firsatlar/[id]" as const, params: { id: deal.dealId } })
-            : searchHref({ from: fromCodes, to: d.searchCode, ...(deal && { date: deal.date, returnDate: deal.returnDate }) });
+            : deal
+              ? searchHref({ from: fromCodes, to: d.searchCode, date: deal.date, returnDate: deal.returnDate })
+              : routeSlug
+                ? ({ pathname: "/ucuslar/[nereden]/[nereye]" as const, params: routeSlug })
+                : searchHref({ from: fromCodes, to: d.searchCode });
           const badge = d.id === badges.cheapest ? t("badges.cheapest") : d.id === badges.fastest ? t("badges.fastest") : t(`cards.${d.id}.badge`);
+
+          const stops = deal ? deal.stops : fact?.stops;
+          const mins = deal && deal.mins > 0 ? deal.mins : (fact?.mins ?? 0);
+          const airlines = (deal?.airlines.length ? deal.airlines : (fact?.airlines ?? [])).slice(0, 2);
+          const infoParts: string[] = [];
+          if (stops !== undefined) infoParts.push(stopsLabel(stops));
+          if (mins > 0) infoParts.push(tc("duration", minsParts(mins, true)));
+          if (airlines.length > 0) infoParts.push(airlines.join(", "));
+          const infoLine = infoParts.join(" · ");
+
+          const priceText = deal
+            ? deal.monthPrice
+              ? t("priceInMonth", { month: monthLabelFor(deal.date, locale, loc), price: fmt(deal.price) })
+              : deal.seenDate || (live && isAffiliate())
+                ? t("priceFrom", { price: fmt(deal.price) })
+                : fmt(deal.price)
+            : "";
+
           return (
             <Link
               key={d.id}
               href={href}
-              className="flex flex-col gap-3 rounded-[30px] border-2 border-solid border-line bg-white px-[10px] pb-[18px] pt-[10px] text-ink no-underline"
+              data-card-id={d.id}
+              className="flex h-full min-h-[352px] flex-col gap-3 rounded-[30px] border-2 border-solid border-line bg-white px-[10px] pb-[18px] pt-[10px] text-ink no-underline transition-colors hover:border-primary/40"
             >
-              <div className="relative h-[180px] overflow-hidden rounded-[22px]">
+              <div className="relative h-[180px] shrink-0 overflow-hidden rounded-[22px]">
                 <Illustration aria-label={t(`cards.${d.id}.alt`)} className="block h-full w-full" />
                 <span className="absolute left-3 top-3 rounded-pill bg-white px-3 py-1 font-display text-sm font-semibold">{badge}</span>
               </div>
-              <div className="flex items-end justify-between gap-3 px-2">
-                <div className="flex flex-col">
-                  <span className="font-display text-[26px] font-semibold leading-[1.15]">{coreCityByCode(d.code, locale)}</span>
-                  <span className="text-[15px] font-bold text-muted">
+              <div className="flex items-start justify-between gap-2 px-2">
+                <div className="flex min-w-0 flex-col">
+                  <span className="font-display text-[24px] font-semibold leading-[1.15] sm:text-[26px]">
+                    {coreCityByCode(d.code, locale)}
+                  </span>
+                  <span className="text-[14px] font-bold text-muted sm:text-[15px]">
                     {countryName(findCoreAirport(d.code)?.country ?? "", locale)} · {(deal?.airports ?? d.airports).join(", ")}
                   </span>
                 </div>
-                <div className="flex flex-col items-end">
+                <div className="flex shrink-0 flex-col items-end text-right">
                   {deal ? (
                     <>
-                      <span className="text-[13px] font-bold text-muted">{tc("roundTrip")}</span>
-                      <span className="font-display text-[26px] font-bold leading-[1.15]">
-                        {deal.seenDate || (live && isAffiliate()) ? t("priceFrom", { price: fmt(deal.price) }) : fmt(deal.price)}
+                      <span className="text-[12px] font-bold text-muted">
+                        {tc("roundTrip")} · {formatRangeShort(deal.date, deal.returnDate, loc)}
+                      </span>
+                      <span
+                        className={`font-display font-bold leading-[1.15] ${
+                          deal.monthPrice ? "text-[18px] sm:text-[20px]" : "text-[24px] sm:text-[26px]"
+                        }`}
+                      >
+                        {priceText}
                       </span>
                       {deal.seenDate ? (
                         <span className="text-[12px] font-bold text-muted">{t("seenDate", { date: formatDayShort(deal.seenDate, loc) })}</span>
@@ -150,19 +229,15 @@ export function PopularFlights({
                       )}
                     </>
                   ) : (
-                    <span className="font-display text-lg font-semibold text-primary">{t("seePrices")}</span>
+                    <span className="pt-1 font-display text-lg font-semibold text-primary">{t("seePrices")}</span>
                   )}
                 </div>
               </div>
-              {deal && (
-                <div className="flex flex-wrap gap-[6px] px-2">
-                  <span className="rounded-pill bg-field px-[10px] py-[3px] text-[13px] font-extrabold">
-                    {deal.mins > 0 ? `${stopsLabel(deal.stops)} · ${tc("duration", minsParts(deal.mins, true))}` : stopsLabel(deal.stops)}
+              {infoLine && (
+                <div className="mt-auto flex items-center px-2 pt-1">
+                  <span className="max-w-full truncate rounded-pill bg-field px-[10px] py-[4px] text-[13px] font-extrabold text-ink">
+                    {infoLine}
                   </span>
-                  <span className="rounded-pill bg-field px-[10px] py-[3px] text-[13px] font-extrabold">{formatRangeShort(deal.date, deal.returnDate, loc)}</span>
-                  {deal.airlines.length > 0 && (
-                    <span className="rounded-pill bg-field px-[10px] py-[3px] text-[13px] font-extrabold">{deal.airlines.join(" · ")}</span>
-                  )}
                 </div>
               )}
             </Link>

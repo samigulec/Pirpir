@@ -69,9 +69,17 @@ const server = http.createServer((req, res) => {
     const data = {};
 
     if (groupBy === "month") {
-      // Kasıtlı olarak yalnızca 4 ay doldurulur; kalan 8 ay boş ("Fiyata bak") kalır
+      // Kasıtlı olarak yalnızca 4 ay doldurulur; kalan 8 ay boş ("Fiyata bak") kalır.
+      // 16.5 test senaryoları:
+      // - MLX (Malatya): 20 gün önce görülmüş (eski kayıt -> fiyat gösterilmemeli, uçuş bilgisi kalmalı)
+      // - SZF (Samsun): yalnızca 60 günden uzak aylar (monthOffset >= 4 -> 12 aylık önbellekten fiyat gelmeli)
+      const isStaleDest = dest === "MLX";
+      const isFarOnlyDest = dest === "SZF";
+      const entrySeenDay = isStaleDest ? addDays(today, -20) : seenDay;
+      const entrySeenParam = searchDateToken(entrySeenDay);
       for (const item of fixture.monthly) {
         if (directOnly && item.transfers > 0) continue;
+        if (isFarOnlyDest && item.monthOffset < 4) continue;
         const ym = addMonthsYm(today, item.monthOffset);
         const dep = `${ym}-${pad2(item.day)}`;
         const ret = addDays(dep, item.nights);
@@ -88,8 +96,8 @@ const server = http.createServer((req, res) => {
           return_transfers: item.transfers,
           duration_to: item.durationTo,
           duration_back: item.durationTo + 10,
-          found_at: `${seenDay}T09:00:00Z`,
-          link: `/search/${origin}${ddmm(dep)}${dest}${ddmm(ret)}1?t=${item.airline}_test&search_date=${seenParam}`,
+          found_at: `${entrySeenDay}T09:00:00Z`,
+          link: `/search/${origin}${ddmm(dep)}${dest}${ddmm(ret)}1?t=${item.airline}_test&search_date=${entrySeenParam}`,
         };
       }
       res.end(JSON.stringify({ success: true, data }));

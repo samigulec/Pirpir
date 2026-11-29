@@ -171,6 +171,22 @@
       "gzt": {
         "badge": "Tappa per buongustai",
         "alt": "Illustrazione di Gaziantep: un castello su una collina con torri rotonde, un albero di pistacchio e un vassoio di baklava"
+      },
+      "dlm": {
+        "badge": "Baie turchesi",
+        "alt": "Illustrazione di Dalaman: una laguna turchese, colline di pini e una barca a vela"
+      },
+      "szf": {
+        "badge": "Costa del Mar Nero",
+        "alt": "Illustrazione di Samsun: la costa del Mar Nero, lungomare e colline verdi"
+      },
+      "ada": {
+        "badge": "Seyhan e kebab",
+        "alt": "Illustrazione di Adana: gli archi del ponte di pietra, il fiume Seyhan e palme"
+      },
+      "mlx": {
+        "badge": "Terra di albicocche",
+        "alt": "Illustrazione di Malatya: montagne, frutteti di albicocche e sole"
       }
     },
     "badges": {
@@ -184,8 +200,9 @@
     "showLess": "Mostra meno",
     "seen": "trovato {time}",
     "priceFrom": "da {price}",
+    "priceInMonth": "{month}: da {price}",
     "seenDate": "Visto il {date}",
-    "noteLiveAff": "Prezzi a persona, andata e ritorno, basati sulle tariffe più basse viste nella cache di Aviasales per i prossimi 60 giorni. Ogni scheda indica il giorno in cui è stato visto il prezzo; cliccando si aprono i prezzi dal vivo."
+    "noteLiveAff": "Prezzi a persona, andata e ritorno — tariffe più basse viste di recente. Clicca per i prezzi dal vivo."
   },
   "tips": {
     "title": "I consigli della nostra squadra",

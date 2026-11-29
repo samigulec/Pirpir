@@ -171,6 +171,22 @@
       "gzt": {
         "badge": "Stopp für Feinschmecker",
         "alt": "Gaziantep-Illustration: eine Burg mit runden Türmen auf einem Hügel, ein Pistazienbaum und ein Blech Baklava"
+      },
+      "dlm": {
+        "badge": "Türkisfarbene Buchten",
+        "alt": "Dalaman-Illustration: eine türkisfarbene Lagune, Pinienhügel und ein Segelboot"
+      },
+      "szf": {
+        "badge": "Schwarzmeerküste",
+        "alt": "Samsun-Illustration: die Schwarzmeerküste, Uferpromenade und grüne Hügel"
+      },
+      "ada": {
+        "badge": "Seyhan & Kebab",
+        "alt": "Adana-Illustration: Bögen der Steinbrücke, der Fluss Seyhan und Palmen"
+      },
+      "mlx": {
+        "badge": "Land der Aprikosen",
+        "alt": "Malatya-Illustration: Berggipfel, Aprikosenhaine und Sonnenschein"
       }
     },
     "badges": {
@@ -184,8 +200,9 @@
     "showLess": "Weniger anzeigen",
     "seen": "gefunden {time}",
     "priceFrom": "ab {price}",
+    "priceInMonth": "{month}: ab {price}",
     "seenDate": "Gesehen am {date}",
-    "noteLiveAff": "Preise pro Person, hin und zurück, basierend auf den niedrigsten Tarifen aus dem Aviasales-Cache für die nächsten 60 Tage. Jede Karte zeigt den Tag der Preisfindung; ein Klick öffnet Live-Preise."
+    "noteLiveAff": "Preise pro Person, hin und zurück — niedrigste kürzlich gesehene Tarife. Ein Klick öffnet Live-Preise."
   },
   "tips": {
     "title": "Tipps von unserem Team",

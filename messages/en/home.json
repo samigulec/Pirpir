@@ -171,6 +171,22 @@
       "gzt": {
         "badge": "Food lovers' stop",
         "alt": "Gaziantep illustration: a hilltop castle with round towers, a pistachio tree and a tray of baklava"
+      },
+      "dlm": {
+        "badge": "Turquoise bays",
+        "alt": "Dalaman illustration: a turquoise lagoon, pine-covered hills and a sailboat"
+      },
+      "szf": {
+        "badge": "Black Sea coast",
+        "alt": "Samsun illustration: the Black Sea waterfront, promenade and green hills"
+      },
+      "ada": {
+        "badge": "Seyhan & kebab",
+        "alt": "Adana illustration: stone bridge arches, the Seyhan River and palm trees"
+      },
+      "mlx": {
+        "badge": "Land of apricots",
+        "alt": "Malatya illustration: mountain ridges, apricot orchards and sunshine"
       }
     },
     "badges": {
@@ -184,8 +200,9 @@
     "showLess": "Show less",
     "seen": "found {time}",
     "priceFrom": "from {price}",
+    "priceInMonth": "{month}: from {price}",
     "seenDate": "Seen {date}",
-    "noteLiveAff": "Prices are per person, return, based on the lowest fares seen in the Aviasales cache over the next 60 days. Each card shows the day the price was seen; clicking opens live fares."
+    "noteLiveAff": "Prices are per person, return — lowest recently seen fares. Click a card to open live prices."
   },
   "tips": {
     "title": "Tips from our team",

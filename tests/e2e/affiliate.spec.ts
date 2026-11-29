@@ -54,29 +54,73 @@ test.describe("Ortaklık modu (sahte Travelpayouts sunucusu)", () => {
     expect(errors).toEqual([]);
   });
 
-  test("Ana sayfa popüler uçuşlar 60 günlük groupedPrices ile dolar ve kategori filtresi çalışır", async ({ page, request }) => {
+  test("Ana sayfa popüler uçuşlar 12 aylık önbellek, 14 gün tazelik, NL-TR sırası ve eşit kart yüksekliğiyle çalışır", async ({ page, request, context, baseURL }) => {
     const errors = trackErrors(page);
+    const TR_IDS = new Set(["ist", "ayt", "adb", "esb", "asr", "gzt", "tzx", "bjv", "nav", "dlm", "kya", "szf", "ada", "mlx"]);
 
     const api = await request.get("/api/deals?from=AMS");
     expect(api.status()).toBe(200);
-    const body = (await api.json()) as { deals: Record<string, { price: number; seenDate?: string } | null> };
+    const body = (await api.json()) as {
+      deals: Record<string, { price: number; seenDate?: string; monthPrice?: boolean } | null>;
+      meta: Record<string, { stops?: number; mins?: number; airlines?: string[] } | null>;
+    };
     const filled = Object.entries(body.deals).filter(([id, v]) => id !== "ams" && v && v.price > 0);
-    expect(filled.length).toBeGreaterThanOrEqual(15);
+    expect(filled.length).toBeGreaterThanOrEqual(18);
     expect(body.deals.fco?.seenDate).toMatch(/^\d{4}-\d{2}-\d{2}$/);
     expect(body.deals.ayt?.seenDate).toMatch(/^\d{4}-\d{2}-\d{2}$/);
+    expect(body.deals.ayt?.monthPrice).toBe(true);
+    // 16.1: 60 günden uzak aylık kaydı olan Samsun (SZF) yine fiyat gösterir
+    expect(body.deals.szf?.price ?? 0).toBeGreaterThan(0);
+    expect(body.deals.szf?.monthPrice).toBe(true);
+    // 16.1 + 16.2: 20 günlük eski kaydı olan Malatya (MLX) fiyatı elenir (null), ancak uçuş bilgisi kalır
+    expect(body.deals.mlx).toBeNull();
+    expect(body.meta.mlx?.mins ?? 0).toBeGreaterThan(0);
 
+    // NL pazarında Türkçe sayfa: "Tümü"nde ilk kart Türkiye şehri, ay adıyla fiyat ve eşit kart yüksekliği
+    const originUrl = baseURL ?? "http://localhost:3112";
+    await context.addCookies([{ name: "market", value: "NL", url: originUrl }]);
+    await page.setViewportSize({ width: 1280, height: 900 });
     await page.goto("/", { waitUntil: "networkidle" });
     await expect(page.locator("#populer")).toBeVisible();
     await expect(page.locator("#populer").getByText(/tarihinde görüldü/i).first()).toBeVisible();
-    await expect(page.locator("#populer").getByText(/’dan/i).first()).toBeVisible();
+    await expect(
+      page.locator("#populer").getByText(/(Ocak|Şubat|Mart|Nisan|Mayıs|Haziran|Temmuz|Ağustos|Eylül|Ekim|Kasım|Aralık)’[td][ae]\s+.*’dan/).first(),
+    ).toBeVisible();
+
+    const cards = page.locator("#populer a[data-card-id]");
+    const firstId = await cards.first().getAttribute("data-card-id");
+    expect(TR_IDS.has(firstId ?? "")).toBe(true);
+
+    // Tüm görünür kartlar eşit yükseklikte (fiyatlı ve fiyatsız yan yana eşit)
+    const heights = await cards.evaluateAll((els) => els.map((el) => Math.round(el.getBoundingClientRect().height)));
+    expect(heights.length).toBe(9);
+    expect(Math.max(...heights) - Math.min(...heights)).toBeLessThanOrEqual(2);
+
+    // Daha fazla şehir açınca eski kayıtlı Malatya (mlx) fiyatsız ("Fiyatlara bak") ama uçuş bilgili görünür
+    await page.locator("#populer").getByRole("button", { name: /Daha fazla şehir/ }).click();
+    const mlxCard = page.locator('#populer a[data-card-id="mlx"]');
+    await expect(mlxCard).toBeVisible();
+    await expect(mlxCard.getByText("Fiyatlara bak")).toBeVisible();
+    await expect(mlxCard.getByText(/sa\s+\d+\s+dk/)).toBeVisible();
 
     // Kategori filtresi gerçek veriyle çalışır
     for (const label of ["Türkiye", "Avrupa", "Deniz & güneş", "Şehir turu", "Tümü"]) {
       const tab = page.getByRole("tab", { name: label });
       await tab.click();
       await expect(tab).toHaveAttribute("aria-selected", "true");
-      await expect(page.locator("#populer a").first()).toBeVisible();
+      await expect(cards.first()).toBeVisible();
     }
+
+    // Mobilde (390px) yatay taşma olmaz
+    await page.setViewportSize({ width: 390, height: 844 });
+    const overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
+    expect(overflow).toBeLessThanOrEqual(1);
+
+    // TR pazarında (İstanbul çıkışlı) Türkiye şehirleri yurt içi olduğundan ilk kart Avrupa/yurt dışı olmalı
+    await context.addCookies([{ name: "market", value: "TR", url: originUrl }]);
+    await page.goto("/", { waitUntil: "networkidle" });
+    const trMarketFirstId = await page.locator("#populer a[data-card-id]").first().getAttribute("data-card-id");
+    expect(TR_IDS.has(trMarketFirstId ?? "")).toBe(false);
 
     expect(errors).toEqual([]);
   });

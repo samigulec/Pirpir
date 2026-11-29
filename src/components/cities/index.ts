@@ -17,3 +17,7 @@ export { Konya } from "./Konya";
 export { Trabzon } from "./Trabzon";
 export { Ankara } from "./Ankara";
 export { Gaziantep } from "./Gaziantep";
+export { Dalaman } from "./Dalaman";
+export { Samsun } from "./Samsun";
+export { Adana } from "./Adana";
+export { Malatya } from "./Malatya";

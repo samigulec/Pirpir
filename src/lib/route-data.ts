@@ -171,6 +171,35 @@ export function routeSlugsForCodes(fromCode: string, toCode: string): { nereden:
   return CATALOG_MAP.has(`${from.slug}/${to.slug}`) ? { nereden: from.slug, nereye: to.slug } : null;
 }
 
+/**
+ * Editöryal rota kataloğundaki doğrulanmış uçuş bilgileri (uydurma/haversine süre döndürülmez).
+ * Ana sayfa kartlarında Travelpayouts aylık verisi boş olan rotalarda yalnızca gerçek bilgi varsa kullanılır.
+ */
+export function editorialRouteFacts(
+  fromCode: string,
+  toCode: string,
+): { stops?: number; mins?: number; airlines?: string[] } | null {
+  const from = placeMeta(fromCode);
+  const to = placeMeta(toCode);
+  if (!from || !to) return null;
+  const ed = editorialRoutes.find(
+    (r) =>
+      (r.from.slug === from.slug && r.to.slug === to.slug) ||
+      (r.from.slug === to.slug && r.to.slug === from.slug),
+  );
+  if (!ed) return null;
+  const airlines = ed.airlines
+    .split(",")
+    .map((s) => s.trim())
+    .filter(Boolean)
+    .slice(0, 3);
+  return {
+    stops: 0,
+    mins: ed.directMins,
+    airlines,
+  };
+}
+
 // ---- Coğrafi mesafe ve saat dilimi yardımcıları ----
 
 function haversineKm(lat1: number, lon1: number, lat2: number, lon2: number): number {
@@ -225,19 +254,69 @@ function computeTimeDiff(fromAirport: string, toAirport: string): TimeDiffSpec {
 
 // ---- Travelpayouts gerçek veri (8 saat önbellekli) ----
 
+export type MonthlyRouteEntry = {
+  priceEur: number;
+  date: string;
+  returnDate?: string;
+  seenAt: string | null;
+  airline?: string;
+  durationTo?: number;
+  transfers?: number;
+  destinationAirport?: string;
+  link?: string;
+};
+
 type RawLiveRouteData = {
-  monthlyByYm: Record<string, { priceEur: number; date: string; returnDate?: string; seenAt: string | null; airline?: string; durationTo?: number; transfers?: number; link?: string }>;
+  monthlyByYm: Record<string, MonthlyRouteEntry>;
   dailyItems: { date: string; returnDate: string; priceEur: number; airline: string; transfers: number | null; durationTo?: number; seenAt: string | null; link: string | null }[];
 };
 
 const ROUTE_CACHE_TTL = 8 * 3600; // 8 saat (DEVAM.md: 6–12 saat)
+
+async function fetchRouteMonthly(origin: string, destination: string): Promise<Record<string, MonthlyRouteEntry>> {
+  const data = await groupedPrices({
+    origin,
+    destination,
+    groupBy: "month",
+    minTripDuration: 2,
+    maxTripDuration: 21,
+  });
+  const monthlyByYm: Record<string, MonthlyRouteEntry> = {};
+  for (const [k, item] of Object.entries(data)) {
+    if (!item || typeof item.price !== "number" || item.price <= 0 || !item.departure_at) continue;
+    const ym = /^\d{4}-\d{2}/.test(k) ? k.slice(0, 7) : item.departure_at.slice(0, 7);
+    const prev = monthlyByYm[ym];
+    if (!prev || item.price < prev.priceEur) {
+      monthlyByYm[ym] = {
+        priceEur: item.price,
+        date: item.departure_at.slice(0, 10),
+        returnDate: item.return_at?.slice(0, 10),
+        seenAt: itemSeenAt(item),
+        airline: item.airline,
+        durationTo: item.duration_to,
+        transfers: item.transfers,
+        destinationAirport: item.destination_airport,
+        link: item.link && item.link.startsWith("/search/") ? item.link.slice(0, 1500) : undefined,
+      };
+    }
+  }
+  return monthlyByYm;
+}
+
+/**
+ * Rota sayfaları (/ucuslar/...) ve ana sayfa popüler uçuş kartlarının paylaştığı 12 aylık Travelpayouts önbelleği.
+ * Aynı (kalkış, varış) çifti için Travelpayouts'a tek istek gider; ana sayfa ile rota sayfası aynı veriyi okur.
+ */
+export const cachedRouteMonthly = unstable_cache(fetchRouteMonthly.bind(null), ["route-monthly-v1"], {
+  revalidate: ROUTE_CACHE_TTL,
+});
 
 async function fetchRouteLiveRaw(origin: string, destination: string): Promise<RawLiveRouteData> {
   const today = todayIso();
   const months3 = targetMonths(today);
 
   const [monthRes, ...dayRes] = await Promise.allSettled([
-    groupedPrices({ origin, destination, groupBy: "month", minTripDuration: 2, maxTripDuration: 21 }),
+    cachedRouteMonthly(origin, destination),
     ...months3.map((m) =>
       groupedPrices({
         origin,
@@ -251,26 +330,7 @@ async function fetchRouteLiveRaw(origin: string, destination: string): Promise<R
     ),
   ]);
 
-  const monthlyByYm: RawLiveRouteData["monthlyByYm"] = {};
-  if (monthRes.status === "fulfilled") {
-    for (const [k, item] of Object.entries(monthRes.value)) {
-      if (!item || typeof item.price !== "number" || item.price <= 0 || !item.departure_at) continue;
-      const ym = /^\d{4}-\d{2}/.test(k) ? k.slice(0, 7) : item.departure_at.slice(0, 7);
-      const prev = monthlyByYm[ym];
-      if (!prev || item.price < prev.priceEur) {
-        monthlyByYm[ym] = {
-          priceEur: item.price,
-          date: item.departure_at.slice(0, 10),
-          returnDate: item.return_at?.slice(0, 10),
-          seenAt: itemSeenAt(item),
-          airline: item.airline,
-          durationTo: item.duration_to,
-          transfers: item.transfers,
-          link: item.link && item.link.startsWith("/search/") ? item.link.slice(0, 1500) : undefined,
-        };
-      }
-    }
-  }
+  const monthlyByYm: Record<string, MonthlyRouteEntry> = monthRes.status === "fulfilled" ? monthRes.value : {};
 
   const minDate = addDays(today, 2);
   const byDep = new Map<string, GroupedPriceItem>();

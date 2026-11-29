@@ -14,7 +14,7 @@ import { MobileNav } from "@/components/home/MobileNav";
 import { SiteFooter } from "@/components/SiteFooter";
 import { dataMode, getPopularDestinations } from "@/lib/flights";
 import { getMarket } from "@/lib/market-server";
-import { getDestinationDeals, getRouteDates, type DealMap } from "@/lib/deals";
+import { getDestinationDealsWithMeta, getRouteDates, popularRouteLinks, type DealMap, type RouteFactMap } from "@/lib/deals";
 import { todayIso } from "@/lib/search";
 
 
@@ -30,7 +30,11 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
   // Fiyatlar paylaşılan arama önbelleğinden gelir; hazır olmayanları tarayıcı tamamlar.
   const market = await getMarket(locale);
   // Fiyatlar beklenmez: sayfa (arama kutusu dahil) hemen gider, fiyatlı bölümler hazır olunca akışla gelir
-  const deals = getDestinationDeals([market.from], 2500).catch((): DealMap => ({}));
+  const dealsWithMeta = getDestinationDealsWithMeta([market.from], 3500).catch(
+    (): { deals: DealMap; meta: RouteFactMap } => ({ deals: {}, meta: {} }),
+  );
+  const deals = dealsWithMeta.then((r) => r.deals);
+  const routeLinks = popularRouteLinks(market.from);
   const routeDates = getRouteDates(market.routes).catch(() => ({}));
   const live = dataMode() === "live";
   return (
@@ -40,7 +44,8 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
         <HomeView
           key={market.id}
           destinations={getPopularDestinations()}
-          deals={deals}
+          dealsWithMeta={dealsWithMeta}
+          routeLinks={routeLinks}
           live={live}
           defaults={{ today: todayIso() }}
           defaultFrom={market.from}
