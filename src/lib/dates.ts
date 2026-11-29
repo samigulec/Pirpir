@@ -12,6 +12,9 @@ const monthLong = (iso: string, loc: string) => fmt(iso, loc, { month: "long" })
 /** "Eki" · "Oct" · "okt" */
 export const monthShort = (iso: string, loc = "tr-TR") => fmt(iso, loc, { month: "short" });
 
+/** "Cmt" · "Sat" · "za" */
+export const weekdayShort = (iso: string, loc = "tr-TR") => fmt(iso, loc, { weekday: "short" });
+
 /** 24 – 31 Ekim  |  28 Eki – 5 Kas  |  24 Ekim */
 export function formatRange(date: string, returnDate?: string, loc = "tr-TR"): string {
   const d1 = parse(date);

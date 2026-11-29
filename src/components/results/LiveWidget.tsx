@@ -6,9 +6,11 @@ import { useLocale, useTranslations } from "next-intl";
 import { readInitial as readInitialCurrency, useCurrency } from "../CurrencyProvider";
 import { Pirpir } from "../characters";
 import { CabinBagIcon, CheckedBagIcon } from "./BagIcons";
-import { useRouter } from "@/i18n/navigation";
+import { Link, useRouter } from "@/i18n/navigation";
 import { liveWidgetSrc } from "@/config/affiliate";
 import { knownAirlineName } from "@/lib/airlines";
+import { formatRangeShort, weekdayShort } from "@/lib/dates";
+import { intlLocale } from "@/lib/intl";
 import {
   normalizeWidgetBags,
   readWidgetBags,
@@ -16,9 +18,10 @@ import {
   subscribeWidgetBags,
   type WidgetBags,
 } from "@/lib/live-widget-bags";
+import { readLiveMinPrice } from "@/lib/live-widget-summary";
 import { cleanWidgetUrl, syncWidgetCookies, widgetSyncQuery } from "@/lib/live-widget-url";
 import { aviasalesRoute, parseAviasalesRoute } from "@/lib/outbound";
-import { MAX_SEARCH_BAGS, paxTotal, type MultiQuery } from "@/lib/search";
+import { MAX_SEARCH_BAGS, addDays, paxTotal, searchHref, todayIso, type MultiQuery } from "@/lib/search";
 
 const SCRIPT_ID = "tpwl-main";
 const STYLE_ID = "pirpir-tpwl";
@@ -188,126 +191,18 @@ button:focus-visible, a:focus-visible, input:focus-visible { outline: 3px solid 
   display: none !important;
 }
 
-/* 11.4 & 12.3 Tarih şeridi (FlightMatrix): negatif üst kenar boşluğu sıfırlanır, yaklaşık fiyat notu eklenir */
-[class*="FlightMatrixDesktop-module__root___"][data-pirpir-empty="1"],
-[class*="FlightMatrixMobile-module__flightMatrixMobile___"][data-pirpir-empty="1"] {
+/* 14.1–14.3 Widget'ın geç gelen ve eski önbellek fiyatı gösteren tarih şeridi gizlenir; yerine pirpir'in sabit yükseklikli canlı şeridi kullanılır */
+[class*="FlightMatrixDesktop-module__root___"],
+[class*="FlightMatrixMobile-module__flightMatrixMobile___"] {
   display: none !important;
 }
-[class*="FlightMatrixDesktop-module__root___"] {
-  display: flex !important;
-  flex-direction: column !important;
-  align-items: stretch !important;
-  gap: 10px !important;
-  width: 100% !important;
-  max-width: 100% !important;
-  margin: 0 0 16px 0 !important;
-  padding: 14px 16px !important;
-  border: 2px solid #e3e8f2 !important;
-  border-radius: 24px !important;
-  background: #ffffff !important;
-  box-shadow: none !important;
-  overflow: visible !important;
-}
-[class*="FlightMatrixMobile-module__flightMatrixMobile___"] {
-  width: 100% !important;
-  max-width: 100% !important;
-  margin: 0 0 16px 0 !important;
-  border: 2px solid #e3e8f2 !important;
-  border-radius: 20px !important;
-  background: #ffffff !important;
-  box-shadow: none !important;
-  overflow-x: auto !important;
-}
-[class*="FlightMatrixDesktop-module__flightMatrixButton___"] {
-  display: flex !important;
-  flex-wrap: wrap !important;
-  align-items: center !important;
-  width: 100% !important;
-  min-width: 0 !important;
-  padding: 0 !important;
-  margin: 0 !important;
-  border: 0 !important;
-  background: transparent !important;
-  font-family: var(--font-fredoka), var(--font-baloo), sans-serif !important;
-  font-weight: 600 !important;
-  font-size: 15px !important;
-  color: #1e2a44 !important;
-  gap: 4px 10px !important;
-}
-[class*="FlightMatrixDesktop-module__flightMatrixButton___"]::after {
-  content: var(--pirpir-matrix-note, "");
-  margin-left: auto;
-  font-family: var(--font-nunito), system-ui, sans-serif;
-  font-size: 12px;
-  font-weight: 700;
-  color: #56607a;
-}
-[class*="FlightMatrixDesktop-module__dateCellList___"] {
-  display: grid !important;
-  grid-template-columns: repeat(7, minmax(92px, 1fr)) !important;
-  gap: 6px !important;
-  width: 100% !important;
-  max-width: 100% !important;
-  overflow-x: auto !important;
-  padding-bottom: 2px !important;
-}
-[class*="FlightMatrixDesktop-module__dateCell___"] {
-  width: auto !important;
-  min-width: 0 !important;
-  height: auto !important;
-  padding: 10px 6px !important;
-  margin: 0 !important;
-  border: 1px solid #e3e8f2 !important;
-  border-radius: 14px !important;
-  background: #f5f8fd !important;
-  display: flex !important;
-  flex-direction: column !important;
-  align-items: center !important;
-  justify-content: center !important;
-  gap: 2px !important;
-  text-align: center !important;
-}
-[class*="FlightMatrixDesktop-module__dateCell___"]:hover {
-  border-color: #2f5bd3 !important;
-}
-[class*="FlightMatrixDesktop-module__dateCellCurrent___"] {
-  background: #eaf3ff !important;
-  border: 2px solid #2f5bd3 !important;
-  color: #1e2a44 !important;
-  border-radius: 14px !important;
-}
-[class*="FlightMatrixDesktop-module__dateCellPrice___"] {
-  font-family: var(--font-fredoka), var(--font-baloo), sans-serif !important;
-  font-weight: 700 !important;
-  font-size: 15px !important;
-  line-height: 1.2 !important;
-  color: #1e2a44 !important;
-  display: flex !important;
-  align-items: center !important;
-  justify-content: center !important;
-  min-height: 20px !important;
-}
-[class*="FlightMatrixDesktop-module__dateCellPrice___"][data-pirpir-noprice="1"]::after {
-  content: "—";
-  color: #56607a;
-  font-weight: 700;
-}
-[class*="FlightMatrixDesktop-module__dateCellDay___"] {
-  font-family: var(--font-nunito), system-ui, sans-serif !important;
-  font-size: 12px !important;
-  font-weight: 700 !important;
-  color: #56607a !important;
-  white-space: nowrap !important;
-}
 
-/* 11.1–11.5 Çift kontroller, İngilizce uyarı, Show düğmesi, kırık logolar ve gürültü gizlenir (DOM'da kalır) */
+/* 11.1–11.5 Çift kontroller, İngilizce uyarı, kırık logolar ve gürültü gizlenir (DOM'da kalır) */
 [data-pirpir-hide="1"],
 [class*="BaggageFilter-module__root___"],
 [data-testid="expandable-sort-filter"],
 [data-testid="soft-tickets-notice"],
 [class*="SoftTicketsNotice-module__root___"],
-[class*="FlightMatrixDesktop-module__buttonBox___"],
-[class*="FlightMatrixDesktop-module__noPriceIcon___"],
 [class*="FlightFiltersMobileMenu-module__root___"],
 [class*="FlightCard-module__share___"],
 [class*="FlightCard-module__cardTopRight___"],
@@ -826,28 +721,6 @@ function markTravelLineTransfers(root: ShadowRoot) {
   });
 }
 
-/** 11.4 Tarih şeridi: fiyatsız hücrelerde büyüteci "—" ile değiştirir; tüm hücreler boşsa şeridi gizler. */
-function syncMatrixVisibility(root: ShadowRoot) {
-  const boxes = root.querySelectorAll<HTMLElement>(
-    '[class*="FlightMatrixDesktop-module__root___"], [class*="FlightMatrixMobile-module__flightMatrixMobile___"]',
-  );
-  boxes.forEach((box) => {
-    const cells = [...box.querySelectorAll<HTMLElement>('[class*="dateCellPrice___"]')];
-    let hasPrice = false;
-    for (const c of cells) {
-      const hasDigit = /\d/.test(c.textContent ?? "");
-      if (hasDigit) {
-        hasPrice = true;
-        c.removeAttribute("data-pirpir-noprice");
-      } else {
-        c.setAttribute("data-pirpir-noprice", "1");
-      }
-    }
-    if (hasPrice) box.removeAttribute("data-pirpir-empty");
-    else box.setAttribute("data-pirpir-empty", "1");
-  });
-}
-
 /** 11.1 Çift kontrol oluşturan Popüler filtreler kutusunu gizler ve son görünür bölümün alt çizgisini kaldırır. */
 function hideDuplicateFilterBlocks(root: ShadowRoot) {
   const panel = root.querySelector<HTMLElement>('[class*="FlightFiltersContent-module__root___"]');
@@ -984,6 +857,7 @@ function clickWidgetSort(root: ShadowRoot, index: number): void {
 
 type WidgetUiState = {
   ready: boolean;
+  minPriceText: string | null;
   widgetFilters: number;
   softNotice: boolean;
 };
@@ -995,8 +869,8 @@ type EnhanceController = {
 };
 
 /**
- * Gölge köke pirpir stilini ekler; çift filtreleri, kırık logoları, havayolu adlarını, tarih şeridini,
- * İngilizce/bozuk metin yerelleştirmesini ve yumuşak filtre uyarısını yönetir.
+ * Gölge köke pirpir stilini ekler; çift filtreleri, kırık logoları, havayolu adlarını,
+ * İngilizce/bozuk metin yerelleştirmesini, canlı en düşük fiyatı ve yumuşak filtre uyarısını yönetir.
  * Kullanıcı kararı: "En iyi" sekmesinde kart sırasına asla müdahale edilmez.
  */
 function enhanceShadow(
@@ -1012,7 +886,6 @@ function enhanceShadow(
   const processDom = (root: ShadowRoot) => {
     localizeWidgetTexts(root, l10n);
     markTravelLineTransfers(root);
-    syncMatrixVisibility(root);
     hideDuplicateFilterBlocks(root);
     enhanceAirlineLogos(root);
     if (!defaultSectionsOpened) {
@@ -1022,9 +895,11 @@ function enhanceShadow(
 
   const syncUi = (root: ShadowRoot) => {
     const ready = root.querySelector(CARD) !== null;
+    const minPriceText = ready ? readLiveMinPrice(root) : null;
     const softNotice = root.querySelector('[data-testid="soft-tickets-notice"], [class*="SoftTicketsNotice-module__root___"]') !== null;
     onState({
       ready,
+      minPriceText,
       widgetFilters: countWidgetNonBagFilters(root),
       softNotice,
     });
@@ -1172,6 +1047,146 @@ function BaggageCard({
 }
 
 /**
+ * 14.1–14.3 Canlı sonuç sayfası tarih şeridi:
+ * - Baştan sabit yükseklikte çizilir (widget'ın geç gelen FlightMatrix'i gizlendiği için 0 sayfa kayması);
+ * - Seçili günde widget'ın eski önbellek fiyatı yerine canlı listedeki gerçek en düşük fiyatı gösterir (bagaj/yolcu/filtre dahil);
+ * - Diğer günler sade tarih düğmeleridir (yanlış/eski tahmin yazılmaz; tıklayınca o günün canlı araması açılır).
+ */
+function LiveDateStrip({
+  q,
+  bags,
+  ready,
+  minPriceText,
+  filtered,
+}: {
+  q: MultiQuery;
+  bags: WidgetBags;
+  ready: boolean;
+  minPriceText: string | null;
+  filtered: boolean;
+}) {
+  const t = useTranslations("results");
+  const loc = intlLocale(useLocale());
+  const listRef = useRef<HTMLOListElement>(null);
+  const activeRef = useRef<HTMLLIElement>(null);
+  const today = todayIso();
+
+  const days = useMemo(
+    () =>
+      [-3, -2, -1, 0, 1, 2, 3]
+        .map((offset) => ({
+          date: addDays(q.date, offset),
+          returnDate: q.returnDate ? addDays(q.returnDate, offset) : undefined,
+          current: offset === 0,
+        }))
+        .filter((d) => d.date >= today),
+    [q.date, q.returnDate, today],
+  );
+
+  // Mobilde yatay kaydırmada seçili günü sayfa dikey konumunu değiştirmeden ortala
+  useEffect(() => {
+    const ol = listRef.current;
+    const cur = activeRef.current;
+    if (!ol || !cur || ol.scrollWidth <= ol.clientWidth) return;
+    ol.scrollLeft = Math.max(0, cur.offsetLeft - (ol.clientWidth - cur.clientWidth) / 2);
+  }, [q.date]);
+
+  return (
+    <nav
+      aria-label={t("dates.label")}
+      data-testid="live-date-strip"
+      className="flex flex-col gap-2.5 rounded-[24px] border-2 border-solid border-line bg-white px-4 py-3.5"
+    >
+      <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-0.5">
+        <span className="inline-flex items-center gap-2 font-display text-[15px] font-semibold text-ink">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#2f5bd3" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+            <rect x="3" y="4" width="18" height="18" rx="4" />
+            <path d="M16 2v4M8 2v4M3 10h18" />
+          </svg>
+          {t("liveDatesTitle")}
+        </span>
+        <span className="text-[12px] font-bold text-muted">{t("liveDatesHint")}</span>
+      </div>
+      <ol
+        ref={listRef}
+        className="m-0 flex list-none gap-1.5 overflow-x-auto p-0 pb-0.5 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden md:grid md:overflow-x-auto md:pb-0"
+        style={{ gridTemplateColumns: `repeat(${days.length}, minmax(92px, 1fr))` }}
+      >
+        {days.map((d) => {
+          const rangeLabel = formatRangeShort(d.date, d.returnDate, loc);
+          const wdLabel = weekdayShort(d.date, loc);
+          if (d.current) {
+            return (
+              <li key={d.date} ref={activeRef} className="min-w-[104px] flex-none md:min-w-0">
+                <div
+                  aria-current="date"
+                  data-testid="live-date-strip-current"
+                  data-loading={ready ? undefined : "1"}
+                  className="flex h-[68px] flex-col items-center justify-center gap-0.5 rounded-[14px] border-2 border-solid border-primary bg-sky px-1.5 py-1 text-center"
+                >
+                  <span className="max-w-full truncate text-[11px] font-extrabold leading-tight text-primary">
+                    {rangeLabel}
+                  </span>
+                  {ready && minPriceText ? (
+                    <>
+                      <span
+                        data-testid="live-date-price"
+                        className="font-display text-[16px] font-bold leading-none text-ink whitespace-nowrap"
+                      >
+                        {minPriceText}
+                      </span>
+                      {filtered && (
+                        <span
+                          data-testid="live-date-filtered"
+                          className="text-[10px] font-extrabold leading-none text-primary"
+                        >
+                          {t("liveDateFiltered")}
+                        </span>
+                      )}
+                    </>
+                  ) : (
+                    <span
+                      data-testid="live-date-loading"
+                      aria-label={t("liveLoading")}
+                      className="mt-0.5 inline-block h-[16px] w-12 animate-pulse rounded-full bg-primary/20"
+                    />
+                  )}
+                </div>
+              </li>
+            );
+          }
+          const nextRoute = aviasalesRoute({
+            from: q.from[0],
+            to: q.to[0],
+            date: d.date,
+            returnDate: d.returnDate,
+            adults: q.pax.adults,
+            children: q.pax.children,
+            infants: q.pax.infants,
+            cabin: q.cabin ?? "economy",
+          });
+          return (
+            <li key={d.date} className="min-w-[104px] flex-none md:min-w-0">
+              <Link
+                href={searchHref({ ...q, date: d.date, returnDate: d.returnDate ?? "", bags })}
+                onClick={() => saveWidgetBags(nextRoute, bags)}
+                data-testid="live-date-strip-item"
+                className="flex h-[68px] flex-col items-center justify-center gap-1 rounded-[14px] border border-solid border-line bg-field px-1.5 py-1 text-center no-underline transition-colors hover:border-primary hover:bg-white focus-visible:outline focus-visible:outline-[3px] focus-visible:outline-offset-2 focus-visible:outline-primary"
+              >
+                <span className="text-[11px] font-bold leading-none text-muted">{wdLabel}</span>
+                <span className="max-w-full truncate font-display text-[12px] font-semibold leading-tight text-ink">
+                  {rangeLabel}
+                </span>
+              </Link>
+            </li>
+          );
+        })}
+      </ol>
+    </nav>
+  );
+}
+
+/**
  * Canlı uçuşlar (Travelpayouts White Label, Widget türü): sonuç sayfasının ana listesi.
  * Varsayılan sıralama kullanıcı kararıyla "En iyi" kalır (direkt + en ucuz ilk iki sırada).
  */
@@ -1197,6 +1212,7 @@ function LiveWidgetInner({ q, widgetId }: { q: MultiQuery; widgetId?: string | n
   const [bags, setBags] = useState<WidgetBags>(() => normalizeWidgetBags(q.bags));
   const [ui, setUi] = useState<WidgetUiState>({
     ready: false,
+    minPriceText: null,
     widgetFilters: 0,
     softNotice: false,
   });
@@ -1212,7 +1228,6 @@ function LiveWidgetInner({ q, widgetId }: { q: MultiQuery; widgetId?: string | n
     cabin: q.cabin ?? "economy",
   });
   const totalPax = paxTotal(q.pax);
-  const matrixNote = t("liveMatrixNote");
   const paxNote = totalPax > 1 ? t("liveTotalFor", { count: totalPax }) : "";
 
   const l10n = useMemo<WidgetL10n>(
@@ -1320,7 +1335,12 @@ function LiveWidgetInner({ q, widgetId }: { q: MultiQuery; widgetId?: string | n
   // Gölge DOM gözlemcisi (aynı değerde gereksiz yeniden çizim önlenir)
   const updateUi = useCallback((next: WidgetUiState) => {
     setUi((prev) => {
-      if (prev.ready === next.ready && prev.widgetFilters === next.widgetFilters && prev.softNotice === next.softNotice) {
+      if (
+        prev.ready === next.ready &&
+        prev.minPriceText === next.minPriceText &&
+        prev.widgetFilters === next.widgetFilters &&
+        prev.softNotice === next.softNotice
+      ) {
         return prev;
       }
       return next;
@@ -1328,7 +1348,7 @@ function LiveWidgetInner({ q, widgetId }: { q: MultiQuery; widgetId?: string | n
   }, []);
   useEffect(() => enhanceShadow(document.getElementById("tpwl-tickets"), l10n, updateUi, ctrlRef), [l10n, updateUi]);
 
-  // 12.3, 12.5, 12.6 Host öznitelikleri ve CSS değişkenleri (tarih şeridi notu, bagaj gizleme, çoklu yolcu notu)
+  // 12.5, 12.6 Host öznitelikleri ve CSS değişkenleri (bagaj gizleme, çoklu yolcu notu)
   const wantBagOn = bags.checked > 0;
   useEffect(() => {
     const el = document.getElementById("tpwl-tickets");
@@ -1344,8 +1364,7 @@ function LiveWidgetInner({ q, widgetId }: { q: MultiQuery; widgetId?: string | n
       el.removeAttribute("data-multi-pax");
       el.style.removeProperty("--pirpir-pax-note");
     }
-    el.style.setProperty("--pirpir-matrix-note", cssString(matrixNote));
-  }, [filtersOpen, wantBagOn, totalPax, paxNote, matrixNote]);
+  }, [filtersOpen, wantBagOn, totalPax, paxNote]);
 
   // 11.2 Kontrol edilen bagaj >= 1 ise widget'ın "Bagaj dahil" filtresi açılır, 0 ise kapanır
   useEffect(() => {
@@ -1515,6 +1534,17 @@ function LiveWidgetInner({ q, widgetId }: { q: MultiQuery; widgetId?: string | n
         {/* 11.2 Masaüstü sol sütun en üstü: Kiwi tarzı Bagaj sayaçları */}
         <div ref={bagsBoxRef} className="hidden lg:block lg:absolute lg:left-0 lg:top-0 lg:z-10 lg:w-[260px]">
           <BaggageCard bags={bags} onChange={handleBagsChange} compact />
+        </div>
+
+        {/* 14.1–14.3 Sabit yükseklikli canlı tarih şeridi (sağ sütun en üstü, 0 sayfa kayması) */}
+        <div className="lg:ml-[284px]">
+          <LiveDateStrip
+            q={q}
+            bags={bags}
+            ready={ui.ready}
+            minPriceText={ui.minPriceText}
+            filtered={totalActiveFilters > 0 && !ui.softNotice}
+          />
         </div>
 
         {/* 11.2 Mobil Filtreler açılınca en üstte Bagaj sayaçları + Kapat başlığı */}

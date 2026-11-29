@@ -587,7 +587,7 @@ test.describe("Canlı widget (8.1–12.8)", () => {
     expect(await page.evaluate(() => (window as unknown as { __mockWidgetLastConfig?: { lang?: string } }).__mockWidgetLastConfig?.lang)).toBe("EN");
   });
 
-  test("12.1–12.8 Masaüstü (1440px): 'En iyi' sırası korunur, 2/3 aktarma kodları çakışmaz, çoklu yolcu notu, Corendon adı, tarih şeridi notu", async ({ page }) => {
+  test("12.1–12.8 & 14.1–14.4 Masaüstü (1440px): 'En iyi' sırası, 2/3 aktarma kodları, canlı tarih şeridi (0 kayma, bagaj/direkt eşitleme) ve Corendon adı", async ({ page }) => {
     await interceptWidget(page);
     await page.goto("/ara?flightSearch=AMS0201ADB09011", { waitUntil: "networkidle" });
 
@@ -638,7 +638,10 @@ test.describe("Canlı widget (8.1–12.8)", () => {
           popularHidden: popWrap ? getComputedStyle(popWrap).display === "none" : false,
           widgetBagHidden: widgetBag ? getComputedStyle(widgetBag).display === "none" : false,
           singlePaxNoAttr: !host?.hasAttribute("data-multi-pax"),
-          matrixNoteSet: host?.style.getPropertyValue("--pirpir-matrix-note")?.includes("Yaklaşık fiyat") ?? false,
+          widgetMatrixHidden: (() => {
+            const m = sr?.querySelector<HTMLElement>('[class*="FlightMatrixDesktop-module__root"]');
+            return m ? getComputedStyle(m).display === "none" : true;
+          })(),
         };
       }),
     ).toEqual({
@@ -649,38 +652,76 @@ test.describe("Canlı widget (8.1–12.8)", () => {
       popularHidden: true,
       widgetBagHidden: true,
       singlePaxNoAttr: true,
-      matrixNoteSet: true,
+      widgetMatrixHidden: true,
     });
 
-    // 4. Tarih şeridi açılınca çakışma yok + "Show" ve "noPriceIcon" gizli
+    // 4. 14.1–14.4 Canlı tarih şeridi: seçili gün = kartlardaki en düşük fiyat; diğer günler fiyatsız tarih düğmesi; geç gelen widget matrisi kartları kaydırmaz
+    const strip = page.getByTestId("live-date-strip");
+    await expect(strip).toBeVisible();
+    const curCell = strip.getByTestId("live-date-strip-current");
+    await expect(curCell.getByTestId("live-date-price")).toHaveText("€ 267");
+    await expect(curCell.getByTestId("live-date-filtered")).toHaveCount(0);
+
+    // 14.2(a) Diğer 6 gün hücresinde fiyat/para birimi yok (yalnızca sade tarih düğmesi)
+    const otherCells = strip.getByTestId("live-date-strip-item");
+    await expect(otherCells).toHaveCount(6);
+    const otherTexts = await otherCells.allInnerTexts();
+    for (const txt of otherTexts) {
+      expect(txt).not.toMatch(/[€$₺]/);
+    }
+    await expect(otherCells.locator('[data-testid="live-date-price"]')).toHaveCount(0);
+
+    // 14.3 Widget'ın eski tarih şeridi geç gelince kartların konumu (bounding box) değişmez (0 kayma)
+    const cardTopBefore = await page.evaluate(
+      () => document.getElementById("tpwl-tickets")?.shadowRoot?.querySelector<HTMLElement>('[data-role="flight-card"]')?.getBoundingClientRect().top ?? -1,
+    );
     await page.evaluate(() => (window as unknown as { __mockFillMatrix?: () => void }).__mockFillMatrix?.());
+    await page.waitForTimeout(100);
     const rects = await page.evaluate(() => {
       const tabRect = document.querySelector('[role="tablist"]')?.getBoundingClientRect();
+      const stripRect = document.querySelector('[data-testid="live-date-strip"]')?.getBoundingClientRect();
       const bagRect = document.querySelector('[data-testid="live-baggage-desktop"]')?.getBoundingClientRect();
       const sr = document.getElementById("tpwl-tickets")?.shadowRoot;
-      const matrixRect = sr?.querySelector<HTMLElement>('[class*="FlightMatrixDesktop-module__root"]')?.getBoundingClientRect();
+      const widgetMatrix = sr?.querySelector<HTMLElement>('[class*="FlightMatrixDesktop-module__root"]');
       const filtersRect = sr?.querySelector<HTMLElement>('[class*="FlightFilters-module__filerContainer"]')?.getBoundingClientRect();
       const cardRect = sr?.querySelector<HTMLElement>('[data-role="flight-card"]')?.getBoundingClientRect();
       return {
         tabBottom: tabRect?.bottom ?? 0,
-        matrixTop: matrixRect?.top ?? 0,
-        matrixBottom: matrixRect?.bottom ?? 0,
+        stripTop: stripRect?.top ?? 0,
+        stripBottom: stripRect?.bottom ?? 0,
         cardTop: cardRect?.top ?? 0,
         bagBottom: bagRect?.bottom ?? 0,
         filtersTop: filtersRect?.top ?? 0,
+        widgetMatrixHidden: widgetMatrix ? getComputedStyle(widgetMatrix).display === "none" : true,
       };
     });
-    expect(rects.matrixTop - rects.tabBottom).toBeGreaterThanOrEqual(14);
-    expect(rects.cardTop).toBeGreaterThanOrEqual(rects.matrixBottom);
+    expect(rects.widgetMatrixHidden).toBe(true);
+    expect(Math.abs(rects.cardTop - cardTopBefore)).toBeLessThanOrEqual(1);
+    expect(rects.stripTop - rects.tabBottom).toBeGreaterThanOrEqual(14);
+    expect(rects.cardTop).toBeGreaterThanOrEqual(rects.stripBottom);
     expect(rects.filtersTop - rects.bagBottom).toBeGreaterThanOrEqual(12);
 
-    // 5. Bagaj + Direkt → gevşetilmiş filtre uyarısı görünür ve temizlenir
+    // 14.1 "Aktarmasız" filtresi açıkken seçili gün canlı direkt en ucuz fiyatı (€ 291) + "filtreli" gösterir
+    await page.locator("#tpwl-tickets").locator('[data-mock-direct-chk="1"]').click();
+    await expect(curCell.getByTestId("live-date-price")).toHaveText("€ 291");
+    await expect(curCell.getByTestId("live-date-filtered")).toHaveText("filtreli");
+    await page.locator("#tpwl-tickets").locator('[data-mock-direct-chk="1"]').click();
+    await expect(curCell.getByTestId("live-date-price")).toHaveText("€ 267");
+    await expect(curCell.getByTestId("live-date-filtered")).toHaveCount(0);
+
+    // 14.1 Bagaj 1 seçilince seçili gün canlı bagajlı en ucuz fiyatı (€ 312) + "filtreli" gösterir
     await page.getByTestId("live-baggage-desktop").getByTestId("bag-checked-inc").click();
+    await expect(curCell.getByTestId("live-date-price")).toHaveText("€ 312");
+    await expect(curCell.getByTestId("live-date-filtered")).toHaveText("filtreli");
+
+    // 5. Bagaj + Direkt → gevşetilmiş filtre uyarısı görünür ve temizlenir
     await page.locator("#tpwl-tickets").locator('[data-mock-direct-chk="1"]').click();
     const relaxedNotice = page.getByTestId("live-relaxed-notice");
     await expect(relaxedNotice).toBeVisible();
     await relaxedNotice.getByRole("button", { name: "Filtreleri temizle" }).click();
     await expect(relaxedNotice).toHaveCount(0);
+    await expect(curCell.getByTestId("live-date-price")).toHaveText("€ 267");
+    await expect(curCell.getByTestId("live-date-filtered")).toHaveCount(0);
 
     // 6. Sekme değiştirme (En ucuz → index 1, En hızlı → index 5) ve kart tıklamaları
     await tablist.getByRole("tab", { name: /En ucuz/i }).click();
@@ -767,5 +808,44 @@ test.describe("Canlı widget (8.1–12.8)", () => {
     await mobileBags.getByTestId("bag-checked-dec").click();
     await expect(mobileBags.getByTestId("bag-checked-val")).toHaveText("0");
     await expect.poll(() => page.evaluate(() => (window as unknown as { __mockState?: { bagOn?: boolean } }).__mockState?.bagOn)).toBe(false);
+  });
+
+  test("14.1–14.3 Tarih şeridi kartlar gelmeden yükleniyor gösterir (sabit yükseklik), başka güne tıklanınca canlı arama o tarihe geçer", async ({ page }) => {
+    let releaseWidget!: () => void;
+    const gate = new Promise<void>((resolve) => {
+      releaseWidget = resolve;
+    });
+    let firstLoad = true;
+    await page.route(/https:\/\/tpwgt\.com\/wl_web\/main\.js.*/, async (route) => {
+      if (firstLoad) {
+        firstLoad = false;
+        await gate;
+      }
+      await route.fulfill({
+        status: 200,
+        contentType: "application/javascript; charset=utf-8",
+        body: MOCK_WIDGET_SCRIPT,
+      });
+    });
+
+    await page.goto("/ara?from=AMS&to=ADB&date=2027-01-02&return=2027-01-09&adults=1", { waitUntil: "domcontentloaded" });
+    const strip = page.getByRole("region", { name: "Canlı uçuşlar" }).getByTestId("live-date-strip");
+    const curCell = strip.getByTestId("live-date-strip-current");
+    await expect(curCell.getByTestId("live-date-loading")).toBeVisible();
+    await expect(curCell.getByTestId("live-date-price")).toHaveCount(0);
+    const heightLoading = Math.round((await curCell.boundingBox())?.height ?? 0);
+
+    // Widget betiği yüklenince fiyat görünür ve hücre yüksekliği değişmez
+    releaseWidget();
+    await expect(curCell.getByTestId("live-date-price")).toHaveText("€ 267");
+    const heightLoaded = Math.round((await curCell.boundingBox())?.height ?? 0);
+    expect(Math.abs(heightLoaded - heightLoading)).toBeLessThanOrEqual(1);
+
+    // Başka güne tıklama (+1 gün: 3 – 10 Oca) yeni tarihin canlı aramasını açar
+    const nextDayLink = strip.getByTestId("live-date-strip-item").filter({ hasText: /3 – 10/ }).first();
+    await expect(nextDayLink).toBeVisible();
+    await nextDayLink.click();
+    await page.waitForFunction(() => window.location.search.includes("flightSearch=AMS0301ADB10011"), { timeout: 10_000 });
+    await expect(curCell.getByTestId("live-date-price")).toHaveText("€ 267");
   });
 });

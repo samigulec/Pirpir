@@ -116,3 +116,21 @@ export function readCardMetrics(card: Element, locale = "tr"): CardMetrics {
 
   return { price, priceText, totalMins, durText, direct };
 }
+
+/** 14.1 Gölge DOM'daki canlı uçuş kartlarının gösterdiği en düşük fiyatı okur (bagaj/yolcu/filtre dahil). */
+export function readLiveMinPrice(root: ParentNode): string | null {
+  let bestNum = Infinity;
+  let bestText: string | null = null;
+  root.querySelectorAll('[data-role="flight-card"]').forEach((card) => {
+    const el =
+      card.querySelector('[data-testid^="flight-card-price"]') ??
+      card.querySelector('[class*="FlightCard-module__cardLeftPrice___"]');
+    const raw = (el?.textContent ?? "").replace(BIDI_RE, "").replace(/\u00a0/g, " ").replace(/\s+/g, " ").trim();
+    const num = Number(raw.replace(/[^\d]/g, ""));
+    if (num > 0 && num < bestNum) {
+      bestNum = num;
+      bestText = raw;
+    }
+  });
+  return bestText;
+}
