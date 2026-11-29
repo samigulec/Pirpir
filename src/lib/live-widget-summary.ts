@@ -117,20 +117,39 @@ export function readCardMetrics(card: Element, locale = "tr"): CardMetrics {
   return { price, priceText, totalMins, durText, direct };
 }
 
-/** 14.1 Gölge DOM'daki canlı uçuş kartlarının gösterdiği en düşük fiyatı okur (bagaj/yolcu/filtre dahil). */
-export function readLiveMinPrice(root: ParentNode): string | null {
-  let bestNum = Infinity;
-  let bestText: string | null = null;
-  root.querySelectorAll('[data-role="flight-card"]').forEach((card) => {
-    const el =
-      card.querySelector('[data-testid^="flight-card-price"]') ??
-      card.querySelector('[class*="FlightCard-module__cardLeftPrice___"]');
-    const raw = (el?.textContent ?? "").replace(BIDI_RE, "").replace(/\u00a0/g, " ").replace(/\s+/g, " ").trim();
-    const num = Number(raw.replace(/[^\d]/g, ""));
-    if (num > 0 && num < bestNum) {
-      bestNum = num;
-      bestText = raw;
+const NO_BAGGAGE_RE =
+  /bagaj dahil değildir|baggage not included|no baggage|geen bagage|zonder bagage|bagage niet inbegrepen|ohne gepäck|gepäck nicht inbegriffen|sans bagage|bagage non inclus|sin equipaje|equipaje no incluido|senza bagaglio|bagaglio non incluso/i;
+
+export type LiveMinPrice = { text: string; num: number };
+
+/**
+ * 14.1 & 15.4 Gölge DOM'daki canlı uçuş kartlarının gösterdiği en düşük fiyatı okur.
+ * `requireBaggage` açıkken (checkedBags >= 1) bagaj anahtarı kapalı veya "Bagaj dahil değildir"
+ * yazan kartlar atlanır; yalnızca bagajlı kartların en düşüğü döndürülür (hiçbiri uymazsa tümüne düşer).
+ */
+export function readLiveMinPrice(root: ParentNode, requireBaggage = false): LiveMinPrice | null {
+  const cards = [...root.querySelectorAll('[data-role="flight-card"]')];
+  const scan = (strictBag: boolean): LiveMinPrice | null => {
+    let bestNum = Infinity;
+    let bestText: string | null = null;
+    for (const card of cards) {
+      if (strictBag) {
+        const bagBox = card.querySelector<HTMLElement>('[class*="FlightCard-module__cardLeftBaggage___"]');
+        const toggle = bagBox?.querySelector<HTMLInputElement>('input[type="checkbox"]');
+        if (toggle && !toggle.checked) continue;
+        if (!toggle && bagBox && NO_BAGGAGE_RE.test(bagBox.textContent ?? "")) continue;
+      }
+      const el =
+        card.querySelector('[data-testid^="flight-card-price"]') ??
+        card.querySelector('[class*="FlightCard-module__cardLeftPrice___"]');
+      const raw = (el?.textContent ?? "").replace(BIDI_RE, "").replace(/\u00a0/g, " ").replace(/\s+/g, " ").trim();
+      const num = Number(raw.replace(/[^\d]/g, ""));
+      if (num > 0 && num < bestNum) {
+        bestNum = num;
+        bestText = raw;
+      }
     }
-  });
-  return bestText;
+    return bestText ? { text: bestText, num: bestNum } : null;
+  };
+  return (requireBaggage ? scan(true) : null) ?? scan(false);
 }

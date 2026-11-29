@@ -9,9 +9,9 @@ export async function GET(req: NextRequest) {
   const q = parseSearch(Object.fromEntries(req.nextUrl.searchParams));
   if (validateSearchServer(q)) return NextResponse.json({ error: "invalid" }, { status: 400 });
   if (req.nextUrl.searchParams.get("strip") === "1" && priceSource() === "travelpayouts") {
-    const { prices, failed } = await getStripPrices(q);
+    const { prices, seen, failed } = await getStripPrices(q);
     return NextResponse.json(
-      { prices, failed },
+      { prices, seen, failed },
       { headers: { "Cache-Control": failed ? "no-store" : "private, max-age=600" } },
     );
   }

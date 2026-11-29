@@ -83,6 +83,8 @@ const MOCK_WIDGET_SCRIPT = `
     .Flight-module__cardFlightInfo___mock { width: 70px; flex: none; }
     .Flight-module__cardFlightTravel___mock { flex: 1; min-width: 0; }
     .Flight-module__cardFlightTravelLineAirport___mock { display: flex; width: 100%; }
+    .Tooltip-module__tooltipContainer___mock { position: relative; display: inline-flex; }
+    .Tooltip-module__tooltipBox___mock { position: absolute; left: 48px; top: -30px; width: 290px; z-index: 10; background: #1e2a44; color: #fff; padding: 8px; }
   \`;
   sr.appendChild(baseStyle);
 
@@ -231,9 +233,17 @@ const MOCK_WIDGET_SCRIPT = `
             <button type="button" data-mock-sort-toggle="1">Göre sırala</button>
             \${st.sortOpen ? \`
               <div class="Radiolist-module__root___mock">
-                \${["Önerilen", "Önce en ucuz", "Gidiş", "Varış", "Bekleme", "Yolculuk süresi", "Puanlama"].map((lbl, idx) => \`
+                \${[
+                  ["best", "Önerilen"],
+                  ["cheapest", "Önce en ucuz"],
+                  ["departure_time", "Gidiş"],
+                  ["arrival_time", "Varış"],
+                  ["transfer_duration", "Bekleme"],
+                  ["trip_duration", "Yolculuk süresi"],
+                  ["rating", "Puanlama"],
+                ].map(([val, lbl], idx) => \`
                   <label class="Radiolist-module__option___mock">
-                    <input type="radio" name="sort" value="\${idx}" \${st.sortIndex === idx ? "checked" : ""} data-mock-sort="\${idx}" />
+                    <input type="radio" name="sort" value="\${val}" \${st.sortIndex === idx ? "checked" : ""} data-mock-sort="\${idx}" />
                     <span>\${lbl}</span>
                   </label>
                 \`).join("")}
@@ -249,7 +259,16 @@ const MOCK_WIDGET_SCRIPT = `
             \${x.badge ? \`<div data-role="flight-card-badge" class="FlightCard-module__cardBadges___mock" style="background-color: #cccccc">\${x.badge}</div>\` : ""}
             <div class="FlightCard-module__cardLeft___mock">
               <div data-testid="flight-card-price-\${x.id}" class="FlightCard-module__cardLeftPrice___mock">\${st.bagOn ? "€ " + x.bag : "€ " + x.base}</div>
-              <div class="FlightCard-module__cardLeftBaggage___mock" data-testid="flight-card-bag">\${st.bagOn ? "Bagaj dahil" : "Bagaj +€"}</div>
+              <div class="FlightCard-module__cardLeftBaggage___mock" data-testid="flight-card-bag">
+                <span class="FlightCard-module__cardLeftBaggageLeft___mock">\${st.bagOn ? "Bagaj dahil" : "Bagaj dahil değildir"}</span>
+                \${x.id === "c1" ? \`
+                  <span class="FlightCard-module__cardLeftBaggageRight___mock">
+                    <span class="Tooltip-module__tooltipContainer___mock">
+                      <span class="Tooltip-module__tooltipBox___mock" data-mock-bag-tooltip="1">Kayıtlı bagaj daha sonra eklenebilir</span>
+                    </span>
+                  </span>
+                \` : ""}
+              </div>
               <div class="FlightCard-module__cardLeftButton___mock">
                 <button type="button" class="Button-module__root___mock Button-module__primary___mock" data-mock-select="\${x.id}">\${resolvedLang === "EN" ? "Select ticket" : resolvedLang === "NL" ? "Selecteer ticket" : "Seçme bilet"}</button>
               </div>
@@ -662,14 +681,14 @@ test.describe("Canlı widget (8.1–12.8)", () => {
     await expect(curCell.getByTestId("live-date-price")).toHaveText("€ 267");
     await expect(curCell.getByTestId("live-date-filtered")).toHaveCount(0);
 
-    // 14.2(a) Diğer 6 gün hücresinde fiyat/para birimi yok (yalnızca sade tarih düğmesi)
+    // 15.1 Diğer 6 gün hücresinde canlı fiyat etiketi yok; yalnızca taze önbellek fiyatı varsa "≈" ile görünür
     const otherCells = strip.getByTestId("live-date-strip-item");
     await expect(otherCells).toHaveCount(6);
-    const otherTexts = await otherCells.allInnerTexts();
-    for (const txt of otherTexts) {
-      expect(txt).not.toMatch(/[€$₺]/);
-    }
     await expect(otherCells.locator('[data-testid="live-date-price"]')).toHaveCount(0);
+    const approxTexts = await otherCells.locator('[data-testid="live-date-approx"]').allInnerTexts();
+    for (const txt of approxTexts) {
+      expect(txt).toMatch(/^≈ /);
+    }
 
     // 14.3 Widget'ın eski tarih şeridi geç gelince kartların konumu (bounding box) değişmez (0 kayma)
     const cardTopBefore = await page.evaluate(
@@ -847,5 +866,115 @@ test.describe("Canlı widget (8.1–12.8)", () => {
     await nextDayLink.click();
     await page.waitForFunction(() => window.location.search.includes("flightSearch=AMS0301ADB10011"), { timeout: 10_000 });
     await expect(curCell.getByTestId("live-date-price")).toHaveText("€ 267");
+  });
+
+  test("15.1–15.4 Taze ≈ komşu fiyatları (≤3 gün + yeşil vurgu + bagaj/2 kişide gizli), kesilmeyen bilgi kutusu, En hızlı sırası ve bagajlı fiyat koruması", async ({ page }) => {
+    await interceptWidget(page);
+    const today = new Date().toISOString().slice(0, 10);
+    const shiftDays = (n: number) => {
+      const d = new Date(`${today}T00:00:00Z`);
+      d.setUTCDate(d.getUTCDate() + n);
+      return d.toISOString().slice(0, 10);
+    };
+
+    await page.route(/\/api\/date-prices\?.*strip=1/, async (route) => {
+      await route.fulfill({
+        status: 200,
+        contentType: "application/json; charset=utf-8",
+        body: JSON.stringify({
+          prices: {
+            "2027-01-01": 8000, // €200 (1 gün önce → taze & %25 ucuz → yeşil vurgu!)
+            "2027-01-02": 10000,
+            "2027-01-03": 10000, // €250 (2 gün önce → taze, %10'dan az fark → normal)
+            "2027-01-04": 7000, // €175 (5 gün önce → eski → GÖSTERİLMEZ!)
+            "2027-01-05": null,
+          },
+          seen: {
+            "2027-01-01": shiftDays(-1),
+            "2027-01-02": shiftDays(-1),
+            "2027-01-03": shiftDays(-2),
+            "2027-01-04": shiftDays(-5),
+            "2027-01-05": null,
+          },
+          failed: false,
+        }),
+      });
+    });
+
+    await page.addInitScript(() => {
+      window.localStorage.setItem("rotala.cur", "EUR");
+      document.cookie = "cur=EUR; path=/";
+    });
+
+    await page.goto("/ara?from=AMS&to=ADB&date=2027-01-02&return=2027-01-09&adults=1", { waitUntil: "networkidle" });
+    const strip = page.getByTestId("live-date-strip");
+
+    // 15.1 Seçili gün canlı fiyat (€ 267); yalnızca ≤3 gün taze olan 2 komşu gün ≈ fiyat gösterir (5 günlük 2027-01-04 gizli)
+    await expect(strip.getByTestId("live-date-price")).toHaveText("€ 267");
+    await expect(strip.getByTestId("live-date-approx")).toHaveCount(2);
+    await expect(strip.getByTestId("live-date-hint")).toContainText("≈");
+
+    const cheapCell = strip.locator('[data-testid="live-date-strip-item"][data-cheaper="1"]');
+    await expect(cheapCell).toHaveCount(1);
+    await expect(cheapCell).toContainText(/≈ €\d+/);
+    await expect(cheapCell).toHaveAttribute("title", /Dün görülen fiyat/);
+
+    // 15.1 Bagaj seçilince komşu önbellek fiyatları gizlenir (yanıltıcı 1-kişi bagajsız tahmin gösterilmez)
+    await page.getByTestId("live-baggage-desktop").getByTestId("bag-checked-inc").click();
+    await expect(strip.getByTestId("live-date-approx")).toHaveCount(0);
+    await expect(strip.getByTestId("live-date-price")).toHaveText("€ 312");
+    await page.getByTestId("live-baggage-desktop").getByTestId("bag-checked-dec").click();
+    await expect(strip.getByTestId("live-date-approx")).toHaveCount(2);
+
+    // 15.2 "Bagaj dahil değildir" bilgi kutusu sağ kenardan kesilmez (viewport içinde & z-index >= 60)
+    const tipCheck = await page.evaluate(() => {
+      const host = document.getElementById("tpwl-tickets");
+      const sr = host?.shadowRoot;
+      const box = sr?.querySelector<HTMLElement>('[data-mock-bag-tooltip="1"]');
+      const r = box?.getBoundingClientRect();
+      const cs = box ? getComputedStyle(box) : null;
+      return {
+        hostOverflow: host ? getComputedStyle(host).overflowX : "",
+        left: r ? Math.round(r.left) : -1,
+        right: r ? Math.round(r.right) : 99999,
+        vw: window.innerWidth,
+        zIndex: cs ? Number(cs.zIndex) : 0,
+      };
+    });
+    expect(tipCheck.hostOverflow).toBe("visible");
+    expect(tipCheck.left).toBeGreaterThanOrEqual(0);
+    expect(tipCheck.right).toBeLessThanOrEqual(tipCheck.vw);
+    expect(tipCheck.zIndex).toBeGreaterThanOrEqual(60);
+
+    // 15.3 "En hızlı" sekmesi widget'ın value="trip_duration" radyosunu seçer ve en kısa kartı (c1) 1. sıraya koyar
+    const tablist = page.getByRole("tablist", { name: "Sıralama" });
+    await tablist.getByRole("tab", { name: /En hızlı/i }).click();
+    await expect.poll(() =>
+      page.evaluate(() => {
+        const sr = document.getElementById("tpwl-tickets")?.shadowRoot;
+        const fastRadio = sr?.querySelector<HTMLInputElement>('input[type="radio"][value="trip_duration"]');
+        const firstCard = sr?.querySelector<HTMLElement>('[data-role="flight-card"]')?.getAttribute("data-card");
+        return { checked: fastRadio?.checked ?? false, firstCard };
+      }),
+    ).toEqual({ checked: true, firstCard: "c1" });
+
+    // 15.1 2 yetişkin aramasında komşu günlerde 1 kişilik önbellek fiyatı gösterilmez
+    await page.goto("/ara?from=AMS&to=ADB&date=2027-01-02&return=2027-01-09&adults=2", { waitUntil: "networkidle" });
+    await expect(page.getByTestId("live-date-strip").getByTestId("live-date-approx")).toHaveCount(0);
+
+    // 15.4 Bagaj seçiliyken bagaj anahtarı kapalı (bagajsız) ucuz kart atlanır, yalnızca bagajlı kartın en düşüğü okunur
+    await page.goto("/ara?from=AMS&to=ADB&date=2027-01-02&return=2027-01-09&adults=2&checkedBags=1", { waitUntil: "networkidle" });
+    await page.evaluate(() => {
+      const sr = document.getElementById("tpwl-tickets")?.shadowRoot;
+      const wrapper = sr?.querySelector('[class*="TicketsWidget-module__wrapper"]');
+      if (!wrapper) return;
+      const noBagCard = document.createElement("div");
+      noBagCard.setAttribute("data-role", "flight-card");
+      noBagCard.innerHTML =
+        '<div class="FlightCard-module__cardLeftPrice___mock">€ 205</div>' +
+        '<div class="FlightCard-module__cardLeftBaggage___mock"><input type="checkbox" /> Bagaj +€ 40</div>';
+      wrapper.prepend(noBagCard);
+    });
+    await expect(page.getByTestId("live-date-strip").getByTestId("live-date-price")).toHaveText("€ 312");
   });
 });

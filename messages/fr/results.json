@@ -255,6 +255,7 @@
   "liveRelaxed": "Aucun vol ne correspond à tous tes filtres. Nous avons assoupli certains filtres pour afficher des options proches — des vols avec escale peuvent apparaître.",
   "liveDatesTitle": "Dates proches",
   "liveDatesHint": "Choisis un autre jour pour voir les prix en direct",
+  "liveDatesApproxHint": "≈ prix récent ; clique pour les prix en direct",
   "liveDateFiltered": "filtré",
   "liveTotalFor": "Total pour {count} voyageurs",
   "liveSelect": "Choisir",

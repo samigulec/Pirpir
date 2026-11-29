@@ -9,6 +9,7 @@ import { CabinBagIcon, CheckedBagIcon } from "./BagIcons";
 import { Link, useRouter } from "@/i18n/navigation";
 import { liveWidgetSrc } from "@/config/affiliate";
 import { knownAirlineName } from "@/lib/airlines";
+import { convert, formatPrice, type Currency } from "@/lib/currency";
 import { formatRangeShort, weekdayShort } from "@/lib/dates";
 import { intlLocale } from "@/lib/intl";
 import {
@@ -32,6 +33,12 @@ const SORT_INDEX: Record<SortMode, number> = {
   best: 0,
   cheap: 1,
   fast: 5,
+};
+
+const SORT_VALUE: Record<SortMode, string> = {
+  best: "best",
+  cheap: "cheapest",
+  fast: "trip_duration",
 };
 
 type W = typeof window & {
@@ -232,7 +239,7 @@ button:focus-visible, a:focus-visible, input:focus-visible { outline: 3px solid 
   border-radius: 999px !important;
 }
 
-/* 9.1 & 10.3 Uçuş kartı: beyaz zemin, 2px #E3E8F2, 28px köşe, gölge yok */
+/* 9.1, 10.3 & 15.2 Uçuş kartı: beyaz zemin, 2px #E3E8F2, 28px köşe, gölge yok, açılır bilgi kutuları kesilmez */
 [class*="FlightCard-module__card___"] {
   background: #ffffff !important;
   border: 2px solid #e3e8f2 !important;
@@ -242,10 +249,33 @@ button:focus-visible, a:focus-visible, input:focus-visible { outline: 3px solid 
   width: 100% !important;
   max-width: 100% !important;
   margin-bottom: 16px !important;
+  position: relative !important;
+  overflow: visible !important;
 }
-[class*="FlightCard-module__card___"]:hover {
+[class*="FlightCard-module__card___"]:hover,
+[class*="FlightCard-module__card___"]:focus-within {
   border-color: #c8d6ef !important;
   box-shadow: none !important;
+  z-index: 20 !important;
+}
+/* 15.2 Bilgi kutuları (tooltip/popover): sağ sütun kart kenarında kesilmez, kartın/ekranın içinde en üstte açılır */
+[class*="Tooltip-module__tooltipBox___"] {
+  z-index: 60 !important;
+  max-width: min(280px, calc(100vw - 32px)) !important;
+  white-space: normal !important;
+  box-sizing: border-box !important;
+}
+[class*="FlightCard-module__cardLeft___"] [class*="Tooltip-module__tooltipBox___"] {
+  left: auto !important;
+  right: 0 !important;
+  top: auto !important;
+  bottom: calc(100% + 10px) !important;
+  transform: none !important;
+  width: max-content !important;
+  max-width: min(260px, calc(100vw - 48px)) !important;
+}
+[class*="FlightCard-module__cardLeft___"] [class*="Tooltip-module__arrow___"] {
+  display: none !important;
 }
 [class*="FlightCard-module__cardBlockFlight___"] {
   border-color: #e3e8f2 !important;
@@ -631,6 +661,17 @@ button:focus-visible, a:focus-visible, input:focus-visible { outline: 3px solid 
     grid-row: 3 !important;
     margin-top: 4px !important;
   }
+  /* 15.2 Mobilde sol bagaj açıklaması sola, sağdaki ⓘ bilgisi sağa hizalanır (ekran kenarından taşmaz) */
+  [class*="FlightCard-module__cardLeftBaggageLeft___"] [class*="Tooltip-module__tooltipBox___"] {
+    left: 0 !important;
+    right: auto !important;
+    max-width: calc(100vw - 64px) !important;
+  }
+  [class*="FlightCard-module__cardLeftBaggageRight___"] [class*="Tooltip-module__tooltipBox___"] {
+    left: auto !important;
+    right: 0 !important;
+    max-width: calc(100vw - 64px) !important;
+  }
 }
 `;
 
@@ -837,27 +878,35 @@ function findBaggageChip(root: ShadowRoot): HTMLElement | null {
   );
 }
 
-/** Widget'ın kendi sıralama menüsündeki seçeneği tıklar (0 = En iyi, 1 = En ucuz, 5 = En hızlı). */
-function clickWidgetSort(root: ShadowRoot, index: number): void {
+/** 15.3 Widget'ın kendi sıralama menüsündeki seçeneği `value` ile ("best" / "cheapest" / "trip_duration") tıklar. */
+function clickWidgetSort(root: ShadowRoot, mode: SortMode): void {
   const pick = () => {
     const sec = root.querySelector<HTMLElement>('[data-testid="expandable-sort-filter"]');
-    const target = sec?.querySelectorAll<HTMLInputElement>('input[type="radio"]')[index];
-    if (target) {
-      target.click();
-      return true;
-    }
-    return false;
+    if (!sec) return false;
+    const target =
+      sec.querySelector<HTMLInputElement>(`input[type="radio"][value="${SORT_VALUE[mode]}"]`) ??
+      sec.querySelectorAll<HTMLInputElement>('input[type="radio"]')[SORT_INDEX[mode]];
+    if (!target) return false;
+    if (!target.checked) target.click();
+    return true;
   };
   if (pick()) return;
-  root.querySelector<HTMLElement>('[data-testid="expandable-sort-filter"] button')?.click();
-  requestAnimationFrame(() => {
-    if (!pick()) window.setTimeout(pick, 60);
-  });
+  const sec = root.querySelector<HTMLElement>('[data-testid="expandable-sort-filter"]');
+  if (sec && !sec.querySelector('input[type="radio"]')) {
+    sec.querySelector<HTMLElement>("button")?.click();
+  }
+  let tries = 0;
+  const retry = () => {
+    if (pick() || ++tries >= 8) return;
+    window.setTimeout(retry, 80);
+  };
+  requestAnimationFrame(retry);
 }
 
 type WidgetUiState = {
   ready: boolean;
   minPriceText: string | null;
+  minPriceNum: number | null;
   widgetFilters: number;
   softNotice: boolean;
 };
@@ -866,6 +915,7 @@ type EnhanceController = {
   setSort: (mode: SortMode) => void;
   setBaggage: (wantOn: boolean) => boolean;
   clearFilters: () => void;
+  syncNow: () => void;
 };
 
 /**
@@ -876,6 +926,7 @@ type EnhanceController = {
 function enhanceShadow(
   host: HTMLElement | null,
   l10n: WidgetL10n,
+  wantBagRef: React.MutableRefObject<boolean>,
   onState: (s: WidgetUiState) => void,
   ctrlRef: React.MutableRefObject<EnhanceController | null>,
 ): () => void {
@@ -895,11 +946,15 @@ function enhanceShadow(
 
   const syncUi = (root: ShadowRoot) => {
     const ready = root.querySelector(CARD) !== null;
-    const minPriceText = ready ? readLiveMinPrice(root) : null;
     const softNotice = root.querySelector('[data-testid="soft-tickets-notice"], [class*="SoftTicketsNotice-module__root___"]') !== null;
+    const needBag = wantBagRef.current && !softNotice;
+    const bagChip = needBag ? findBaggageChip(root) : null;
+    const bagPending = needBag && bagChip !== null && !isBaggageActive(bagChip);
+    const minPrice = ready && !bagPending ? readLiveMinPrice(root, needBag) : null;
     onState({
       ready,
-      minPriceText,
+      minPriceText: minPrice?.text ?? null,
+      minPriceNum: minPrice?.num ?? null,
       widgetFilters: countWidgetNonBagFilters(root),
       softNotice,
     });
@@ -917,7 +972,7 @@ function enhanceShadow(
 
     ctrlRef.current = {
       setSort: (mode) => {
-        clickWidgetSort(root, SORT_INDEX[mode]);
+        clickWidgetSort(root, mode);
       },
       setBaggage: (wantOn) => {
         const chip = findBaggageChip(root);
@@ -951,6 +1006,7 @@ function enhanceShadow(
           window.setTimeout(() => syncUi(root), 120);
         }
       },
+      syncNow: () => syncUi(root),
     };
 
     let raf = 0;
@@ -1046,30 +1102,43 @@ function BaggageCard({
   );
 }
 
+const MAX_NEIGHBOR_AGE_DAYS = 3;
+
+type NeighborPrice = { priceTry: number; ageDays: number };
+
 /**
- * 14.1–14.3 Canlı sonuç sayfası tarih şeridi:
+ * 14.1–14.3 & 15.1 Canlı sonuç sayfası tarih şeridi:
  * - Baştan sabit yükseklikte çizilir (widget'ın geç gelen FlightMatrix'i gizlendiği için 0 sayfa kayması);
- * - Seçili günde widget'ın eski önbellek fiyatı yerine canlı listedeki gerçek en düşük fiyatı gösterir (bagaj/yolcu/filtre dahil);
- * - Diğer günler sade tarih düğmeleridir (yanlış/eski tahmin yazılmaz; tıklayınca o günün canlı araması açılır).
+ * - Seçili günde canlı listedeki gerçek en düşük fiyatı gösterir (bagaj/yolcu/filtre dahil);
+ * - Diğer günler için yalnızca 1 kişi, ekonomi ve bagajsız aramalarda `/api/date-prices?strip=1` kaynağından
+ *   son 3 günde görülmüş taze fiyatları "≈ €245" biçiminde (görülme günü title/aria-label'da) gösterir;
+ *   eski/kayıtsız günlerde ya da 2+ kişi/bagajlı aramada hücre sade tarih düğmesi kalır.
  */
 function LiveDateStrip({
   q,
   bags,
   ready,
   minPriceText,
+  minPriceNum,
   filtered,
 }: {
   q: MultiQuery;
   bags: WidgetBags;
   ready: boolean;
   minPriceText: string | null;
+  minPriceNum: number | null;
   filtered: boolean;
 }) {
   const t = useTranslations("results");
   const loc = intlLocale(useLocale());
+  const { cur, rates } = useCurrency();
+  const displayCur = widgetCurFor(cur) as Currency;
   const listRef = useRef<HTMLOListElement>(null);
   const activeRef = useRef<HTMLLIElement>(null);
   const today = todayIso();
+  const canShowApprox =
+    paxTotal(q.pax) === 1 && bags.cabin === 0 && bags.checked === 0 && (!q.cabin || q.cabin === "economy");
+  const [neighbors, setNeighbors] = useState<Record<string, NeighborPrice>>({});
 
   const days = useMemo(
     () =>
@@ -1083,12 +1152,71 @@ function LiveDateStrip({
     [q.date, q.returnDate, today],
   );
 
+  // 15.1 Komşu günlerin taze (≤ 3 gün) önbellek fiyatları — yalnızca 1 kişi, ekonomi, bagajsız aramalarda
+  const stripQuery = useMemo(() => {
+    if (!canShowApprox) return "";
+    const p = new URLSearchParams({
+      from: q.from[0],
+      to: q.to[0],
+      date: q.date,
+      adults: "1",
+      strip: "1",
+    });
+    if (q.returnDate) p.set("return", q.returnDate);
+    return p.toString();
+  }, [canShowApprox, q.from, q.to, q.date, q.returnDate]);
+
+  useEffect(() => {
+    if (!stripQuery) {
+      setNeighbors({});
+      return;
+    }
+    const ctrl = new AbortController();
+    fetch(`/api/date-prices?${stripQuery}`, { signal: ctrl.signal })
+      .then((r) => (r.ok ? r.json() : null))
+      .then((res: { prices?: Record<string, number | null>; seen?: Record<string, string | null>; failed?: boolean } | null) => {
+        if (ctrl.signal.aborted || !res || res.failed || !res.prices) return;
+        const todayMs = Date.parse(`${today}T00:00:00Z`);
+        const fresh: Record<string, NeighborPrice> = {};
+        for (const [day, price] of Object.entries(res.prices)) {
+          if (day === q.date || typeof price !== "number" || price <= 0) continue;
+          const seenIso = res.seen?.[day];
+          if (!seenIso || !/^\d{4}-\d{2}-\d{2}$/.test(seenIso)) continue;
+          const ageDays = Math.max(0, Math.floor((todayMs - Date.parse(`${seenIso}T00:00:00Z`)) / 86_400_000));
+          if (ageDays <= MAX_NEIGHBOR_AGE_DAYS) {
+            fresh[day] = { priceTry: price, ageDays };
+          }
+        }
+        setNeighbors(fresh);
+      })
+      .catch(() => {});
+    return () => ctrl.abort();
+  }, [stripQuery, q.date, today]);
+
+  // Seçili günden en az %10 daha ucuz en ucuz taze komşu günü hafifçe yeşille vurgula
+  const cheaperDate = useMemo(() => {
+    if (!canShowApprox || filtered || !minPriceNum || minPriceNum <= 0) return null;
+    const threshold = minPriceNum * 0.9;
+    let bestDay: string | null = null;
+    let bestVal = Infinity;
+    for (const [day, entry] of Object.entries(neighbors)) {
+      const val = convert(entry.priceTry, displayCur, rates);
+      if (val > 0 && val <= threshold && val < bestVal) {
+        bestVal = val;
+        bestDay = day;
+      }
+    }
+    return bestDay;
+  }, [canShowApprox, filtered, minPriceNum, neighbors, displayCur, rates]);
+
+  const hasFreshNeighbors = Object.keys(neighbors).length > 0;
+
   // Mobilde yatay kaydırmada seçili günü sayfa dikey konumunu değiştirmeden ortala
   useEffect(() => {
     const ol = listRef.current;
-    const cur = activeRef.current;
-    if (!ol || !cur || ol.scrollWidth <= ol.clientWidth) return;
-    ol.scrollLeft = Math.max(0, cur.offsetLeft - (ol.clientWidth - cur.clientWidth) / 2);
+    const curEl = activeRef.current;
+    if (!ol || !curEl || ol.scrollWidth <= ol.clientWidth) return;
+    ol.scrollLeft = Math.max(0, curEl.offsetLeft - (ol.clientWidth - curEl.clientWidth) / 2);
   }, [q.date]);
 
   return (
@@ -1105,7 +1233,9 @@ function LiveDateStrip({
           </svg>
           {t("liveDatesTitle")}
         </span>
-        <span className="text-[12px] font-bold text-muted">{t("liveDatesHint")}</span>
+        <span data-testid="live-date-hint" className="text-[12px] font-bold text-muted">
+          {hasFreshNeighbors ? t("liveDatesApproxHint") : t("liveDatesHint")}
+        </span>
       </div>
       <ol
         ref={listRef}
@@ -1121,7 +1251,7 @@ function LiveDateStrip({
                 <div
                   aria-current="date"
                   data-testid="live-date-strip-current"
-                  data-loading={ready ? undefined : "1"}
+                  data-loading={ready && minPriceText ? undefined : "1"}
                   className="flex h-[68px] flex-col items-center justify-center gap-0.5 rounded-[14px] border-2 border-solid border-primary bg-sky px-1.5 py-1 text-center"
                 >
                   <span className="max-w-full truncate text-[11px] font-extrabold leading-tight text-primary">
@@ -1165,18 +1295,43 @@ function LiveDateStrip({
             infants: q.pax.infants,
             cabin: q.cabin ?? "economy",
           });
+          const approx = neighbors[d.date];
+          const approxText = approx ? `≈ ${formatPrice(approx.priceTry, displayCur, loc, rates)}` : null;
+          const seenLabel = approx ? t("seen", { days: approx.ageDays }) : undefined;
+          const isCheaper = cheaperDate === d.date;
           return (
             <li key={d.date} className="min-w-[104px] flex-none md:min-w-0">
               <Link
                 href={searchHref({ ...q, date: d.date, returnDate: d.returnDate ?? "", bags })}
                 onClick={() => saveWidgetBags(nextRoute, bags)}
                 data-testid="live-date-strip-item"
+                data-cheaper={isCheaper ? "1" : undefined}
+                title={seenLabel}
+                aria-label={approxText && seenLabel ? `${rangeLabel}, ${approxText}, ${seenLabel}` : undefined}
                 className="flex h-[68px] flex-col items-center justify-center gap-1 rounded-[14px] border border-solid border-line bg-field px-1.5 py-1 text-center no-underline transition-colors hover:border-primary hover:bg-white focus-visible:outline focus-visible:outline-[3px] focus-visible:outline-offset-2 focus-visible:outline-primary"
               >
-                <span className="text-[11px] font-bold leading-none text-muted">{wdLabel}</span>
-                <span className="max-w-full truncate font-display text-[12px] font-semibold leading-tight text-ink">
-                  {rangeLabel}
-                </span>
+                {approxText ? (
+                  <>
+                    <span className="max-w-full truncate text-[11px] font-bold leading-tight text-muted">
+                      {rangeLabel}
+                    </span>
+                    <span
+                      data-testid="live-date-approx"
+                      className={`font-display text-[14px] font-bold leading-none whitespace-nowrap ${
+                        isCheaper ? "text-[#137333]" : "text-ink"
+                      }`}
+                    >
+                      {approxText}
+                    </span>
+                  </>
+                ) : (
+                  <>
+                    <span className="text-[11px] font-bold leading-none text-muted">{wdLabel}</span>
+                    <span className="max-w-full truncate font-display text-[12px] font-semibold leading-tight text-ink">
+                      {rangeLabel}
+                    </span>
+                  </>
+                )}
               </Link>
             </li>
           );
@@ -1213,9 +1368,12 @@ function LiveWidgetInner({ q, widgetId }: { q: MultiQuery; widgetId?: string | n
   const [ui, setUi] = useState<WidgetUiState>({
     ready: false,
     minPriceText: null,
+    minPriceNum: null,
     widgetFilters: 0,
     softNotice: false,
   });
+  const wantBagRef = useRef(bags.checked > 0);
+  wantBagRef.current = bags.checked > 0;
 
   const route = aviasalesRoute({
     from: q.from[0],
@@ -1338,6 +1496,7 @@ function LiveWidgetInner({ q, widgetId }: { q: MultiQuery; widgetId?: string | n
       if (
         prev.ready === next.ready &&
         prev.minPriceText === next.minPriceText &&
+        prev.minPriceNum === next.minPriceNum &&
         prev.widgetFilters === next.widgetFilters &&
         prev.softNotice === next.softNotice
       ) {
@@ -1346,11 +1505,12 @@ function LiveWidgetInner({ q, widgetId }: { q: MultiQuery; widgetId?: string | n
       return next;
     });
   }, []);
-  useEffect(() => enhanceShadow(document.getElementById("tpwl-tickets"), l10n, updateUi, ctrlRef), [l10n, updateUi]);
+  useEffect(() => enhanceShadow(document.getElementById("tpwl-tickets"), l10n, wantBagRef, updateUi, ctrlRef), [l10n, updateUi]);
 
-  // 12.5, 12.6 Host öznitelikleri ve CSS değişkenleri (bagaj gizleme, çoklu yolcu notu)
+  // 12.5, 12.6, 15.4 Host öznitelikleri ve CSS değişkenleri (bagaj gizleme, çoklu yolcu notu)
   const wantBagOn = bags.checked > 0;
   useEffect(() => {
+    ctrlRef.current?.syncNow();
     const el = document.getElementById("tpwl-tickets");
     if (!el) return;
     if (filtersOpen) el.setAttribute("data-filters", "open");
@@ -1536,13 +1696,14 @@ function LiveWidgetInner({ q, widgetId }: { q: MultiQuery; widgetId?: string | n
           <BaggageCard bags={bags} onChange={handleBagsChange} compact />
         </div>
 
-        {/* 14.1–14.3 Sabit yükseklikli canlı tarih şeridi (sağ sütun en üstü, 0 sayfa kayması) */}
+        {/* 14.1–14.3 & 15.1 Sabit yükseklikli canlı tarih şeridi (sağ sütun en üstü, 0 sayfa kayması) */}
         <div className="lg:ml-[284px]">
           <LiveDateStrip
             q={q}
             bags={bags}
             ready={ui.ready}
             minPriceText={ui.minPriceText}
+            minPriceNum={ui.minPriceNum}
             filtered={totalActiveFilters > 0 && !ui.softNotice}
           />
         </div>

@@ -369,18 +369,30 @@ export async function getDayPrice(q: MultiQuery): Promise<{ price: number | null
 
 /**
  * Esnek tarih şeridi (±3 gün) için Travelpayouts ay verisi: tek/iki `grouped_prices` isteğiyle tüm komşu günler.
- * Kayıt olmayan günler `null` döner ("Fiyata bak" görünür).
+ * Kayıt olmayan günler `null` döner; `seen` alanı her fiyatın görüldüğü günü (YYYY-MM-DD) taşır.
  */
-export async function getStripPrices(q: MultiQuery): Promise<{ prices: Record<string, number | null>; failed: boolean }> {
+export async function getStripPrices(
+  q: MultiQuery,
+): Promise<{ prices: Record<string, number | null>; seen: Record<string, string | null>; failed: boolean }> {
   const today = todayIso();
   const days = [-3, -2, -1, 0, 1, 2, 3].map((n) => addDays(q.date, n)).filter((d) => d >= today);
-  if (!days.length || (q.bags && (q.bags.cabin || q.bags.checked))) {
-    return { prices: Object.fromEntries(days.map((d) => [d, null])), failed: false };
+  const empty = () => ({
+    prices: Object.fromEntries(days.map((d) => [d, null])),
+    seen: Object.fromEntries(days.map((d) => [d, null])),
+    failed: false,
+  });
+  const totalPax = q.pax.adults + q.pax.children + q.pax.infants;
+  if (!days.length || totalPax > 1 || (q.bags && (q.bags.cabin || q.bags.checked)) || (q.cabin && q.cabin !== "economy")) {
+    return empty();
   }
   const nights = q.returnDate ? Math.round((Date.parse(q.returnDate) - Date.parse(q.date)) / 86_400_000) : -1;
-  const { prices, failed } = await travelpayoutsDayPrices({ from: q.from, to: q.to, cabin: q.cabin ?? "economy" }, days[0], days.length, nights);
-  if (failed) return { prices: {}, failed: true };
-  return { prices: Object.fromEntries(days.map((d) => [d, prices[d] ?? null])), failed: false };
+  const { prices, seen, failed } = await travelpayoutsDayPrices({ from: q.from, to: q.to, cabin: q.cabin ?? "economy" }, days[0], days.length, nights);
+  if (failed) return { prices: {}, seen: {}, failed: true };
+  return {
+    prices: Object.fromEntries(days.map((d) => [d, prices[d] ?? null])),
+    seen: Object.fromEntries(days.map((d) => [d, seen[d] ?? null])),
+    failed: false,
+  };
 }
 
 /**

@@ -8,7 +8,7 @@ import { supabaseAdmin } from "./auth/supabase-server";
 import { toTry } from "./currency";
 import { getRates } from "./currency-server";
 import { dataMode, priceSource, searchFlights } from "./flights";
-import { groupedPrices, returnMonthPrices } from "./providers/travelpayouts";
+import { groupedPrices, returnMonthPrices, seenOn } from "./providers/travelpayouts";
 import { addDays, todayIso, type MultiQuery } from "./search";
 import type { Offer } from "./providers/types";
 
@@ -161,6 +161,8 @@ function tpPairs(from: string[], to: string[]): [string, string][] {
   return pairs;
 }
 
+type GroupedDayEntry = { price: number; seenAt: string | null };
+
 async function loadGroupedMonth(
   origin: string,
   destination: string,
@@ -168,7 +170,7 @@ async function loadGroupedMonth(
   retMonth: string,
   nights: number,
   cabin: string,
-): Promise<Record<string, number>> {
+): Promise<Record<string, GroupedDayEntry>> {
   const [data, rates] = await Promise.all([
     groupedPrices({
       origin,
@@ -182,7 +184,7 @@ async function loadGroupedMonth(
     }),
     getRates(),
   ]);
-  const out: Record<string, number> = {};
+  const out: Record<string, GroupedDayEntry> = {};
   const cutoff = Date.now() + TP_SOON_MS;
   for (const [key, item] of Object.entries(data)) {
     if (!item || typeof item.price !== "number" || !item.departure_at) continue;
@@ -194,13 +196,18 @@ async function loadGroupedMonth(
       if (actualNights !== nights) continue;
     }
     const price = toTry(item.price, "EUR", rates);
-    if (out[depDate] === undefined || price < out[depDate]) out[depDate] = price;
+    const seenAt =
+      (item.found_at && /^\d{4}-\d{2}-\d{2}/.test(item.found_at) ? item.found_at.slice(0, 10) : null) ??
+      (item.link ? seenOn(item.link) ?? null : null);
+    if (out[depDate] === undefined || price < out[depDate].price) {
+      out[depDate] = { price, seenAt };
+    }
   }
   return out;
 }
 
-const cachedGroupedMonth = unstable_cache(loadGroupedMonth.bind(null), ["tp-grouped-v1"], { revalidate: TP_MONTH_TTL });
-const groupedInFlight = new Map<string, Promise<Record<string, number>>>();
+const cachedGroupedMonth = unstable_cache(loadGroupedMonth.bind(null), ["tp-grouped-v2"], { revalidate: TP_MONTH_TTL });
+const groupedInFlight = new Map<string, Promise<Record<string, GroupedDayEntry>>>();
 
 function getGroupedMonth(
   origin: string,
@@ -209,7 +216,7 @@ function getGroupedMonth(
   retMonth: string,
   nights: number,
   cabin: string,
-): Promise<Record<string, number>> {
+): Promise<Record<string, GroupedDayEntry>> {
   const key = `${origin}|${destination}|${depMonth}|${retMonth}|${nights}|${cabin}`;
   let p = groupedInFlight.get(key);
   if (!p) {
@@ -257,12 +264,12 @@ export async function travelpayoutsDayPrices(
   first: string,
   days: number,
   nights: number,
-): Promise<{ prices: Record<string, number>; failed: boolean }> {
+): Promise<{ prices: Record<string, number>; seen: Record<string, string | null>; failed: boolean }> {
   const today = todayIso();
   const wanted = Array.from({ length: days }, (_, i) => addDays(first, i)).filter((d) => d >= today);
-  if (!wanted.length) return { prices: {}, failed: false };
+  if (!wanted.length) return { prices: {}, seen: {}, failed: false };
   const pairs = tpPairs(r.from, r.to);
-  if (!pairs.length) return { prices: {}, failed: false };
+  if (!pairs.length) return { prices: {}, seen: {}, failed: false };
 
   // Gidiş-dönüşte dönüş ertesi aya taşabileceği için gereken (gidişAyı, dönüşAyı) çiftleri toplanır
   const monthPairs = new Map<string, [string, string]>();
@@ -272,7 +279,7 @@ export async function travelpayoutsDayPrices(
     monthPairs.set(`${depMonth}|${retMonth}`, [depMonth, retMonth]);
   }
 
-  const tasks: Promise<Record<string, number>>[] = [];
+  const tasks: Promise<Record<string, GroupedDayEntry>>[] = [];
   for (const [origin, destination] of pairs) {
     for (const [depMonth, retMonth] of monthPairs.values()) {
       tasks.push(getGroupedMonth(origin, destination, depMonth, retMonth, nights, r.cabin));
@@ -280,22 +287,26 @@ export async function travelpayoutsDayPrices(
   }
 
   const settled = await Promise.allSettled(tasks);
-  const ok = settled.filter((s): s is PromiseFulfilledResult<Record<string, number>> => s.status === "fulfilled");
+  const ok = settled.filter((s): s is PromiseFulfilledResult<Record<string, GroupedDayEntry>> => s.status === "fulfilled");
   if (settled.length && !ok.length) {
     console.error("Travelpayouts ay fiyatları alınamadı:", (settled[0] as PromiseRejectedResult).reason);
-    return { prices: {}, failed: true };
+    return { prices: {}, seen: {}, failed: true };
   }
   settled.forEach((s) => s.status === "rejected" && console.error("Travelpayouts ay fiyatı başarısız:", s.reason));
 
   const wantedSet = new Set(wanted);
   const prices: Record<string, number> = {};
+  const seen: Record<string, string | null> = {};
   for (const res of ok) {
-    for (const [day, price] of Object.entries(res.value)) {
+    for (const [day, entry] of Object.entries(res.value)) {
       if (!wantedSet.has(day)) continue;
-      if (prices[day] === undefined || price < prices[day]) prices[day] = price;
+      if (prices[day] === undefined || entry.price < prices[day]) {
+        prices[day] = entry.price;
+        seen[day] = entry.seenAt;
+      }
     }
   }
-  return { prices, failed: false };
+  return { prices, seen, failed: false };
 }
 
 /** Takvim ve fiyat trendi için Travelpayouts ay verisi. `depart` verilirse yalnızca dönüş günleri çekilir. */

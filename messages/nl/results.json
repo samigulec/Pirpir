@@ -255,6 +255,7 @@
   "liveRelaxed": "Geen vluchten die bij al je filters passen. We hebben enkele filters versoepeld om alternatieven te tonen — er kunnen vluchten met overstap tussen staan.",
   "liveDatesTitle": "Nabije data",
   "liveDatesHint": "Kies een andere dag voor live prijzen",
+  "liveDatesApproxHint": "≈ recente prijs; klik voor live prijzen",
   "liveDateFiltered": "gefilterd",
   "liveTotalFor": "Totaal voor {count} reizigers",
   "liveSelect": "Kies ticket",

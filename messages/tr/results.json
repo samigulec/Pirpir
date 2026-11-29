@@ -255,6 +255,7 @@
   "liveRelaxed": "Seçtiğin filtrelere uyan uçuş yok. Bazı filtreleri kaldırıp yakın seçenekleri gösteriyoruz — örneğin aktarmalı uçuşlar listelenebilir.",
   "liveDatesTitle": "Yakın tarihler",
   "liveDatesHint": "Diğer günlere tıklayıp canlı fiyatları gör",
+  "liveDatesApproxHint": "≈ son günlerde görülen fiyat; tıklayınca canlı fiyat",
   "liveDateFiltered": "filtreli",
   "liveTotalFor": "{count} kişi toplam",
   "liveSelect": "Bileti seç",
