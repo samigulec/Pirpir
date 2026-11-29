@@ -700,6 +700,50 @@ halini de kontrol et.
 
 ---
 
+## 14. Onuncu tur (Gemini) — "Yakın tarihler için fiyatlar" şeridi: gecikme, boş günler, yanlış tahmin
+
+Kullanıcının ekran görüntüsü: TR, masaüstü, AMS → IST, 10–20 Ara, "Aktarmasız" filtresi açık.
+- **Gecikme:** Şerit kartlardan sonra geç geliyor. Gelince sayfa aşağı kayıyor.
+- **Boş günler:** 7 günün 6'sı "–" (fiyat yok). Yalnızca seçili gün "€142".
+- **Yanlış tahmin:** Seçili gün için şerit **€142** diyor, ama listedeki en ucuz uçuş **€148** (Ajet, direkt, bagajsız).
+  Kullanıcı: "verdiği tahmin yanlış".
+
+**Bilinen neden (12.3):** Şerit widget'ın kendi bileşeni (`FlightMatrixDesktop` / `FlightMatrixMobile`). Fiyatları canlı
+kartlardan değil, `api.apistp.com` önbelleğinden alıyor (1 yetişkin, bagajsız, eski). Bu yüzden hem seyrek hem eski.
+"Yaklaşık fiyat (1 kişi, bagajsız)" notu sorunu çözmedi. Kullanıcı yanlış rakam görüyor.
+
+Kurallar (bölüm 1, 2, 4) ve canlıda gerçek tarayıcıyla deneme kuralı geçerli. Uydurma fiyat yok. Önce/sonra ekran
+görüntüsü: `docs/ekran/14-*.png`. `npm run e2e` iki derlemede de geçmeli. `npm run verify:live` geçmeli.
+
+### 14.1 Seçili günün fiyatı = canlı listedeki en düşük fiyat
+Seçili gün hücresinde widget'ın önbellek fiyatı yerine **canlı kartlardaki en düşük fiyatı** göster. `priceOf`, bagaj
+seçimi ve kişi sayısına göre kartın gösterdiği fiyat kullanılır. Kartlar gelene kadar hücrede küçük bir yükleniyor durumu
+olsun, rakam olmasın. Filtre açıkken (ör. "Aktarmasız") kartlarda görünen en düşük fiyat yazılır; bu durumda hücrede
+küçük bir "filtreli" ipucu olabilir.
+
+### 14.2 Diğer günler: dürüst ve dolu, ya da hiç
+Önbellek fiyatı eski ve seyrek. İki seçenekten birini uygula, gerekçeyi günlüğe yaz:
+- **(a) Önerilen:** Diğer günlerde fiyat yazma. Hücre sade bir tarih düğmesi olsun ("Ara 11–21"), tıklayınca o tarihlerle
+  canlı arama açılsın (widget'ın kendi davranışı; `urlchange` eşitlemesi çalışmalı). Fiyat yalnızca seçili günde, canlı.
+- **(b)** Bizim tarafımızda `/api/date-prices?strip=1` (Travelpayouts `grouped_prices`, ±3 gün, tek istek) zaten var.
+  Widget'ın fiyatı yoksa bu fiyatı, yanında "≈" ve "x gün önce görüldü" etiketiyle yaz. Bu fiyat da önbellek; görülme günü
+  3 günden eskiyse yazma.
+Her iki durumda "Yaklaşık fiyat (1 kişi, bagajsız)" başlık notu duruma göre güncellenir ya da kalkar (7 dil).
+
+### 14.3 Gecikme ve sayfa kayması
+Şerit geç gelince altındaki kartlar aşağı itiliyor. Şerit için baştan sabit yükseklikte yer ayır (iskelet hücreler), ya da
+şeridi kartlarla aynı anda göster. Hiç veri gelmezse yer kapansın, ama ani kayma olmasın. Telefonda da aynı.
+
+### 14.4 Test
+Sahte gölge kökte:
+- seçili gün hücresi kartlardaki en düşük fiyatı gösterir (bagaj 0/1 ve "Aktarmasız" filtresiyle);
+- şerit geç gelince kartların konumu değişmez (sınır kutusu karşılaştırması);
+- (a) seçildiyse diğer hücrelerde rakam yoktur.
+Canlıda AMS → IST, AMS → ADB ve EIN → TZX ile önce/sonra ekran görüntüsü al, seçili gün fiyatının ilk karttaki en düşük
+fiyatla aynı olduğunu tabloyla yaz.
+
+---
+
 ## İş günlüğü
 
 - [hazırlık] Claude — White Label kodu (`NEXT_PUBLIC_TP_WL_HOST`), Travelpayouts sağlayıcısı, logolar, tazelik etiketi,
