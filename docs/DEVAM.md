@@ -796,6 +796,69 @@ Widget kimliği yokken (örnek veri / önbellekli liste) eski davranış sürer.
 
 ---
 
+## 16. On ikinci tur (Gemini) — Ana sayfa "Popüler uçuşlar": fiyatsız kartlar
+
+Kullanıcının ekran görüntüsü (ana sayfa, Amsterdam çıkışlı): 9 karttan yalnızca 2'sinde fiyat var (İstanbul €148, Barselona
+€104). Gerisi "Fiyatlara bak". Kullanıcı: "artık fiyat çekemiyoruz, görsel hoş; neler yapabiliriz, diğer şirketlerden
+referans al". **Onaylanan plan: 16.1–16.5'in hepsi.**
+
+**Neden:** Kartlar `getDestinationDeals` → `fetchTpCheapest60d` (`src/lib/deals.ts`) ile yalnızca önümüzdeki 60 günün
+`grouped_prices` önbelleğine bakıyor. Bu çoğu rotada boş. Rota sayfaları ise `src/lib/route-data.ts` →
+`fetchRouteLiveRaw` ile `groupBy: "month"` (12 ay) kullanıyor ve çok daha dolu (AMS → IST'de 12 ayın 9'u dolu).
+
+**Referans (yerleşim/davranış, marka değil):**
+- Skyscanner "Her yere" ve Kiwi "Popüler yerler": "€120'den" fiyatı geniş zaman aralığından gösterir.
+- Aviasales: "en ucuz ay" mantığı ("Mart'ta €95'ten").
+- Google Flights Keşfet: fiyatın yanında süre ve direkt/aktarma bilgisi.
+
+Kurallar (bölüm 1, 2, 4), tasarım tokenları (`CLAUDE.md`), uydurma fiyat yok, her fiyatın yanında görülme günü. Önce/sonra
+ekran görüntüsü: `docs/ekran/16-*.png`, masaüstü 1440 ve telefon 390, TR ve NL. `npm run e2e` iki derlemede de geçmeli.
+
+### 16.1 Fiyat: "en ucuz ay" (en büyük etki)
+- Popüler kart fiyatı için 60 günlük veri yerine (ya da 60 günde yoksa yedek olarak) rota sayfasının aylık verisini
+  kullan: `groupedPrices({ groupBy: "month" })`. Mümkünse `route-data.ts`'teki çağrıyı ve önbelleği paylaş, aynı isteği
+  iki kez yapma.
+- Kartta: "Aralık'ta €141'den" (7 dil, ay adı yerel). Altında mevcut "28 Kas tarihinde görüldü" notu.
+- Bugünden en az 3 gün sonraki aylar. 12 aydan eski ya da görülme günü 14 günden eski kayıt kullanılmaz.
+- 60 günde fiyat varsa ve aylık en ucuzdan pahalı değilse eski davranış (tarihli fiyat) sürebilir. Kural tek ve tutarlı
+  olsun, günlüğe yaz.
+- Kart tıklanınca o ayın en ucuz günüyle arama açılır (kayıttaki `date`/`returnDate`). Yoksa rota sayfasına gider.
+- Para birimi seçimi (`Price` / `useCurrency`) korunur, hidrasyon uyarısı çıkmaz (bkz. Claude'un 9.6 düzeltmesi).
+
+### 16.2 Fiyat yoksa da bilgi veren kart
+Bazı kartlarda "Direkt · 3 sa 35 dk · AJet, Pegasus" satırı var. Bunu tüm kartlara yay. Kaynaklar sırasıyla:
+1. aylık/günlük Travelpayouts kaydındaki `durationTo`, `transfers`, `airline`;
+2. `route-data.ts` / rota kataloğundaki sabit bilgiler (uçuş süresi, havayolları).
+Bilgi yoksa satır hiç yazılmaz, uydurma süre yok. "Fiyatlara bak" yalnızca fiyatı olmayan kartlarda kalır.
+
+### 16.3 Hedef kitleye göre sıra (kullanıcı onayladı: Hollanda–Türkiye odağı)
+- Filtre çiplerinde "Türkiye" "Tümü"den hemen sonra gelir (zaten öyleyse değişmez). "Tümü"nde ilk kartlar Türkiye
+  şehirleri: İstanbul, Antalya, İzmir, Ankara, Kayseri, Gaziantep, Trabzon, Bodrum, Nevşehir. Sonra Avrupa ve diğerleri.
+- Sıralama: önce Türkiye, kendi içinde fiyatı olanlar önce (ucuzdan pahalıya), fiyatı olmayanlar sonra.
+- Kalkış yeri ülkeye göre (`market.from`) aynı kalır. Türkiye'den bakan ziyaretçide (TR pazarı) Türkiye şehirleri yurt içi
+  olduğu için bu sıralama uygulanmaz; Avrupa önde kalır. Pazar ayarına göre kur ve günlüğe yaz.
+- `src/data/mock/home.ts` `popularDestinations` listesine gerekirse Kayseri (ASR zaten var), Bodrum (BJV var), Dalaman
+  (DLM), Samsun (SZF), Adana (ADA), Malatya (MLX) gibi gurbetçi rotalarını ekle (görsel: mevcut karakter/illüstrasyon
+  stilinde, yeni çizim gerekiyorsa sade renk bloklu yer tutucu; havayolu ya da şehir logosu çizme).
+
+### 16.4 Görünüm temizliği
+- Kartlar aynı yükseklikte olsun: fiyat, not ve bilgi satırı olan/olmayan kartlar hizalı, buton/bağlantı alt kenarda.
+- Bölüm altındaki uzun not ("Fiyatlar kişi başı gidiş-dönüş olup önümüzdeki 60 gün içinde Aviasales önbelleğinde görülen en
+  düşük fiyatlardır…") yeni kurala göre kısaltılır, 7 dil. Örnek: "Fiyatlar kişi başı, gidiş-dönüş; son günlerde görülen en
+  düşük fiyat. Tıklayınca canlı fiyat açılır."
+- Telefon (390 px): kartlar tek sütun, fiyat satırı taşmaz.
+
+### 16.5 Test ve teslim
+- Sahte Travelpayouts sunucusuna (`tests/e2e/fixtures/`) aylık (`groupBy: "month"`) yanıt örneği ekle. Test et:
+  - 60 günde veri yokken kart "Aralık'ta €…'den" gösterir;
+  - eski (görülme günü > 14 gün) kayıt gösterilmez;
+  - "Tümü"nde ilk kart Türkiye şehri;
+  - kartlar eşit yükseklikte.
+- Canlıda (`https://www.flypirpir.nl`, NL pazarı, Amsterdam çıkışlı) kaç kartta fiyat çıktığını önce/sonra say ve tabloyla
+  yaz (ör. önce 2/9, sonra x/9).
+
+---
+
 ## İş günlüğü
 
 - [hazırlık] Claude — White Label kodu (`NEXT_PUBLIC_TP_WL_HOST`), Travelpayouts sağlayıcısı, logolar, tazelik etiketi,
