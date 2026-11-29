@@ -304,11 +304,11 @@
       },
       "buy": {
         "q": "¿Dónde compro el billete?",
-        "a": "pirpir compara vuelos; no vende billetes. Pulsa «Ver oferta» y el vuelo se abre {partner, select, whitelabel {en la búsqueda en vivo} aviasales {en Aviasales} other {en Skyscanner}}, donde reservas con la aerolínea o agencia que elijas."
+        "a": "{brand} compara vuelos; no vende billetes. Pulsa «Ver oferta» y el vuelo se abre {partner, select, whitelabel {en la búsqueda en vivo} aviasales {en Aviasales} other {en Skyscanner}}, donde reservas con la aerolínea o agencia que elijas."
       },
       "pay": {
         "q": "¿A quién pago?",
-        "a": "A la aerolínea o agencia con la que reservas. pirpir no cobra pagos y nunca ve los datos de tu tarjeta."
+        "a": "A la aerolínea o agencia con la que reservas. {brand} no cobra pagos y nunca ve los datos de tu tarjeta."
       },
       "cancelAff": {
         "q": "¿Puedo cancelar o cambiar mi billete?",

@@ -304,11 +304,11 @@
       },
       "buy": {
         "q": "Where do I buy the ticket?",
-        "a": "pirpir compares flights; it doesn't sell tickets. Tap “View deal” and the flight opens {partner, select, whitelabel {in live search} aviasales {on Aviasales} other {on Skyscanner}}, where you book with the airline or travel site you choose."
+        "a": "{brand} compares flights; it doesn't sell tickets. Tap “View deal” and the flight opens {partner, select, whitelabel {in live search} aviasales {on Aviasales} other {on Skyscanner}}, where you book with the airline or travel site you choose."
       },
       "pay": {
         "q": "Who do I pay?",
-        "a": "The airline or travel site you book with. pirpir takes no payments and never sees your card details."
+        "a": "The airline or travel site you book with. {brand} takes no payments and never sees your card details."
       },
       "cancelAff": {
         "q": "Can I cancel or change my ticket?",

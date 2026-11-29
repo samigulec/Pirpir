@@ -13,7 +13,7 @@ const config: Config = {
         field: "#F5F8FD",
         line: "#E3E8F2",
         sun: { DEFAULT: "#FFD166", soft: "#FFF4D6", softer: "#FFF1C9", deep: "#FFB020", text: "#8A5A00" },
-        coral: { DEFAULT: "#FF8A65", soft: "#FFE8E0", text: "#A3402A" },
+        coral: { DEFAULT: "#FF8A65", soft: "#FFE8E0", text: "#A3402A", vivid: "#FF5A36" },
         cheek: "#FFB4A2",
         "blue-soft": { DEFAULT: "#9CC3FF", light: "#CFE0FF" },
         plum: { DEFAULT: "#B5446E", text: "#8E2F55" },

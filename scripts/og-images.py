@@ -7,7 +7,7 @@ def svg(n):
     s=open(R+"assets/characters/"+n+".svg").read()
     s=re.sub(r"<\?xml[^>]*>\s*","",s); return re.sub(r'aria-label="[^"]*"','aria-hidden="true"',s,count=1)
 P,B=svg("pirpir-mutlu"),svg("bulut")
-INK,MUTED,PRIMARY,SKY,CORAL,FIELD="#1E2A44","#56607A","#2F5BD3","#EAF3FF","#FF8A65","#F5F8FD"
+INK,MUTED,PRIMARY,SKY,CORAL,FIELD="#1E2A44","#56607A","#2F5BD3","#EAF3FF","#FF5A36","#F5F8FD"
 CITY={"tr":"İstanbul","es":"Estambul"}
 check='<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#2F5BD3" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5L20 7"/></svg>'
 swap='<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#1E2A44" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M16 3l4 4-4 4M20 17H4M8 13l-4 4 4 4"/></svg>'
@@ -23,7 +23,7 @@ for l in ["tr","en","nl","de","fr","es","it"]:
   <div class="ch" style="position:absolute;left:730px;top:150px;width:420px;height:294px">{P}</div>
   <div class="ch" style="position:absolute;left:960px;top:40px;width:170px;height:117px">{B}</div>
   <div style="position:absolute;left:64px;top:0;bottom:0;width:720px;display:flex;flex-direction:column;justify-content:center;gap:18px">
-    <div style="{D};font-weight:700;font-size:64px;line-height:1;letter-spacing:-0.01em">pir<span style="color:{CORAL}">p</span>ir</div>
+    <div style="{D};font-weight:700;font-size:64px;line-height:1;letter-spacing:-0.02em">vlucht<span style="color:{CORAL}">deal</span><span style="font-size:40px;color:{MUTED}">.nl</span></div>
     <div style="{D};font-weight:700;font-size:62px;line-height:1.05;letter-spacing:-0.01em;margin-top:18px">{h["hero"]["title"]}</div>
     <div style="font-size:26px;font-weight:600;color:{MUTED};line-height:1.35">{h["hero"]["subtitle"]}</div>
     <div style="display:flex;align-items:center;gap:8px;background:#fff;border-radius:24px;padding:10px;margin-top:10px;box-shadow:0 18px 48px rgba(47,91,211,0.14);width:660px">
@@ -34,6 +34,6 @@ for l in ["tr","en","nl","de","fr","es","it"]:
     </div>
     <div style="display:flex;gap:10px;margin-top:8px">{chips}</div>
   </div>
-  <div style="position:absolute;right:48px;bottom:34px;font-weight:800;font-size:22px;color:{MUTED}">flypirpir.nl</div>
+  <div style="position:absolute;right:48px;bottom:34px;font-weight:800;font-size:22px;color:{MUTED}">vluchtdeal.nl</div>
 </div>"""
 json.dump(out,open(R+"scripts/.og-html.json","w"))

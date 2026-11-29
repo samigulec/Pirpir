@@ -303,11 +303,11 @@
       },
       "buy": {
         "q": "Bileti nereden alıyorum?",
-        "a": "pirpir uçuşları karşılaştırır, bilet satmaz. “Fırsata git”e basınca uçuş {partner, select, whitelabel {canlı aramada} aviasales {Aviasales'te} other {Skyscanner'da}} açılır; bileti orada seçtiğin havayolundan ya da seyahat sitesinden alırsın."
+        "a": "{brand} uçuşları karşılaştırır, bilet satmaz. “Fırsata git”e basınca uçuş {partner, select, whitelabel {canlı aramada} aviasales {Aviasales'te} other {Skyscanner'da}} açılır; bileti orada seçtiğin havayolundan ya da seyahat sitesinden alırsın."
       },
       "pay": {
         "q": "Ödemeyi kime yapıyorum?",
-        "a": "Bileti aldığın havayoluna ya da seyahat sitesine. pirpir ödeme almaz ve kart bilgini görmez."
+        "a": "Bileti aldığın havayoluna ya da seyahat sitesine. {brand} ödeme almaz ve kart bilgini görmez."
       },
       "cancelAff": {
         "q": "Biletimi iptal edebilir ya da değiştirebilir miyim?",

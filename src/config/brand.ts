@@ -1,9 +1,10 @@
-// Marka: tek yerden değiştirilir. Logo işareti ana karakter Pırpır'dır (src/components/Logo.tsx).
+// Marka: tek yerden değiştirilir. Logo işareti ana karakter uçağıdır (src/components/Logo.tsx).
 export const brand = {
-  name: "pirpir",
-  tagline: "Pırpır bulur, sen uçarsın.",
-  /** Ana alan adı (flypirpir.com alınınca buraya yazılır; eski adres Vercel'de ona yönlendirilir) */
-  domain: "flypirpir.nl",
+  name: "vluchtdeal.nl",
+  shortName: "vluchtdeal",
+  tagline: "vluchtdeal.nl",
+  /** Ana alan adı (eski flypirpir.nl Vercel'de buraya yönlendirilir) */
+  domain: "vluchtdeal.nl",
 } as const;
 
 /** Metinlerdeki {brand} yer tutucusunu marka adıyla değiştirir (yasal metinler gibi çeviri dışı içerik için). */

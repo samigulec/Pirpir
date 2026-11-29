@@ -110,7 +110,7 @@ test.describe("İçerik, yönlendirme ve güvenlik kontrolleri", () => {
     expect(res.status()).toBe(302);
     expect(res.headers()["x-robots-tag"]).toContain("noindex");
     const loc = res.headers()["location"] ?? "";
-    expect(loc).toMatch(/tp\.media|aviasales|skyscanner|ucus\.flypirpir\.nl/i);
+    expect(loc).toMatch(/tp\.media|aviasales|skyscanner|ucus\.(flypirpir|vluchtdeal)\.nl/i);
     expect(loc).toContain("results");
   });
 

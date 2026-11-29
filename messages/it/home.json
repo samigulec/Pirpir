@@ -304,11 +304,11 @@
       },
       "buy": {
         "q": "Dove compro il biglietto?",
-        "a": "pirpir confronta i voli, non vende biglietti. Tocca «Vedi offerta» e il volo si apre {partner, select, whitelabel {nella ricerca live} aviasales {su Aviasales} other {su Skyscanner}}, dove prenoti con la compagnia o l'agenzia che preferisci."
+        "a": "{brand} confronta i voli, non vende biglietti. Tocca «Vedi offerta» e il volo si apre {partner, select, whitelabel {nella ricerca live} aviasales {su Aviasales} other {su Skyscanner}}, dove prenoti con la compagnia o l'agenzia che preferisci."
       },
       "pay": {
         "q": "Chi pago?",
-        "a": "La compagnia o l'agenzia con cui prenoti. pirpir non riceve pagamenti e non vede mai i dati della tua carta."
+        "a": "La compagnia o l'agenzia con cui prenoti. {brand} non riceve pagamenti e non vede mai i dati della tua carta."
       },
       "cancelAff": {
         "q": "Posso cancellare o cambiare il biglietto?",

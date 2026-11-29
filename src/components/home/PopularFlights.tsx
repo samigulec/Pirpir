@@ -179,13 +179,14 @@ export function PopularFlights({
           if (airlines.length > 0) infoParts.push(airlines.join(", "));
           const infoLine = infoParts.join(" · ");
 
-          const priceText = deal
+          const formattedPrice = deal ? fmt(deal.price) : "";
+          const priceParts = deal
             ? deal.monthPrice
-              ? t("priceInMonth", { month: monthLabelFor(deal.date, locale, loc), price: fmt(deal.price) })
+              ? t("priceInMonth", { month: monthLabelFor(deal.date, locale, loc), price: "\0" }).split("\0")
               : deal.seenDate || (live && isAffiliate())
-                ? t("priceFrom", { price: fmt(deal.price) })
-                : fmt(deal.price)
-            : "";
+                ? t("priceFrom", { price: "\0" }).split("\0")
+                : ["", ""]
+            : null;
 
           return (
             <Link
@@ -218,7 +219,9 @@ export function PopularFlights({
                           deal.monthPrice ? "text-[18px] sm:text-[20px]" : "text-[24px] sm:text-[26px]"
                         }`}
                       >
-                        {priceText}
+                        {priceParts?.[0]}
+                        <span className="text-coral-vivid">{formattedPrice}</span>
+                        {priceParts?.[1]}
                       </span>
                       {deal.seenDate ? (
                         <span className="text-[12px] font-bold text-muted">{t("seenDate", { date: formatDayShort(deal.seenDate, loc) })}</span>

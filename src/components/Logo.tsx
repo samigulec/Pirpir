@@ -7,14 +7,12 @@ export function LogoMark({ size = 34 }: { size?: number }) {
   return <Pirpir happy viewBox="16 14 176 112" width={Math.round(size * 1.57)} height={size} role={undefined} aria-label={undefined} aria-hidden="true" />;
 }
 
-/** Yazı logosu: dördüncü harf mercan ("pirpir" → pir·p·ir), Pırpır'ın kuyruk rengi. */
+/** Yazı logosu: "vlucht" lacivert, "deal" canlı mercan-turuncu (#FF5A36), ".nl" yumuşak gri. */
 export function Wordmark({ className = "" }: { className?: string }) {
-  const n = brand.name;
   return (
-    <span className={`font-display font-bold ${className}`}>
-      {n.slice(0, 3)}
-      <span className="text-coral">{n.slice(3, 4)}</span>
-      {n.slice(4)}
+    <span className={`font-display font-bold tracking-[-0.02em] ${className}`}>
+      vlucht<span className="text-coral-vivid">deal</span>
+      <span className="ml-[1px] text-[0.64em] font-bold text-muted">.nl</span>
     </span>
   );
 }

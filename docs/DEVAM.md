@@ -1704,3 +1704,12 @@ Bilgi yoksa satır hiç yazılmaz, uydurma süre yok. "Fiyatlara bak" yalnızca 
     - Canlı `npm run verify:live`: **12/12 geçti**, ana sayfada 0 JS/hidrasyon hatası.
     - Ekran görüntüleri: öncesi `docs/ekran/16-before-desktop-tr.png`, `docs/ekran/16-before-desktop-nl.png`, `docs/ekran/16-before-mobile-tr.png`;
       sonrası `docs/ekran/16-after-desktop-tr.png`, `docs/ekran/16-after-desktop-nl.png`, `docs/ekran/16-after-mobile-tr.png`, `docs/ekran/16-after-mobile-nl.png`.
+- [marka geçişi] Gemini — **`vluchtdeal.nl` marka & tasarım geçişi (kullanıcı onayıyla):**
+  - Mevcut açık mavi hero, uçak ikonu, karakter ekibi ve illüstrasyonlar korunarak marka `vluchtdeal.nl`'ye geçirildi:
+    - `tailwind.config.ts`: `coral.vivid` (`#FF5A36`) eklendi.
+    - `src/config/brand.ts`: `name: "vluchtdeal.nl"`, `shortName: "vluchtdeal"`, `domain: "vluchtdeal.nl"`.
+    - `src/components/Logo.tsx` & `src/components/SiteFooter.tsx`: mevcut uçak ikonu + `vlucht` (lacivert) + `deal` (`#FF5A36`) + `.nl` (yumuşak gri) yazı logosu.
+    - `src/components/home/PopularFlights.tsx`: tüm dillerde ve para birimlerinde kart fiyatları (`€141`, `€174`…) `#FF5A36` turuncu-mercan vurguyla öne çıkarıldı.
+    - `src/components/home/SearchForm.tsx` + `messages/nl/home.json`: Hollandaca düğme tek satır `"Zoek vluchten"` (`minmax(156px,auto)` + `whitespace-nowrap`) ve `"1 volwass..."` yerine `"1 reiziger"`.
+    - `messages/*/home.json` (SSS `buy`/`pay`) ve `messages/*/deals.json` (`shareText`) 7 dilde `{brand}` / `vluchtdeal.nl` yapıldı; OG görselleri (`public/og/home-*.png`, `firsatlar/[id]/opengraph-image.tsx`, `ucuslar/.../opengraph-image.tsx`) ve PDF/ICS dosya adları güncellendi.
+  - Doğrulandı: `npm run check:messages` (0 hata), `npm run lint` (0 hata), `npm run e2e` iki derlemede de **29/29 geçti** (widget kimliksiz 18.2 sn; `NEXT_PUBLIC_TP_WL_WIDGET_ID=25161` ile 17.0 sn).

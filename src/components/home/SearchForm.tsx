@@ -258,7 +258,7 @@ export function SearchForm({
       </div>
 
       {/* Masaüstünde Kiwi'deki gibi uzun tek satır: nereden-nereye en geniş, alanlar şehir ekledikçe büyümez */}
-      <div className="grid grid-cols-2 gap-[6px] lg:grid-cols-[minmax(0,3fr)_minmax(0,1fr)_minmax(156px,1fr)_minmax(130px,0.7fr)] lg:gap-2">
+      <div className="grid grid-cols-2 gap-[6px] lg:grid-cols-[minmax(0,3fr)_minmax(0,1fr)_minmax(156px,1fr)_minmax(156px,auto)] lg:gap-2">
         <div className="relative col-span-2 flex flex-col gap-[6px] lg:col-span-1 lg:flex-row lg:gap-2">
           <AirportField
             label={t("from")}
@@ -353,7 +353,7 @@ export function SearchForm({
 
         <button
           type="submit"
-          className="col-span-2 flex min-h-[56px] cursor-pointer items-center justify-center gap-2 rounded-[16px] border-0 bg-primary font-display text-[20px] font-semibold text-white lg:col-span-1 md:min-h-[68px] md:rounded-[18px] md:text-[21px]"
+          className="col-span-2 flex min-h-[56px] cursor-pointer items-center justify-center gap-2 whitespace-nowrap rounded-[16px] border-0 bg-primary px-5 font-display text-[20px] font-semibold text-white lg:col-span-1 md:min-h-[68px] md:rounded-[18px] md:text-[21px]"
         >
           {t("submit")}
         </button>

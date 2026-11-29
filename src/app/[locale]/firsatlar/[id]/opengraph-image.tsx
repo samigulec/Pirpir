@@ -62,9 +62,9 @@ export default async function DealOgImage({
             fontWeight: 800,
           }}
         >
-          <span>pir</span>
-          <span style={{ color: "#FF8A65" }}>p</span>
-          <span>ir</span>
+          <span>vlucht</span>
+          <span style={{ color: "#FF5A36" }}>deal</span>
+          <span style={{ color: "#56607A", fontSize: "0.66em" }}>.nl</span>
         </div>
       ),
       { ...size, fonts },
@@ -108,10 +108,10 @@ export default async function DealOgImage({
           }}
         >
           <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between" }}>
-            <div style={{ display: "flex", fontSize: 44, fontWeight: 800, letterSpacing: "-0.02em" }}>
-              <span>pir</span>
-              <span style={{ color: "#FF8A65" }}>p</span>
-              <span>ir</span>
+            <div style={{ display: "flex", alignItems: "baseline", fontSize: 44, fontWeight: 800, letterSpacing: "-0.02em" }}>
+              <span>vlucht</span>
+              <span style={{ color: "#FF5A36" }}>deal</span>
+              <span style={{ color: "#56607A", fontSize: "0.64em" }}>.nl</span>
             </div>
             <div style={{ display: "flex", gap: "12px", alignItems: "center" }}>
               <div
@@ -148,7 +148,7 @@ export default async function DealOgImage({
               {fromCity} → {toCity}
             </div>
             <div style={{ display: "flex", alignItems: "baseline", gap: "24px" }}>
-              <div style={{ fontSize: 82, fontWeight: 800, color: "#2F5BD3", lineHeight: 1 }}>{priceText}</div>
+              <div style={{ fontSize: 82, fontWeight: 800, color: "#FF5A36", lineHeight: 1 }}>{priceText}</div>
               <div style={{ fontSize: 28, fontWeight: 700, color: "#56607A" }}>{t("perPerson")}</div>
               <div style={{ fontSize: 28, fontWeight: 700, color: "#56607A", textDecoration: "line-through" }}>
                 {normalText}

@@ -64,9 +64,9 @@ export default async function RouteOgImage({
             fontWeight: 800,
           }}
         >
-          <span>pir</span>
-          <span style={{ color: "#FF8A65" }}>p</span>
-          <span>ir</span>
+          <span>vlucht</span>
+          <span style={{ color: "#FF5A36" }}>deal</span>
+          <span style={{ color: "#56607A", fontSize: "0.66em" }}>.nl</span>
         </div>
       ),
       { ...size, fonts },
@@ -110,10 +110,10 @@ export default async function RouteOgImage({
           }}
         >
           <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between" }}>
-            <div style={{ display: "flex", fontSize: 44, fontWeight: 800, letterSpacing: "-0.02em" }}>
-              <span>pir</span>
-              <span style={{ color: "#FF8A65" }}>p</span>
-              <span>ir</span>
+            <div style={{ display: "flex", alignItems: "baseline", fontSize: 44, fontWeight: 800, letterSpacing: "-0.02em" }}>
+              <span>vlucht</span>
+              <span style={{ color: "#FF5A36" }}>deal</span>
+              <span style={{ color: "#56607A", fontSize: "0.64em" }}>.nl</span>
             </div>
             <div
               style={{

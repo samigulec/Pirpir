@@ -14,11 +14,11 @@
     "swap": "Vertrek en bestemming omwisselen",
     "when": "Wanneer",
     "pax": "Reizigers",
-    "submit": "Tickets zoeken",
+    "submit": "Zoek vluchten",
     "departDate": "Vertrekdatum",
     "returnDate": "Terugreisdatum",
     "done": "Klaar",
-    "paxAdults": "{n, plural, one {# volwassene} other {# volwassenen}}",
+    "paxAdults": "{n, plural, one {# reiziger} other {# reizigers}}",
     "paxChildren": "{n, plural, one {# kind} other {# kinderen}}",
     "paxInfants": "{n, plural, one {# baby} other {# baby's}}",
     "adults": "Volwassenen",
@@ -304,11 +304,11 @@
       },
       "buy": {
         "q": "Waar koop ik het ticket?",
-        "a": "pirpir vergelijkt vluchten en verkoopt geen tickets. Tik op “Bekijk deal” en de vlucht opent {partner, select, whitelabel {in de live zoekresultaten} aviasales {op Aviasales} other {op Skyscanner}}, waar je boekt bij de luchtvaartmaatschappij of reissite die je kiest."
+        "a": "{brand} vergelijkt vluchten en verkoopt geen tickets. Tik op “Bekijk deal” en de vlucht opent {partner, select, whitelabel {in de live zoekresultaten} aviasales {op Aviasales} other {op Skyscanner}}, waar je boekt bij de luchtvaartmaatschappij of reissite die je kiest."
       },
       "pay": {
         "q": "Aan wie betaal ik?",
-        "a": "Aan de luchtvaartmaatschappij of reissite waar je boekt. pirpir neemt geen betalingen aan en ziet je kaartgegevens nooit."
+        "a": "Aan de luchtvaartmaatschappij of reissite waar je boekt. {brand} neemt geen betalingen aan en ziet je kaartgegevens nooit."
       },
       "cancelAff": {
         "q": "Kan ik mijn ticket annuleren of wijzigen?",

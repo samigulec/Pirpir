@@ -304,11 +304,11 @@
       },
       "buy": {
         "q": "Où acheter le billet ?",
-        "a": "pirpir compare les vols, il ne vend pas de billets. Touche « Voir l'offre » et le vol s'ouvre {partner, select, whitelabel {dans la recherche en direct} aviasales {sur Aviasales} other {sur Skyscanner}}, où tu réserves auprès de la compagnie ou de l'agence de ton choix."
+        "a": "{brand} compare les vols, il ne vend pas de billets. Touche « Voir l'offre » et le vol s'ouvre {partner, select, whitelabel {dans la recherche en direct} aviasales {sur Aviasales} other {sur Skyscanner}}, où tu réserves auprès de la compagnie ou de l'agence de ton choix."
       },
       "pay": {
         "q": "Qui dois-je payer ?",
-        "a": "La compagnie ou l'agence auprès de laquelle tu réserves. pirpir n'encaisse aucun paiement et ne voit jamais ta carte."
+        "a": "La compagnie ou l'agence auprès de laquelle tu réserves. {brand} n'encaisse aucun paiement et ne voit jamais ta carte."
       },
       "cancelAff": {
         "q": "Puis-je annuler ou modifier mon billet ?",

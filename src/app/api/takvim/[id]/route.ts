@@ -58,7 +58,7 @@ export async function GET(req: NextRequest, { params }: { params: Promise<{ id: 
   return new Response(ics, {
     headers: {
       "Content-Type": "text/calendar; charset=utf-8",
-      "Content-Disposition": `attachment; filename="${brand.name}-${booking.pnr ?? "ucus"}.ics"`,
+      "Content-Disposition": `attachment; filename="${brand.shortName}-${booking.pnr ?? "ucus"}.ics"`,
       "Cache-Control": "private, no-store",
     },
   });

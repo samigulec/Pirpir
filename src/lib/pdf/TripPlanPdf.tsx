@@ -186,11 +186,10 @@ export function TripPlanPdf({ d }: { d: PlanData }) {
         <View style={s.header}>
           <View style={s.brandRow}>
             <LogoMark />
-            {/* Yazı logosu: dördüncü harf mercan (sitedeki gibi) */}
+            {/* Yazı logosu: "vlucht" lacivert, "deal" mercan-turuncu, ".nl" gri */}
             <Text style={s.brand}>
-              {d.brand.slice(0, 3)}
-              <Text style={{ color: C.coral }}>{d.brand.slice(3, 4)}</Text>
-              {d.brand.slice(4)}
+              vlucht<Text style={{ color: "#FF5A36" }}>deal</Text>
+              <Text style={{ color: C.muted, fontSize: 15 }}>.nl</Text>
             </Text>
           </View>
           <Text style={s.docTitle}>{up(d.docTitle)}</Text>
