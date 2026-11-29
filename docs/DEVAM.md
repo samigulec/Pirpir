@@ -1647,3 +1647,60 @@ Bilgi yoksa satır hiç yazılmaz, uydurma süre yok. "Fiyatlara bak" yalnızca 
       sonrası `docs/ekran/15-after-strip-ams-ist.png`, `docs/ekran/15-after-strip-ams-ayt.png`,
       `docs/ekran/15-after-tooltip-desktop.png`, `docs/ekran/15-after-mobile-154.png`,
       `docs/ekran/15-after-mobile-strip.png`.
+- [16.1–16.5] Gemini — **Popüler uçuş kartları: 12 aylık "en ucuz ay" fiyatı, bilgi satırı, NL–TR sıralaması ve eşit kart yüksekliği** — commit `7efe98a`:
+  - **16.1 Paylaşılan 12 aylık önbellek ve tek tutarlı fiyat kuralı:**
+    - `src/lib/route-data.ts` içinde `cachedRouteMonthly` (`["route-monthly-v1"]`, 8 saat TTL) ayrıştırıldı; hem rota sayfaları
+      (`fetchRouteLiveRaw`) hem de ana sayfa kartları (`src/lib/deals.ts` → `tpMonthlyFor`) aynı önbelleği paylaşır
+      (Travelpayouts'a aynı rota için iki kez istek gitmez).
+    - **Tek kural:** Gidiş tarihi bugünden en az `+3` gün, en fazla `+365` gün içinde; `returnDate > date`; fiyatın görüldüğü
+      gün (`seenAt`) tanımlı ve **en fazla 14 günlük** (eski kayıtlar asla fiyat olarak gösterilmez; aynı kural yayınlanmış
+      fırsat kayıtlarına da uygulandı). Uygun aylar içinden en ucuz kayıt (`priceEur` artan → aktarma artan → tarih artan)
+      seçilir ve 7 dilde ay adıyla gösterilir (TR ses uyumlu bulunma hali: `"Aralık’ta €141’dan"`, NL: `"December: vanaf €141"`,
+      EN: `"December: from €141"`…), altında mevcut görülme günü (`"25 Kas tarihinde görüldü"`).
+    - Tıklama hedefi: yayınlanmış fırsat varsa `/firsatlar/[id]`, aylık fiyat varsa o ayın en ucuz günüyle arama (`/ara?...`),
+      fiyat yoksa katalogda rota sayfası bulunan şehirlerde `/ucuslar/[nereden]/[nereye]`, diğerlerinde arama sayfası.
+      `useCurrency()` ve UTC tarih biçimlendirmesiyle hidrasyon uyarısı 0.
+  - **16.2 Fiyat olmasa da gerçek uçuş bilgisi:**
+    - `getDestinationDealsWithMeta` + `/api/deals` artık `deals`, `meta` (`RouteFactMap`) ve `routeLinks` döndürür.
+    - Tüm kartlar alt bilgi satırını (`"Direkt · 3 sa 30 dk · Pegasus, AJet"`) sırayla (1) Travelpayouts aylık kayıtlarındaki
+      gerçek `transfers`, `durationTo`, `airline` değerlerinden (eski kayıtların fiyatı elense bile yalnızca doğrulanmış uçuş
+      bilgisi kullanılır), (2) `editorialRouteFacts` (yalnızca editöryal rotalar; haversine/uydurma süre kullanılmaz) üzerinden
+      alır. Gerçek bilgi yoksa satır hiç yazılmaz. `"Fiyatlara bak"` yalnızca fiyatsız kartlarda kalır.
+  - **16.3 Pazara göre sıralama (NL–TR odağı) ve yeni gurbetçi rotaları:**
+    - `PopularFlights.tsx` kalkış havalimanı ülkesine (`isTrOrigin`) göre `"Tümü"` sekmesini sıralar:
+      - **Türkiye dışı kalkışlar (NL, DE, BE…):** Önce Türkiye şehirleri (kendi içinde fiyatlılar ucuzdan pahalıya, sonra
+        fiyatsızlar), ardından Avrupa ve diğerleri (yine fiyatlılar önde).
+      - **Türkiye kalkışları (TR pazarı, ör. `city:IST`):** Türkiye şehirleri yurt içi olduğundan Avrupa/yurt dışı şehirleri
+        önde, yurt içi Türkiye şehirleri sonra gelir.
+    - `popularDestinations` listesine 4 yeni Türkiye destinasyonu eklendi: **Dalaman (`DLM`)**, **Samsun (`SZF`)**,
+      **Adana (`ADA`)**, **Malatya (`MLX`)** (`src/components/cities/{Dalaman,Samsun,Adana,Malatya}.tsx` Pirpir paletinde
+      SVG illüstrasyonları ve 7 dil `messages/*/home.json` rozet/alt metinleriyle).
+  - **16.4 Görünüm temizliği:**
+    - Kartlar `items-stretch` + `h-full min-h-[352px]` + alt bilgi `mt-auto` ile eşit yükseklikte (`352..352 px`, 0 px fark).
+    - `popular.noteLiveAff` 7 dilde tek kısa cümleye indirildi (TR: `"Fiyatlar kişi başı, gidiş-dönüş; son günlerde görülen en düşük fiyat. Tıklayınca canlı fiyat açılır."`).
+    - Mobil 390 px: tek sütun, yatay taşma `0 px` (`docOverflow=0`, `maxCardOverflow=0`).
+  - **16.5 Canlı önce/sonra ölçümü (`https://www.flypirpir.nl`, NL pazarı, Amsterdam çıkışlı, gerçek Chrome):**
+
+| Ölçüm | Önce (60 gün önbellek) | Sonra (12 ay paylaşılan önbellek) |
+|---|---|---|
+| **İlk 9 kartta fiyat (TR `/`)** | **2 / 9** (`İstanbul €148`, `Barselona €104`) | **8 / 9** (`İstanbul €141`, `Antalya €174`, `Dalaman €175`, `İzmir €203`, `Kayseri €220`, `Konya €239`, `Bodrum €274`, `Ankara €443`) |
+| **İlk 9 kartta fiyat (NL `/nl`)** | **2 / 9** | **8 / 9** (tamamı Türkiye şehirleri, `"December: vanaf €141"`) |
+| **Tüm şehirlerde fiyat (açılınca)** | — | **15 / 21** (Avrupa/dünya **7/7**, Türkiye **8/14**) |
+| **İlk kart (NL pazarı `"Tümü"`)** | İstanbul (karışık sıra) | İstanbul (ilk 9 kart Türkiye, fiyatlılar önde) |
+| **Kart yükseklik farkı (ilk 9)** | `277..363 px` (`86 px` fark) | `352..352 px` (**`0 px` fark**) |
+| **Mobil 390 px yatay taşma (TR & NL)** | `0 px` | `0 px` (`maxCardOverflow=0`) |
+| **Eski fiyat (>14 gün)** | — | **0** (tüm kartlar `23–29 Kas`, 0–6 günlük) |
+
+  - **Rota sayfası aylık grafik tutarlılığı (canlı):**
+    - `amsterdam/istanbul`: ana sayfa `Aralık’ta €141’dan` ↔ rota sayfası en ucuz ay `€141 Ara` (birebir eşit).
+    - `amsterdam/antalya`: ana sayfa `Nisan’da €174’dan` ↔ rota sayfası en ucuz ay `€174 Nis` (birebir eşit).
+    - `amsterdam/izmir`: ana sayfa `Aralık’ta €203’dan` ↔ rota sayfası en ucuz ay `€203 Ara` (birebir eşit).
+  - **Otomatik testler & ekran görüntüleri:**
+    - `tests/e2e/fixtures/mock-travelpayouts.mjs` + `tests/e2e/affiliate.spec.ts`: 60 günden uzak aylık kayıt (`SZF` fiyatlı),
+      20 günlük eski kayıt (`MLX` fiyatsız ama uçuş bilgili), NL pazarında ilk kart Türkiye, TR pazarında ilk kart yurt dışı,
+      eşit kart yüksekliği (`≤ 2 px`) ve mobil taşma kontrolü eklendi.
+    - `npm run lint` + `npm run check:messages` (7 dil × 8 dosya, 0 hata).
+    - `npm run e2e` iki derlemede de geçti: widget kimliksiz (**29/29**, 23.4 sn) ve `NEXT_PUBLIC_TP_WL_WIDGET_ID=25161` ile (**29/29**, 19.5 sn).
+    - Canlı `npm run verify:live`: **12/12 geçti**, ana sayfada 0 JS/hidrasyon hatası.
+    - Ekran görüntüleri: öncesi `docs/ekran/16-before-desktop-tr.png`, `docs/ekran/16-before-desktop-nl.png`, `docs/ekran/16-before-mobile-tr.png`;
+      sonrası `docs/ekran/16-after-desktop-tr.png`, `docs/ekran/16-after-desktop-nl.png`, `docs/ekran/16-after-mobile-tr.png`, `docs/ekran/16-after-mobile-nl.png`.
