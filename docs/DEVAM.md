@@ -744,6 +744,49 @@ fiyatla aynı olduğunu tabloyla yaz.
 
 ---
 
+## 15. On birinci tur (Gemini) — şeritte diğer günlerin fiyatı, kesilen bilgi kutusu, "En hızlı" sırası
+
+Kullanıcının ekran görüntüsü: TR, masaüstü, AMS → AYT, 12–18 Ara, "En hızlı" sekmesi seçili.
+Kurallar (bölüm 1, 2, 4), canlıda gerçek tarayıcıyla deneme, uydurma fiyat yok. Önce/sonra ekran görüntüsü:
+`docs/ekran/15-*.png`. `npm run e2e` iki derlemede de geçmeli. `npm run verify:live` geçmeli.
+
+### 15.1 Şeritte diğer günlerin fiyatı (kullanıcı: "kutudaki fiyatlar gözükmüyor")
+14. turdaki (a) seçeneği, yani diğer günlerde fiyatsız düğme, kullanıcıya yetmedi. Şimdi 14.2(b) uygulanacak:
+- Seçili gün canlı en düşük kart fiyatı olarak **aynen kalır** (14.1).
+- Diğer ±3 gün için bizim `/api/date-prices?strip=1` (Travelpayouts `grouped_prices`, tek istek) kullanılır. Fiyat
+  "≈ €245" biçiminde yazılır. Hücrenin `title`/`aria-label`'ında görülme günü olur ("2 gün önce görüldü", 7 dil).
+- **Yalnızca taze fiyat:** Görülme günü 3 günden eskiyse ya da kayıt yoksa o hücrede fiyat yazmaz, sade düğme kalır.
+- Kişi sayısı ve bagaj: önbellek fiyatı 1 kişi ve bagajsız. 2+ kişide ya da bagaj seçiliyken diğer günlerde fiyat
+  gösterme (yanıltır), ya da ancak doğru çarpan/ek bilinirse göster. Seçimini ve nedenini günlüğe yaz.
+- Şerit başlığının sağına kısa not (7 dil), ör. "≈ son günlerde görülen fiyat; tıklayınca canlı fiyat". Mevcut "Diğer
+  günlere tıklayıp canlı fiyatları gör" notuyla birleştir, iki not olmasın.
+- İstek şeridin yüksekliğini değiştirmemeli (14.3 sıfır kayma korunur). Fiyat gelene kadar hücre sade kalır.
+- En ucuz komşu gün, seçili günden belirgin ucuzsa (ör. ≥ %10) o hücre hafif vurgulanabilir (yeşil metin). Yalnızca
+  taze veriyle.
+
+### 15.2 "Bagaj dahil değildir" bilgi kutusu kesiliyor
+Kartın sağ sütunundaki "Bagaj dahil değildir ⓘ" hapına basınca widget bir açıklama (tooltip/popover) açıyor. Açıklama kartın
+kenarında kesiliyor, okunamıyor (kullanıcı: "kutuda takılı kalıyor"). Muhtemel neden `SHADOW_CSS`'teki kart kuralları:
+`overflow: hidden`, `contain` ya da `z-index`. Açıklama kartın ve sütunun dışına taşabilmeli, en üstte görünmeli, ekran
+kenarında kesilmemeli (masaüstü + telefon). Aynı kontrolü "Bagaj +€ 32" anahtarındaki ve rozetlerdeki açılır öğeler için de
+yap.
+
+### 15.3 "En hızlı" sekmesi doğru sıralamıyor olabilir
+Ekranda "En hızlı" seçiliyken ilk kart aktarmalı (AMS → SAW → AYT, 5s 50dk + dönüş 4s 30dk). Sol sütunda
+"Aktarmasız €251" var ve AMS → AYT direkti yaklaşık 4 saat. Kontrol et:
+- Sekme widget'ın hangi sıralama seçeneğine bağlı? Widget'ta "İlk önce önerilen / Önce en ucuz / Gidiş zamanı / Varış
+  tarihi / Konaklama süresi / Yolculuk süresi / Puanlama" var. "En hızlı" = **Yolculuk süresi** olmalı.
+- `enhanceShadow`'un fiyat sıralaması "En hızlı" ve "En ucuz" sekmelerinde widget'ın sırasını bozmamalı.
+Canlıda AMS → AYT, AMS → IST, EIN → TZX ile üç sekmeyi dene. İlk kartın o sekmenin gerçekten en kısa / en ucuz olduğunu
+tabloyla yaz.
+
+### 15.4 (Claude'un sorusu) Seçili gün fiyatı bagajlı mı?
+Claude canlıda NL, telefon, AMS → ADB, 2–9 Oca, 2 yetişkin, `checkedBags=1` denedi. Şerit "€636 · gefilterd" dedi, ama ilk
+kart "Goedkoopst met bagage €651". Aynı aramada listede €636'lık bir kart var mı ve bagajlı fiyat mı kontrol et.
+`readLiveMinPrice` kartın bagajsız (anahtar kapalı) fiyatını okuyorsa düzelt: bagaj seçiliyken bagajlı fiyat okunmalı.
+
+---
+
 ## İş günlüğü
 
 - [hazırlık] Claude — White Label kodu (`NEXT_PUBLIC_TP_WL_HOST`), Travelpayouts sağlayıcısı, logolar, tazelik etiketi,
