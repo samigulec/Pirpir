@@ -1426,3 +1426,47 @@ fiyatla aynı olduğunu tabloyla yaz.
       `docs/ekran/13-after-mobile-390-tr.png`, `docs/ekran/13-after-mobile-360-en.png`,
       `docs/ekran/13-after-mobile-375-en.png`, `docs/ekran/13-after-mobile-390-en.png`,
       `docs/ekran/13-after-mobile-360-multistop.png`.
+- [14.1–14.4] Canlı tarih şeridi: seçili günde canlı en düşük fiyat, diğer günler sade tarih düğmesi, sıfır kayma — commit 11e7951 —
+  Değişen dosyalar: `src/components/results/LiveWidget.tsx`, `src/lib/live-widget-summary.ts`, `src/lib/dates.ts`,
+  7 dilde `messages/*/results.json` (`liveDatesTitle`, `liveDatesHint`, `liveDateFiltered`; eski `liveMatrixNote` kaldırıldı),
+  `tests/e2e/live-widget.spec.ts`.
+  - **Karar — 14.2 için (a) seçeneği seçildi:** Travelpayouts'un kendi tarih şeridi (`FlightMatrixDesktop` / `FlightMatrixMobile`)
+    `api.apistp.com` önbelleğinden 1 kişilik bagajsız eski fiyat çektiği için hem 4–5 sn geç gelip sayfayı aşağı itiyor,
+    hem seyrek rotalarda (`EIN → TZX`, hatta yoğun `AMS → IST`'de bile 4.5 sn sonunda boş) hiç veri döndürmüyor, hem de
+    yanlış/eski fiyat gösteriyordu. Önbellek fiyatını yamamak yerine widget'ın tarih şeridi tamamen gizlendi (`display: none !important`)
+    ve yerine pirpir'in kendi sabit yükseklikli `LiveDateStrip` bileşeni eklendi.
+  - **14.1 Seçili gün = canlı listedeki gerçek en düşük fiyat:** `readLiveMinPrice` gölge DOM'daki canlı kartların fiyatlarını
+    (Unicode bidi temizliğiyle, bagaj/yolcu/filtre durumuna göre) okuyup seçili gün hücresine yazar. Kartlar gelene kadar
+    hücrede rakam yerine sabit yükseklikli (`68px`) yükleniyor göstergesi görünür. Filtre (ör. `"Aktarmasız"`, bagaj 1)
+    açıkken seçili hücrede küçük `"filtreli"` (7 dilde) etiketi eklenir.
+  - **14.2(a) Diğer günler:** ±3 gün (geçmiş tarihler elenir) sade, 7 dilde yerel tarih düğmeleri (`Pzt 7 – 17 Ara`,
+    `30 Ara – 6 Oca` vb.) olarak çizilir; hiç fiyat/para birimi/tire (`—`) yazılmaz. Tıklanınca bagaj seçimi `sessionStorage`
+    ile korunarak o günün canlı araması (`flightSearch=...`) açılır. Eski `"Yaklaşık fiyat (1 kişi, bagajsız)"` başlık notu
+    7 dilde kaldırıldı; yerine `"Yakın tarihler"` + `"Diğer günlere tıklayıp canlı fiyatları gör"` eklendi.
+  - **14.3 Sıfır gecikme ve sıfır sayfa kayması:** Şerit ilk çizimden itibaren sabit `68px` hücre yüksekliğiyle yerini alır;
+    widget'ın geç gelen `FlightMatrix`'i gizli olduğundan ne masaüstünde ne telefonda kartların dikey konumu kaymaz (`0 px`).
+    Mobilde (`390 px`) seçili gün yatay şeritte sayfa kaydırılmadan ortalanır (`scrollWidth === 390`).
+  - **13.5 canlı kontrol notu:** Ana sayfa ve üst başlıkta giriş/profil düğmesi, fiyat alarmı bölümü ve `"pirpir Live"` metni
+    olmadığı canlıda doğrulandı.
+  - **14.4 Canlı doğrulama tablosu (`https://www.flypirpir.nl`, gerçek Chrome, `Europe/Amsterdam`):**
+
+| Rota / Durum | Seçili gün hücresi | Canlı listedeki en düşük kart | Birebir eşit? | Diğer 6 gün | 4 sn sonra kayma | JS hatası |
+|---|---|---|---|---|---|---|
+| **AMS → IST** (10–20 Ara, masaüstü) | `€ 165` | `€ 165` (1. kart `€ 165`) | Evet ✓ | 6 tarih düğmesi, fiyat yok | `0 px` (`top=657`) | 0 |
+| **AMS → IST** (`Aktarmasız` açık, masaüstü) | `€ 165` · `filtreli` | `€ 165` (1. kart `€ 165`) | Evet ✓ | 6 tarih düğmesi, fiyat yok | `0 px` (`top=657`) | 0 |
+| **AMS → IST** (Bagaj 1 açık, masaüstü) | `€ 199` · `filtreli` | `€ 199` (1. kart `€ 199`) | Evet ✓ | 6 tarih düğmesi, fiyat yok | `0 px` (`top=657`) | 0 |
+| **AMS → IST** (10–20 Ara, mobil 390 px) | `€ 148` | `€ 148` (1. kart `€ 148`) | Evet ✓ | 6 tarih düğmesi, taşma yok | `0 px` | 0 |
+| **AMS → ADB** (2–9 Oca, masaüstü) | `€ 267` | `€ 267` (1. kart direkt `€ 314`, en ucuz `€ 267`) | Evet ✓ | 6 tarih düğmesi, fiyat yok | `0 px` (`top=657`) | 0 |
+| **AMS → ADB** (+1 gün tıklandı → `3 – 10 Oca`) | `€ 258` (`AMS0301ADB10011`) | `€ 258` | Evet ✓ | 6 tarih düğmesi, fiyat yok | `0 px` (`top=657`) | 0 |
+| **EIN → TZX** (15–22 Oca, seyrek rota, masaüstü) | `€ 275` | `€ 275` (1. kart `€ 275`) | Evet ✓ | 6 tarih düğmesi, fiyat yok | `0 px` (`top=657`) | 0 |
+
+  - **Otomatik testler & ekran görüntüleri:**
+    - `npm run lint` ve `npm run check:messages` (7 dil × 8 dosya, 0 hata).
+    - `npm run e2e` iki derlemede de geçti: `NEXT_PUBLIC_TP_WL_WIDGET_ID=25161` ile (**28/28**, 17.2 sn) ve widget kimliksiz
+      (**28/28**, 18.7 sn) — yükleniyor durumu, sabit yükseklik, geç gelen widget matrisinde 0 kayma, bagaj 0/1 + Aktarmasız
+      fiyat eşitleme, diğer hücrelerde fiyat olmaması ve başka güne tıklayarak canlı aramaya geçiş test edildi.
+    - Canlı `npm run verify:live`: **12/12 geçti**.
+    - Ekran görüntüleri: öncesi `docs/ekran/14-before-desktop-ams-ist.png`, `docs/ekran/14-before-desktop-ein-tzx.png`;
+      sonrası `docs/ekran/14-after-desktop-ams-ist.png`, `docs/ekran/14-after-desktop-ams-ist-direct.png`,
+      `docs/ekran/14-after-desktop-ams-adb.png`, `docs/ekran/14-after-desktop-ein-tzx.png`,
+      `docs/ekran/14-after-mobile-ams-ist.png`.
