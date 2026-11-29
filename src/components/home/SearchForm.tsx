@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import { useLocale, useTranslations } from "next-intl";
 import { useRouter } from "@/i18n/navigation";
-import { isAffiliate } from "@/config/affiliate";
+import { isAffiliate, liveSearch } from "@/config/affiliate";
 import { intlLocale } from "@/lib/intl";
 import { SwapHorizontal, SwapVertical } from "../icons";
 import { AirportField, type AirportValue } from "./AirportField";
@@ -64,7 +64,9 @@ export function SearchForm({
   const [returnDate, setReturnDate] = useState(initial?.returnDate ?? "");
   const [pax, setPax] = useState<Passengers>(initial?.pax ?? { adults: 1, children: 0, infants: 0 });
   const [cabin, setCabin] = useState<CabinClass>(initial?.cabin ?? "economy");
-  const [flex, setFlex] = useState<Flex>(initial?.flex ?? 0);
+  // Canlı aramada "± gün" yok (widget tam tarihi arar); adresten gelen eski değer de uygulanmaz
+  const live = liveSearch();
+  const [flex, setFlex] = useState<Flex>(live ? 0 : (initial?.flex ?? 0));
   const [bags, setBags] = useState(initial?.bags ?? { cabin: 0, checked: 0 });
   const [error, setError] = useState<SearchError | null>(null);
   // Kullanıcı tarihi kendisi seçtiyse öneri yapılmaz; öneri yapıldıysa alanda "en ucuz" yazar
@@ -109,7 +111,8 @@ export function SearchForm({
 
   const routeKey = `${from.map((p) => p.code).join(",")}>${to.map((p) => p.code).join(",")}`;
   useEffect(() => {
-    if (datesTouched || !from.length || !to.length) return;
+    // Canlı aramada önbellekten "en ucuz tarih" önerisi yapılmaz (canlı fiyatla uyuşmayabilir)
+    if (live || datesTouched || !from.length || !to.length) return;
     const ctrl = new AbortController();
     const q = new URLSearchParams({ from: from.map((p) => p.code).join(","), to: to.map((p) => p.code).join(",") });
     fetch(`/api/best-dates?${q}`, { signal: ctrl.signal })
@@ -299,10 +302,11 @@ export function SearchForm({
         >
           {(close) => (
             <DateRangePicker
-              route={from.length && to.length ? { from: from.map((p) => p.code), to: to.map((p) => p.code), cabin } : undefined}
+              // Takvimde önbellek fiyatı yalnızca canlı arama yokken (canlı fiyatlarla uyuşmuyordu)
+              route={!live && from.length && to.length ? { from: from.map((p) => p.code), to: to.map((p) => p.code), cabin } : undefined}
               mode={trip === "rt" ? "range" : "single"}
               flex={flex}
-              onFlex={setFlex}
+              onFlex={live ? undefined : setFlex}
               start={date}
               end={trip === "rt" ? returnDate || undefined : undefined}
               min={defaults.today}

@@ -785,6 +785,15 @@ Claude canlıda NL, telefon, AMS → ADB, 2–9 Oca, 2 yetişkin, `checkedBags=1
 kart "Goedkoopst met bagage €651". Aynı aramada listede €636'lık bir kart var mı ve bagajlı fiyat mı kontrol et.
 `readLiveMinPrice` kartın bagajsız (anahtar kapalı) fiyatını okuyorsa düzelt: bagaj seçiliyken bagajlı fiyat okunmalı.
 
+### 15.5 (CLAUDE YAPTI, bilgi) Arama kutusu: canlı aramada önbellek fiyatı ve "± gün" yok — kullanıcı kararı
+Kullanıcı: "bu sekmede arada fiyatlar çıkıyor ama yanlış, bunun önüne geçelim; ± gün çalışmıyor, çare yoksa silebiliriz".
+Yeni ayar `liveSearch()` (`src/config/affiliate.ts`) = ortaklık modu + widget kimliği. Açıkken `SearchForm`:
+- takvimde gün fiyatları yok (`/api/calendar-prices` isteği gitmez);
+- "Tam tarih / ± 1 / 3 / 5 gün" seçenekleri yok; adresten gelen eski `flex` uygulanmaz (widget her zaman tam tarihi arar,
+  yakın günler sonuç sayfasındaki canlı şeritten seçilir);
+- rota seçilince önbellekten "Ne zaman · en ucuz" tarih önerisi yapılmaz.
+Widget kimliği yokken (örnek veri / önbellekli liste) eski davranış sürer. **Bunları geri ekleme.**
+
 ---
 
 ## İş günlüğü

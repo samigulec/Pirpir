@@ -55,3 +55,10 @@ export const liveListFor = (q: { from: string[]; to: string[] }, widgetId?: stri
   const id = widgetId !== undefined ? widgetId : liveWidgetId();
   return isAffiliate() && !!id && q.from.length === 1 && q.to.length === 1;
 };
+
+/**
+ * Arama canlı widget'la mı yapılıyor (ortaklık modu + widget kimliği)? Widget her zaman tam tarihi arar ve fiyatları
+ * kendisi gösterir. Bu yüzden arama kutusunda "± gün" esnekliği ve takvimdeki önbellek fiyatları gösterilmez
+ * (kullanıcı: "fiyatlar yanlış", "± gün çalışmıyor"). Yakın günler sonuç sayfasındaki canlı tarih şeridinden seçilir.
+ */
+export const liveSearch = () => isAffiliate() && !!liveWidgetId();
