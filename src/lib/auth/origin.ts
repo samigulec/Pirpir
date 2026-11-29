@@ -2,6 +2,7 @@
 import "server-only";
 import { headers } from "next/headers";
 import { supabaseServer } from "./supabase-server";
+import { siteUrl } from "@/config/brand";
 
 export type OAuthProvider = "google" | "facebook" | "apple";
 
@@ -9,7 +10,8 @@ export type OAuthProvider = "google" | "facebook" | "apple";
  * Girişin döneceği ana adres: ayarlı site adresi (NEXT_PUBLIC_SITE_URL, Supabase'in izin listesinde), yoksa istekteki adres.
  */
 export async function siteOrigin() {
-  if (process.env.NEXT_PUBLIC_SITE_URL) return process.env.NEXT_PUBLIC_SITE_URL.replace(/\/$/, "");
+  // Ayarlı adres eski bir alan adındaysa (siteUrl bunu ana alan adına çevirir) yine ana alan adı kullanılır
+  if (process.env.NEXT_PUBLIC_SITE_URL) return siteUrl();
   return requestOrigin();
 }
 

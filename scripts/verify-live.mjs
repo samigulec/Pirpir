@@ -1,6 +1,6 @@
 #!/usr/bin/env node
-// Canlı site (https://www.flypirpir.nl) için tek komutluk gerçek tarayıcı duman testi.
-// Kullanım: npm run verify:live   (isteğe bağlı: LIVE_URL=https://www.flypirpir.nl node scripts/verify-live.mjs)
+// Canlı site (https://www.vluchtdeal.nl) için tek komutluk gerçek tarayıcı duman testi.
+// Kullanım: npm run verify:live   (isteğe bağlı: LIVE_URL=https://www.vluchtdeal.nl node scripts/verify-live.mjs)
 // Bot tespiti atlatma yok; normal sistem Chrome'u ile Europe/Amsterdam saat diliminde koşar.
 
 import { existsSync, readdirSync } from "node:fs";
@@ -57,7 +57,7 @@ async function waitForCards(page, timeoutMs = 28000) {
   return 0;
 }
 
-const BASE = (process.env.LIVE_URL || "https://www.flypirpir.nl").replace(/\/$/, "");
+const BASE = (process.env.LIVE_URL || "https://www.vluchtdeal.nl").replace(/\/$/, "");
 const { depIso, retIso, code } = futureDates();
 const executablePath = detectChromium();
 const checks = [];
