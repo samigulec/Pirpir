@@ -1513,3 +1513,65 @@ kart "Goedkoopst met bagage €651". Aynı aramada listede €636'lık bir kart 
       sonrası `docs/ekran/14-after-desktop-ams-ist.png`, `docs/ekran/14-after-desktop-ams-ist-direct.png`,
       `docs/ekran/14-after-desktop-ams-adb.png`, `docs/ekran/14-after-desktop-ein-tzx.png`,
       `docs/ekran/14-after-mobile-ams-ist.png`.
+- [15.1–15.4] Şeritte taze ≈ komşu fiyatları, kesilmeyen bilgi kutusu, "En hızlı" doğrulaması ve bagajlı fiyat koruması — commit 7f974f6 —
+  Değişen dosyalar: `src/lib/price-calendar.ts`, `src/lib/deals.ts`, `src/app/api/date-prices/route.ts`,
+  `src/lib/live-widget-summary.ts`, `src/components/results/LiveWidget.tsx`, `src/app/globals.css`,
+  7 dilde `messages/*/results.json` (`liveDatesApproxHint`), `tests/e2e/live-widget.spec.ts`.
+  - **15.1 Şeritte diğer günlerin fiyatı (14.2(b) uygulandı):**
+    - `loadGroupedMonth` / `travelpayoutsDayPrices` / `getStripPrices` / `/api/date-prices?strip=1` (`tp-grouped-v2`) artık
+      `prices` yanında her günün görülme tarihini (`seen`, `found_at` veya `seenOn(link)`) döndürür.
+    - `LiveDateStrip` seçili günde canlı en düşük kart fiyatını aynen korur; diğer ±3 gün için **yalnızca son 3 günde
+      görülmüş (≤ 3 gün)** taze kayıtları widget'la aynı para biriminde `"≈ €188"` biçiminde gösterir (`title` ve
+      `aria-label`'da 7 dilde `"x gün önce görülen fiyat"`). 3 günden eski veya kayıtsız günler sade tarih düğmesi kalır
+      (ör. canlıda `AMS → IST` 10–20 Ara'da 4 günlük kayıt elendi; `AMS → AYT` 12–18 Ara'da 3 günlük `11 – 17 Ara ≈ €188`
+      gösterildi ve seçili `€ 240`'tan ≥ %10 ucuz olduğu için `#137333` yeşille vurgulandı: `15-after-strip-ams-ayt.png`).
+    - **Kişi sayısı, kabin ve bagaj kararı:** Travelpayouts `grouped_prices` yalnızca 1 yetişkin, ekonomi ve bagajsız
+      fiyat döndürür; bagaj ek ücreti ve çocuk/bebek tarifesi havayoluna göre değiştiği için uydurma çarpan kullanılmadı.
+      **2+ yolcu, bagaj (`checked > 0` / `cabin > 0`) veya ekonomi dışı kabinde** diğer günlerde fiyat gösterilmez (sade
+      tarih düğmesi kalır — sunucuda ve istemcide ikisi birden korunur).
+    - Başlık sağındaki not 7 dilde tekleştirildi: taze komşu fiyatı varken `"≈ son günlerde görülen fiyat; tıklayınca canlı fiyat"`,
+      yokken `"Diğer günlere tıklayıp canlı fiyatları gör"`. Hücre yüksekliği sabit `68 px` (0 px kayma).
+  - **15.2 "Bagaj dahil değildir ⓘ" bilgi kutusu kesilmesi giderildi:**
+    - *Kök neden (canlı teşhis):* Travelpayouts kartın fiyat/bagaj sütununu (`cardLeft`) solda varsaydığı için
+      `Tooltip-module__tooltipLeft___` kutusunu **`left: 48px`** ile sağa doğru açıyordu (`x = 1266..1556 px`);
+      `cardLeft` sağ sütuna taşınınca `globals.css`'teki `#tpwl-tickets { overflow-x: clip }` kutuyu tam kart kenarında
+      (`x = 1280 px`) kesiyordu (`15-before-tooltip-desktop.png`).
+    - *Yapılan:* `#tpwl-tickets` `overflow: visible` yapıldı; `SHADOW_CSS`'te `FlightCard` `overflow: visible` + hover/focus'ta
+      `z-index: 20`, tüm `Tooltip-module__tooltipBox___` öğeleri `z-index: 60; white-space: normal`, `cardLeft` içindeki bilgi
+      kutuları sağa yaslı ve **yukarıya** açılacak şekilde (`right: 0; left: auto; bottom: calc(100% + 10px); max-width: min(260px, calc(100vw - 48px))`)
+      konumlandırıldı; mobilde sol/sağ bagaj kutuları ekran kenarına taşmadan hizalandı.
+    - *Canlı doğrulama (`15-after-tooltip-desktop.png`):* `"Kayıtlı bagaj daha sonra eklenebilir..."` kutusunun tamamı
+      `l=982, r=1242` (`viewportW=1440`, `z-index: 60`, `insideViewport: true`) kesilmeden ve en üstte okunuyor.
+  - **15.3 "En hızlı" sekmesi doğrulaması ve `clickWidgetSort` sertleştirmesi:**
+    - Widget radyoları canlıda doğrulandı: `0=best`, `1=cheapest`, `2=departure_time`, `3=arrival_time`,
+      `4=transfer_duration`, **`5=trip_duration` ("Yolculuk süresi")**, `6=rating`.
+    - `clickWidgetSort` artık sayısal indis yerine doğrudan `input[type="radio"][value="best"|"cheapest"|"trip_duration"]`
+      seçer (yedek indis korunur) ve radyo bulunduğunda sıralama akordeonunu yanlışlıkla kapatmaz.
+    - *`AMS → AYT` (12–18 Ara) notu:* Cumartesi 12 Ara'da AMS→AYT direkt gidiş uçuşu yoktur; sol sütundaki `"Aktarmasız € 247"`
+      yalnızca dönüş bacağı (18 Ara, `4s 30dk`) direkt, gidişi 1 aktarmalı (`6s 35dk`, toplam `11s 05dk`) karma bilettir.
+      Bu nedenle `5s 50dk + 4s 30dk = 10s 20dk` (`€ 309`) gerçekten o günün en kısa uçuşudur.
+    - **Canlı 3 rota × 3 sekme doğrulama tablosu (`https://www.flypirpir.nl`, gerçek Chrome):**
+
+| Rota | `En iyi` (`best`) — 1. kart | `En ucuz` (`cheapest`) — 1. kart | `En hızlı` (`trip_duration`) — 1. kart | Doğru mu? |
+|---|---|---|---|---|
+| **AMS → AYT** (12–18 Ara) | `€ 374` (`En iyi`, `6s 30dk + 4s 30dk = 11s`) | `€ 232` (`En ucuz`, `6s 35dk + 6s 55dk`) | `€ 309` (`En hızlı`, `5s 50dk + 4s 30dk = 10s 20dk`; 2. kart `10s 25dk`) | Evet ✓ |
+| **AMS → IST** (10–20 Ara) | `€ 276` (`En iyi`, `3s 30dk + 3s 30dk = 7s`) | `€ 144` (`En ucuz`, `3s 35dk + 3s 45dk = 7s 20dk`) | `€ 254` (`3s 20dk + 3s 30dk = 6s 50dk`, en kısa) | Evet ✓ |
+| **EIN → TZX** (15–22 Oca) | `€ 269` (`En ucuz`, `6s 10dk + 9s 5dk = 15s 15dk`) | `€ 269` (`6s 10dk + 9s 5dk`) | `€ 269` (`6s 10dk + 9s 5dk = 15s 15dk`; 2. kart `15s 30dk`) | Evet ✓ |
+
+  - **15.4 Claude'un sorusu (NL mobil, `AMS → ADB`, 2–9 Oca, 2 yetişkin, `checkedBags=1`):**
+    - *Canlı bulgu:* Bagaj filtresi açıldığında tüm kartlar bagajlı (`Inclusief bagage 1x20 kg` / `1x15 kg`, `bagToggleChecked: true`)
+      geliyor; ilk kart `"Goedkoopst met bagage € 607"`, şerit **`€ 607 · gefilterd`** (`15-after-mobile-154.png`).
+    - *Önceki `€ 636` / `€ 651` olası nedeni ve kalıcı koruma:* İlk açılışta `syncOnce` bagaj çipini tıklamadan hemen önceki
+      kısa aralıkta (veya karma bagajsız bir kart varsa) `readLiveMinPrice` bagajsız fiyatı okuyabiliyordu. Artık
+      `enhanceShadow` bagaj seçiliyken widget çipi aktifleşene kadar (`bagPending`) yükleniyor durumunda bekler ve
+      `readLiveMinPrice(root, requireBaggage)` bagaj anahtarı kapalı veya `"Bagaj dahil değildir"` yazan kartları atlayarak
+      **yalnızca bagajlı kartların en düşüğünü** okur (E2E testiyle sabitlendi).
+  - **Otomatik testler & ekran görüntüleri:**
+    - `npm run lint` ve `npm run check:messages` (7 dil × 8 dosya, 0 hata).
+    - `npm run e2e` iki derlemede de geçti: `NEXT_PUBLIC_TP_WL_WIDGET_ID=25161` ile (**29/29**, 17.4 sn) ve widget kimliksiz
+      (**29/29**, 16.7 sn).
+    - Canlı `npm run verify:live`: **12/12 geçti**.
+    - Ekran görüntüleri: öncesi `docs/ekran/15-before-tooltip-desktop.png`, `docs/ekran/15-before-mobile-154.png`;
+      sonrası `docs/ekran/15-after-strip-ams-ist.png`, `docs/ekran/15-after-strip-ams-ayt.png`,
+      `docs/ekran/15-after-tooltip-desktop.png`, `docs/ekran/15-after-mobile-154.png`,
+      `docs/ekran/15-after-mobile-strip.png`.
