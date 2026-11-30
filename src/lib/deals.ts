@@ -208,7 +208,7 @@ function factsFromMonthlyEntries(entries: MonthlyRouteEntry[]): RouteFact | null
   const mins = validDurs.length ? Math.min(...validDurs) : undefined;
 
   const counts = new Map<string, number>();
-  for (const e of entries) {
+  for (const e of durPool) {
     if (!e.airline) continue;
     const name = airlineName(e.airline);
     if (name) counts.set(name, (counts.get(name) ?? 0) + 1);
@@ -254,27 +254,42 @@ async function tpMonthlyFor(
   const minDate = addDays(today, 3);
   const maxDate = addDays(today, 365);
 
-  const eligible = allEntries.filter(
-    (e) =>
-      typeof e.priceEur === "number" &&
-      e.priceEur > 0 &&
-      e.date >= minDate &&
-      e.date <= maxDate &&
-      !!e.returnDate &&
-      e.returnDate > e.date &&
-      isFreshSeenDate(e.seenAt, today),
-  );
+  const eligible = allEntries.filter((e) => {
+    if (
+      typeof e.priceEur !== "number" ||
+      e.priceEur <= 0 ||
+      e.date < minDate ||
+      e.date > maxDate ||
+      !e.returnDate ||
+      e.returnDate <= e.date ||
+      !isFreshSeenDate(e.seenAt, today)
+    ) {
+      return false;
+    }
+    if (typeof e.transfers === "number" && e.transfers > 1) return false;
+    // Yakın tarihli uçuşlarda (≤ 10 gün) eski önbellek canlıda tutmaz: en fazla 2 günlük kayıt kabul edilir
+    if (daysBetween(today, e.date) <= 10 && daysBetween(e.seenAt, today) > 2) return false;
+    return true;
+  });
 
   if (!eligible.length) return { deal: null, fact };
 
   eligible.sort(
     (a, b) => a.priceEur - b.priceEur || (a.transfers ?? 9) - (b.transfers ?? 9) || a.date.localeCompare(b.date),
   );
-  const best = eligible[0];
+  const cheapest = eligible[0];
+  const cheapestDirect = eligible.find((e) => e.transfers === 0);
+  const best =
+    cheapestDirect &&
+    cheapest.transfers !== 0 &&
+    cheapestDirect.priceEur <= Math.min(cheapest.priceEur * 1.25, cheapest.priceEur + 35)
+      ? cheapestDirect
+      : cheapest;
 
+  const airlinePool = best.transfers === 0 ? eligible.filter((x) => x.transfers === 0) : eligible;
   const airlines = [
     ...new Set(
-      [best, ...eligible.slice(1, 8)]
+      [best, ...airlinePool.slice(0, 8)]
         .map((x) => (x.airline ? airlineName(x.airline) : ""))
         .filter(Boolean),
     ),
