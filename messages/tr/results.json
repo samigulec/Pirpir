@@ -36,7 +36,7 @@
     "retry": "Tekrar dene"
   },
   "noResults": "Bu tarihlerde uçuş bulamadık. Başka bir tarih dene.",
-  "loading": "Pırpır en uygun uçuşları arıyor…",
+  "loading": "Vlieger en uygun uçuşları arıyor…",
   "outbound": "Gidiş",
   "inbound": "Dönüş",
   "perPerson": "kişi başı",
@@ -250,7 +250,7 @@
   "liveTitle": "Canlı uçuşlar",
   "liveText": "Seçtiğin tarihlerin güncel uçuşları ve fiyatları. Bileti seçtiğin satıcıdan alırsın.",
   "liveBaggage": "Bagaj dahil",
-  "liveLoading": "Pırpır en güncel fiyatlara bakıyor…",
+  "liveLoading": "Vlieger en güncel fiyatlara bakıyor…",
   "liveCabinNote": "Kabin bagajı kuralları satıcıda gösterilir.",
   "liveRelaxed": "Seçtiğin filtrelere uyan uçuş yok. Bazı filtreleri kaldırıp yakın seçenekleri gösteriyoruz — örneğin aktarmalı uçuşlar listelenebilir.",
   "liveDatesTitle": "Yakın tarihler",

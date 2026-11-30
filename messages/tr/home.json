@@ -3,7 +3,7 @@
   "hero": {
     "title": "Nereye uçmak istersin?",
     "subtitle": "Yazman yeterli. En uygun bileti biz bulalım.",
-    "pirpirLabel": "Pırpır, gülümseyen küçük uçak"
+    "pirpirLabel": "Vlieger, gülümseyen küçük uçak"
   },
   "search": {
     "roundTrip": "Gidiş-dönüş",
@@ -218,7 +218,7 @@
       "cta": "Bagaj kurallarını oku"
     },
     "pirpir": {
-      "name": "Pırpır · fiyat bekçisi",
+      "name": "Vlieger · akıllı ipucu",
       "quote": "“Fiyat düşünce sana haber veririm, söz!”",
       "cta": "Fiyat alarmı kur",
       "quoteAff": "“Yakın havalimanlarını birlikte ara — bazen tek tıkla onlarca euro fark eder.”",
@@ -265,7 +265,7 @@
     }
   },
   "alert": {
-    "title": "Fiyat düşünce Pırpır sana haber versin",
+    "title": "Fiyat düşünce Vlieger sana haber versin",
     "submit": "Alarm kur",
     "note": "Ücretsiz. Giriş yaparak kurarsın; fiyata her sabah bakarız, istediğin zaman tek tıkla kapatırsın.",
     "returnOptional": "Dönüş (isteğe bağlı)",
