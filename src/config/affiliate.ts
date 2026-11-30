@@ -14,10 +14,10 @@ export const isAffiliate = () => salesMode() === "affiliate";
 export const accountsEnabled = () => !isAffiliate() || process.env.NEXT_PUBLIC_ACCOUNTS === "1";
 
 /** Bilinen üretim White Label host'u. Env yoksa veya boşsa bu kullanılır. */
-const DEFAULT_WL_HOST = "ucus.flypirpir.nl";
+const DEFAULT_WL_HOST = "vluch.vluchtdeal.nl";
 
 /**
- * Travelpayouts White Label: kendi alt alan adımızda (ucus.flypirpir.nl) canlı Aviasales araması.
+ * Travelpayouts White Label: kendi alt alan adımızda (vluch.vluchtdeal.nl) canlı Aviasales araması.
  * Tanımlıysa (veya varsayılan) "Fırsata git" oraya gider (canlı fiyat, aynı komisyon).
  * Alan adının CNAME kaydı whitelabel.travelpayouts.com'a gider.
  * NEXT_PUBLIC_TP_WL_HOST env ile override edilebilir.
