@@ -7,6 +7,7 @@ import { routes } from "@/data/mock/routes";
 import { demoFlexibleTip, demoProvider } from "./providers/demo";
 import { duffelProvider, isDuffelTestMode } from "./providers/duffel";
 import { travelpayoutsProvider, travelpayoutsToken } from "./providers/travelpayouts";
+import { travelpayoutsLiveProvider } from "./providers/travelpayouts-live";
 import { isAffiliate } from "@/config/affiliate";
 import { isBackground, isSkipped } from "./providers/rate-limit";
 import type { FlightProvider, SearchOptions } from "./providers/types";
@@ -45,7 +46,8 @@ const MAX_RESULTS = 60;
  */
 export async function searchFlights(q: MultiQuery, opts?: SearchOptions): Promise<Offer[]> {
   const combos = expandCombos(q);
-  const p = provider();
+  const useLiveTp = priceSource() === "travelpayouts" && combos.length > 1 && !process.env.TRAVELPAYOUTS_API_BASE && !/^test/i.test(travelpayoutsToken() ?? "");
+  const p = useLiveTp ? travelpayoutsLiveProvider : provider();
   // Her ikilinin o ana kadarki teklifleri; biri ilerledikçe hepsinin birleşimi bildirilir.
   const partial: Offer[][] = combos.map(() => []);
   const onPartial = opts?.onPartial;

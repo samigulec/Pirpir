@@ -433,6 +433,8 @@ test.describe("Canlı widget (8.1–12.8)", () => {
     await page.goto("/", { waitUntil: "networkidle" });
     const fromInput = page.getByLabel("Nereden").first();
     await fromInput.click();
+    await fromInput.click();
+    await fromInput.press("Backspace");
     await fromInput.fill("Amsterdam");
     const fromOpt = page.locator('[role="listbox"] [role="option"]').first();
     await expect(fromOpt).toBeVisible();

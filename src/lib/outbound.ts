@@ -36,7 +36,9 @@ export function goHref(t: OutboundTrip, src: string, locale: string): string {
 }
 
 /** Yalnızca Aviasales arama yolu kabul edilir (açık yönlendirme olmasın) */
-const isDeepLink = (s: string) => s.length <= 1500 && /^\/search\/[A-Za-z0-9]+(\?[A-Za-z0-9_.~%&=+-]*)?$/.test(s);
+const isDeepLink = (s: string) =>
+  s.length <= 1500 &&
+  (/^\/search\/[A-Za-z0-9]+(\?[A-Za-z0-9_.~%&=+-]*)?$/.test(s) || /^\/tp-click\/[a-f0-9-]{8,64}\/\d{1,24}$/i.test(s));
 
 const int = (v: string | null, min: number, max: number, dflt: number) => {
   const n = Number(v ?? dflt);
