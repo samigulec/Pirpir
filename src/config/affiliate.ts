@@ -13,11 +13,20 @@ export const isAffiliate = () => salesMode() === "affiliate";
  */
 export const accountsEnabled = () => !isAffiliate() || process.env.NEXT_PUBLIC_ACCOUNTS === "1";
 
+/** Bilinen üretim White Label host'u. Env yoksa veya boşsa bu kullanılır. */
+const DEFAULT_WL_HOST = "ucus.flypirpir.nl";
+
 /**
- * Travelpayouts White Label: kendi alt alan adımızda (ör. ucus.flypirpir.nl) canlı Aviasales araması. Tanımlıysa
- * "Fırsata git" oraya gider (canlı fiyat, aynı komisyon). Alan adının CNAME kaydı whitelabel.travelpayouts.com'a gider.
+ * Travelpayouts White Label: kendi alt alan adımızda (ucus.flypirpir.nl) canlı Aviasales araması.
+ * Tanımlıysa (veya varsayılan) "Fırsata git" oraya gider (canlı fiyat, aynı komisyon).
+ * Alan adının CNAME kaydı whitelabel.travelpayouts.com'a gider.
+ * NEXT_PUBLIC_TP_WL_HOST env ile override edilebilir.
  */
-export const whiteLabelHost = () => process.env.NEXT_PUBLIC_TP_WL_HOST?.trim().replace(/^https?:\/\//, "").replace(/\/.*$/, "") || null;
+export const whiteLabelHost = () => {
+  const raw = process.env.NEXT_PUBLIC_TP_WL_HOST?.trim();
+  const host = raw ? raw.replace(/^https?:\/\//, "").replace(/\/.*$/, "") : DEFAULT_WL_HOST;
+  return host || null;
+};
 
 /**
  * "Fırsata git" ortağı: Skyscanner kimliği (SKYSCANNER_MEDIA_PARTNER_ID) tanımlıysa Skyscanner (next.config.ts),
