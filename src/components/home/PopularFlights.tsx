@@ -227,6 +227,21 @@ export function PopularFlights({
               key={d.id}
               href={href}
               data-card-id={d.id}
+              onClick={() => {
+                if (deal && !deal.dealId) {
+                  try {
+                    window.sessionStorage.setItem(
+                      "vd.initialSort",
+                      JSON.stringify({
+                        to: d.searchCode.replace(/^city:/i, "").toUpperCase(),
+                        date: deal.date,
+                        mode: "cheap",
+                        at: Date.now(),
+                      }),
+                    );
+                  } catch {}
+                }
+              }}
               className="flex h-full min-h-[352px] flex-col gap-3 rounded-[30px] border-2 border-solid border-line bg-white px-[10px] pb-[18px] pt-[10px] text-ink no-underline transition-colors hover:border-primary/40"
             >
               <div className="relative h-[180px] shrink-0 overflow-hidden rounded-[22px]">

@@ -17,6 +17,7 @@ import { addDays, todayIso, type MultiQuery } from "./search";
 import type { Offer } from "./providers/types";
 import { cheapestWithBags } from "./extras";
 import { bestKnownPrices, routeKey, travelpayoutsDayPrices, type KnownPrice } from "./price-calendar";
+import { readLiveWidgetPricesForOrigins, readLiveWidgetStrip } from "./live-price-store";
 
 export type Deal = {
   /** Yayınlanmış fırsat motoru kaydıysa kimliği (kart /firsatlar/[id] sayfasına gider). */
@@ -381,18 +382,22 @@ export async function getDestinationDealsWithMeta(
   const remaining = list.filter((d) => !publishedMap.has(d.id));
   const byId = new Map(remaining.map((d) => [d.id, d]));
 
-  // Ortaklık modunda (Travelpayouts): paylaşılan 12 aylık önbellekten hem fiyat hem uçuş bilgisi
+  // Ortaklık modunda (Travelpayouts): paylaşılan 12 aylık önbellek + son 24 saatlik canlı widget beslemesi
   if (src === "travelpayouts" && rates) {
-    const tpFound = remaining.length
-      ? await withDeadline(
-          [...byId.keys()],
-          (id) => {
-            const item = byId.get(id)!;
-            return tpMonthlyFor(from, item.to, item.code, rates);
-          },
-          deadlineMs,
-        )
-      : {};
+    const [tpFound, liveRows] = await Promise.all([
+      remaining.length
+        ? withDeadline(
+            [...byId.keys()],
+            (id) => {
+              const item = byId.get(id)!;
+              return tpMonthlyFor(from, item.to, item.code, rates);
+            },
+            deadlineMs,
+          )
+        : Promise.resolve({} as Record<string, { deal: Deal | null; fact: RouteFact | null }>),
+      readLiveWidgetPricesForOrigins(from, 24).catch(() => []),
+    ]);
+    const minLiveDate = addDays(today, 3);
     const deals: DealMap = {};
     const meta: RouteFactMap = {};
     for (const d of list) {
@@ -402,8 +407,38 @@ export async function getDestinationDealsWithMeta(
         meta[d.id] = editorialRouteFacts(from[0], d.to);
       } else {
         const hit = tpFound[d.id];
-        deals[d.id] = hit?.deal ?? null;
-        meta[d.id] = hit?.fact ?? editorialRouteFacts(from[0], d.to);
+        const fact = hit?.fact ?? editorialRouteFacts(from[0], d.to);
+        let deal = hit?.deal ?? null;
+        const destCodes = new Set([d.code, d.to.replace(/^city:/i, ""), ...d.airports].map((c) => c.toUpperCase()));
+        const liveMatches = liveRows.filter(
+          (r) => destCodes.has(r.dest) && r.returnDate && r.depart >= minLiveDate,
+        );
+        if (liveMatches.length) {
+          // Aynı tarihte canlı widget fiyatı görüldüyse eski önbellek fiyatını kesin canlı fiyatla güncelle
+          const sameDate = deal
+            ? liveMatches.find((r) => r.depart === deal!.date && r.returnDate === deal!.returnDate)
+            : undefined;
+          if (sameDate && deal) {
+            deal = { ...deal, price: sameDate.priceTry, seenDate: sameDate.seenAt.slice(0, 10) };
+          }
+          // Başka bir tarihte daha ucuz taze canlı fiyat varsa onu öne al
+          const cheapestLive = [...liveMatches].sort((a, b) => a.priceTry - b.priceTry)[0];
+          if (cheapestLive && cheapestLive.returnDate && (!deal || cheapestLive.priceTry < deal.price)) {
+            deal = {
+              price: cheapestLive.priceTry,
+              date: cheapestLive.depart,
+              returnDate: cheapestLive.returnDate,
+              stops: fact?.stops ?? deal?.stops ?? 0,
+              mins: fact?.mins ?? deal?.mins ?? 0,
+              airlines: fact?.airlines ?? deal?.airlines ?? [],
+              airports: [cheapestLive.dest],
+              seenDate: cheapestLive.seenAt.slice(0, 10),
+              monthPrice: true,
+            };
+          }
+        }
+        deals[d.id] = deal;
+        meta[d.id] = fact;
       }
     }
     return { deals, meta };
@@ -494,11 +529,16 @@ export async function getStripPrices(
     return empty();
   }
   const nights = q.returnDate ? Math.round((Date.parse(q.returnDate) - Date.parse(q.date)) / 86_400_000) : -1;
-  const { prices, seen, failed } = await travelpayoutsDayPrices({ from: q.from, to: q.to, cabin: q.cabin ?? "economy" }, days[0], days.length, nights);
+  const [{ prices, seen, failed }, liveOverlay] = await Promise.all([
+    travelpayoutsDayPrices({ from: q.from, to: q.to, cabin: q.cabin ?? "economy" }, days[0], days.length, nights),
+    q.from.length === 1 && q.to.length === 1
+      ? readLiveWidgetStrip(q.from[0], q.to[0], days, nights, 24).catch(() => ({} as Record<string, { priceTry: number; seenDate: string }>))
+      : Promise.resolve({} as Record<string, { priceTry: number; seenDate: string }>),
+  ]);
   if (failed) return { prices: {}, seen: {}, failed: true };
   return {
-    prices: Object.fromEntries(days.map((d) => [d, prices[d] ?? null])),
-    seen: Object.fromEntries(days.map((d) => [d, seen[d] ?? null])),
+    prices: Object.fromEntries(days.map((d) => [d, liveOverlay[d]?.priceTry ?? prices[d] ?? null])),
+    seen: Object.fromEntries(days.map((d) => [d, liveOverlay[d]?.seenDate ?? seen[d] ?? null])),
     failed: false,
   };
 }

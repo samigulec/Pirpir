@@ -280,7 +280,7 @@ type RawLiveRouteData = {
   dailyItems: { date: string; returnDate: string; priceEur: number; airline: string; transfers: number | null; durationTo?: number; seenAt: string | null; link: string | null }[];
 };
 
-const ROUTE_CACHE_TTL = 8 * 3600; // 8 saat (DEVAM.md: 6–12 saat)
+const ROUTE_CACHE_TTL = 2 * 60 * 60; // 8 saat (DEVAM.md: 6–12 saat)
 
 async function fetchRouteMonthly(origin: string, destination: string): Promise<Record<string, MonthlyRouteEntry>> {
   const data = await groupedPrices({

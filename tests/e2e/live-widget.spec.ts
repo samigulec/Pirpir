@@ -866,6 +866,10 @@ test.describe("Canlı widget (8.1–12.8)", () => {
     await nextDayLink.click();
     await page.waitForFunction(() => window.location.search.includes("flightSearch=AMS0301ADB10011"), { timeout: 10_000 });
     await expect(curCell.getByTestId("live-date-price")).toHaveText("€ 267");
+
+    // Az önce canlı açılan 2 – 9 Oca günü eski ≈ önbelleğe düşmeden canlı fiyatını (€ 267) korur
+    const prevDayCell = strip.getByTestId("live-date-strip-item").filter({ hasText: /2 – 9/ }).first();
+    await expect(prevDayCell.getByTestId("live-date-seen")).toHaveText("€ 267");
   });
 
   test("15.1–15.4 Taze ≈ komşu fiyatları (≤3 gün + yeşil vurgu + bagaj/2 kişide gizli), kesilmeyen bilgi kutusu, En hızlı sırası ve bagajlı fiyat koruması", async ({ page }) => {

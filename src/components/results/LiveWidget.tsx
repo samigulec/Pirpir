@@ -1130,8 +1130,49 @@ function BaggageCard({
 }
 
 const MAX_NEIGHBOR_AGE_DAYS = 3;
+const LIVE_SEEN_KEY = "vd.liveStrip.v1";
+const LIVE_SEEN_TTL_MS = 30 * 60 * 1000;
+const INITIAL_SORT_KEY = "vd.initialSort";
 
 type NeighborPrice = { priceTry: number; ageDays: number };
+type LiveSeenEntry = { text: string; num: number; cur: string; at: number };
+
+const liveSeenScope = (q: MultiQuery, bags: WidgetBags) =>
+  `${q.from[0].replace(/^city:/i, "").toUpperCase()}>${q.to[0].replace(/^city:/i, "").toUpperCase()}|${paxTotal(q.pax)}|${q.cabin ?? "economy"}|${bags.cabin},${bags.checked}`;
+
+function readLiveSeenMap(scope: string): Record<string, LiveSeenEntry> {
+  if (typeof window === "undefined") return {};
+  try {
+    const raw = window.sessionStorage.getItem(LIVE_SEEN_KEY);
+    if (!raw) return {};
+    const all = JSON.parse(raw) as Record<string, Record<string, LiveSeenEntry>>;
+    const bucket = all[scope] ?? {};
+    const cutoff = Date.now() - LIVE_SEEN_TTL_MS;
+    return Object.fromEntries(Object.entries(bucket).filter(([, v]) => v && v.at >= cutoff));
+  } catch {
+    return {};
+  }
+}
+
+function writeLiveSeenEntry(scope: string, dayKey: string, entry: LiveSeenEntry): Record<string, LiveSeenEntry> {
+  if (typeof window === "undefined") return { [dayKey]: entry };
+  try {
+    const raw = window.sessionStorage.getItem(LIVE_SEEN_KEY);
+    const all = raw ? (JSON.parse(raw) as Record<string, Record<string, LiveSeenEntry>>) : {};
+    const cutoff = Date.now() - LIVE_SEEN_TTL_MS;
+    const prev = all[scope] ?? {};
+    const next: Record<string, LiveSeenEntry> = {};
+    for (const [k, v] of Object.entries(prev)) {
+      if (v && v.at >= cutoff) next[k] = v;
+    }
+    next[dayKey] = entry;
+    all[scope] = next;
+    window.sessionStorage.setItem(LIVE_SEEN_KEY, JSON.stringify(all));
+    return next;
+  } catch {
+    return { [dayKey]: entry };
+  }
+}
 
 /**
  * 14.1–14.3 & 15.1 Canlı sonuç sayfası tarih şeridi:
@@ -1166,6 +1207,24 @@ function LiveDateStrip({
   const canShowApprox =
     paxTotal(q.pax) === 1 && bags.cabin === 0 && bags.checked === 0 && (!q.cabin || q.cabin === "economy");
   const [neighbors, setNeighbors] = useState<Record<string, NeighborPrice>>({});
+  const seenScope = liveSeenScope(q, bags);
+  const [seenLive, setSeenLive] = useState<Record<string, LiveSeenEntry>>({});
+
+  useEffect(() => {
+    setSeenLive(readLiveSeenMap(seenScope));
+  }, [seenScope, q.date, q.returnDate]);
+
+  useEffect(() => {
+    if (!ready || !minPriceText || !minPriceNum || minPriceNum <= 0 || filtered) return;
+    const dayKey = `${q.date}|${q.returnDate ?? ""}`;
+    const next = writeLiveSeenEntry(seenScope, dayKey, {
+      text: minPriceText,
+      num: minPriceNum,
+      cur: displayCur,
+      at: Date.now(),
+    });
+    setSeenLive(next);
+  }, [ready, minPriceText, minPriceNum, filtered, seenScope, q.date, q.returnDate, displayCur]);
 
   const days = useMemo(
     () =>
@@ -1220,21 +1279,33 @@ function LiveDateStrip({
     return () => ctrl.abort();
   }, [stripQuery, q.date, today]);
 
-  // Seçili günden en az %10 daha ucuz en ucuz taze komşu günü hafifçe yeşille vurgula
+  // Seçili günden en az %10 daha ucuz en ucuz komşu günü (canlı görülen veya taze önbellek) yeşille vurgula
   const cheaperDate = useMemo(() => {
-    if (!canShowApprox || filtered || !minPriceNum || minPriceNum <= 0) return null;
+    if (filtered || !minPriceNum || minPriceNum <= 0) return null;
     const threshold = minPriceNum * 0.9;
     let bestDay: string | null = null;
     let bestVal = Infinity;
-    for (const [day, entry] of Object.entries(neighbors)) {
+    for (const d of days) {
+      if (d.current) continue;
+      const liveHit = seenLive[`${d.date}|${d.returnDate ?? ""}`];
+      if (liveHit && liveHit.cur === displayCur) {
+        if (liveHit.num > 0 && liveHit.num <= threshold && liveHit.num < bestVal) {
+          bestVal = liveHit.num;
+          bestDay = d.date;
+        }
+        continue;
+      }
+      if (!canShowApprox) continue;
+      const entry = neighbors[d.date];
+      if (!entry) continue;
       const val = convert(entry.priceTry, displayCur, rates);
       if (val > 0 && val <= threshold && val < bestVal) {
         bestVal = val;
-        bestDay = day;
+        bestDay = d.date;
       }
     }
     return bestDay;
-  }, [canShowApprox, filtered, minPriceNum, neighbors, displayCur, rates]);
+  }, [canShowApprox, filtered, minPriceNum, days, seenLive, neighbors, displayCur, rates]);
 
   const hasFreshNeighbors = Object.keys(neighbors).length > 0;
 
@@ -1322,7 +1393,9 @@ function LiveDateStrip({
             infants: q.pax.infants,
             cabin: q.cabin ?? "economy",
           });
-          const approx = neighbors[d.date];
+          const liveHitRaw = seenLive[`${d.date}|${d.returnDate ?? ""}`];
+          const liveHit = liveHitRaw && liveHitRaw.cur === displayCur ? liveHitRaw : null;
+          const approx = !liveHit ? neighbors[d.date] : undefined;
           const approxText = approx ? `≈ ${formatPrice(approx.priceTry, displayCur, loc, rates)}` : null;
           const seenLabel = approx ? t("seen", { days: approx.ageDays }) : undefined;
           const isCheaper = cheaperDate === d.date;
@@ -1334,10 +1407,30 @@ function LiveDateStrip({
                 data-testid="live-date-strip-item"
                 data-cheaper={isCheaper ? "1" : undefined}
                 title={seenLabel}
-                aria-label={approxText && seenLabel ? `${rangeLabel}, ${approxText}, ${seenLabel}` : undefined}
+                aria-label={
+                  liveHit
+                    ? `${rangeLabel}, ${liveHit.text}`
+                    : approxText && seenLabel
+                      ? `${rangeLabel}, ${approxText}, ${seenLabel}`
+                      : undefined
+                }
                 className="flex h-[68px] flex-col items-center justify-center gap-1 rounded-[14px] border border-solid border-line bg-field px-1.5 py-1 text-center no-underline transition-colors hover:border-primary hover:bg-white focus-visible:outline focus-visible:outline-[3px] focus-visible:outline-offset-2 focus-visible:outline-primary"
               >
-                {approxText ? (
+                {liveHit ? (
+                  <>
+                    <span className="max-w-full truncate text-[11px] font-bold leading-tight text-muted">
+                      {rangeLabel}
+                    </span>
+                    <span
+                      data-testid="live-date-seen"
+                      className={`font-display text-[15px] font-bold leading-none whitespace-nowrap ${
+                        isCheaper ? "text-[#137333]" : "text-ink"
+                      }`}
+                    >
+                      {liveHit.text}
+                    </span>
+                  </>
+                ) : approxText ? (
                   <>
                     <span className="max-w-full truncate text-[11px] font-bold leading-tight text-muted">
                       {rangeLabel}
@@ -1390,6 +1483,8 @@ function LiveWidgetInner({ q, widgetId }: { q: MultiQuery; widgetId?: string | n
   const box = useRef<HTMLDivElement>(null);
   const ctrlRef = useRef<EnhanceController | null>(null);
   const [sortMode, setSortMode] = useState<SortMode>("best");
+  const pendingSortRef = useRef<SortMode | null>(null);
+  const lastPingRef = useRef<string>("");
   const [filtersOpen, setFiltersOpen] = useState(false);
   const [bags, setBags] = useState<WidgetBags>(() => normalizeWidgetBags(q.bags));
   const [ui, setUi] = useState<WidgetUiState>({
@@ -1612,6 +1707,63 @@ function LiveWidgetInner({ q, widgetId }: { q: MultiQuery; widgetId?: string | n
       window.removeEventListener("resize", syncSidebarOffset);
     };
   }, [syncSidebarOffset, ui.ready, ui.softNotice]);
+
+  // Ana sayfadaki fiyat kartından gelindiyse widget hazır olunca "Goedkoopst / En ucuz" sekmesini aç
+  useEffect(() => {
+    try {
+      const raw = window.sessionStorage.getItem(INITIAL_SORT_KEY);
+      if (!raw) return;
+      const parsed = JSON.parse(raw) as { to?: string; date?: string; mode?: SortMode; at?: number };
+      const toCode = q.to[0].replace(/^city:/i, "").toUpperCase();
+      if (parsed.mode === "cheap" && parsed.date === q.date && (!parsed.to || parsed.to === toCode) && Date.now() - (parsed.at ?? 0) < 60_000) {
+        pendingSortRef.current = "cheap";
+        setSortMode("cheap");
+        window.sessionStorage.removeItem(INITIAL_SORT_KEY);
+      }
+    } catch {}
+  }, [q.date, q.to]);
+
+  useEffect(() => {
+    if (!ui.ready || !pendingSortRef.current) return;
+    const mode = pendingSortRef.current;
+    pendingSortRef.current = null;
+    ctrlRef.current?.setSort(mode);
+  }, [ui.ready]);
+
+  // Canlı widget'ta görülen en düşük fiyatı (1 yetişkin, ekonomi, bagajsız, filtresiz) sunucu önbelleğine besle
+  useEffect(() => {
+    const clean =
+      ui.ready &&
+      ui.minPriceNum !== null &&
+      ui.minPriceNum > 0 &&
+      totalPax === 1 &&
+      bags.cabin === 0 &&
+      bags.checked === 0 &&
+      (!q.cabin || q.cabin === "economy") &&
+      ui.widgetFilters === 0 &&
+      !ui.softNotice;
+    if (!clean) return;
+    const pingCur = widgetCurFor(cur);
+    const sig = `${route}|${ui.minPriceNum}|${pingCur}`;
+    if (lastPingRef.current === sig) return;
+    const timer = window.setTimeout(() => {
+      lastPingRef.current = sig;
+      fetch("/api/live-price", {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({
+          from: q.from[0],
+          to: q.to[0],
+          date: q.date,
+          returnDate: q.returnDate || undefined,
+          price: ui.minPriceNum,
+          currency: pingCur,
+        }),
+        keepalive: true,
+      }).catch(() => {});
+    }, 2500);
+    return () => window.clearTimeout(timer);
+  }, [ui.ready, ui.minPriceNum, ui.widgetFilters, ui.softNotice, totalPax, bags.cabin, bags.checked, q.cabin, q.from, q.to, q.date, q.returnDate, cur, route]);
 
   if (!src || q.from.length !== 1 || q.to.length !== 1) return null;
   preloadModule(src, { as: "script" });
