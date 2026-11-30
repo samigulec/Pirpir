@@ -67,7 +67,7 @@ function persist(c: Currency) {
 }
 
 export function CurrencyProvider({ children, rates = RATES }: { children: React.ReactNode; rates?: Rates }) {
-  const [cur, setCurState] = useState<Currency>("TRY");
+  const [cur, setCurState] = useState<Currency>("EUR");
   const [market, setMarketState] = useState<MarketId | null>(null);
   const locale = useLocale();
   const intl = INTL_LOCALE[isLocale(locale) ? locale : DEFAULT_LOCALE];
@@ -107,7 +107,7 @@ export function CurrencyProvider({ children, rates = RATES }: { children: React.
   // Sunucu her zaman TRY ile çizer. Akışla sonradan gelen (Suspense) bölümler, sağlayıcı seçili para birimine geçtikten
   // sonra hidrate olabilir; o anda sunucu metniyle aynı çizim gerekir (yoksa React #418). Bkz. useCurrency.
   const serverValue = useMemo<CurrencyContextValue>(
-    () => ({ ...value, cur: "TRY", fmt: (n) => formatPrice(n, "TRY", intl, rates), fmtShort: (n) => formatShort(n, "TRY", intl, rates) }),
+    () => ({ ...value, cur: "EUR", fmt: (n) => formatPrice(n, "EUR", intl, rates), fmtShort: (n) => formatShort(n, "EUR", intl, rates) }),
     [value, intl, rates],
   );
 

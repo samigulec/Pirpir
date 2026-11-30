@@ -208,35 +208,37 @@
     "title": "I consigli della nostra squadra",
     "subtitle": "Un piccolo aiutante a ogni tappa del tuo viaggio.",
     "bulut": {
-      "name": "Bulut · cacciatrice di offerte",
+      "name": "Nuvola · caccia offerte",
       "quote": "“Fuga di un weekend a Roma? Da <price></price>.”",
       "quoteNoPrice": "“Fuga di un weekend a Roma?”",
       "cta": "Vedi i voli per Roma"
     },
     "valiz": {
-      "name": "Valiz · esperta di bagagli",
+      "name": "Valigia · esperto bagagli",
       "quote": "“Aggiungi i bagagli ora, in aeroporto costano di più.”",
       "cta": "Leggi le regole sui bagagli"
     },
     "pirpir": {
-      "name": "Pırpır · guardiano dei prezzi",
+      "name": "Volo · consiglio furbo",
       "quote": "“Ti avviso io quando il prezzo scende, promesso!”",
-      "cta": "Crea un avviso di prezzo"
+      "cta": "Crea un avviso di prezzo",
+      "quoteAff": "“Confronta anche gli aeroporti vicini: spesso risparmi parecchio.”",
+      "ctaAff": "Vedi i voli popolari"
     },
     "pasi": {
-      "name": "Pasi · amico dei documenti",
+      "name": "Pasi · amico documenti",
       "quote": "“Controlla la scadenza del passaporto, così niente sorprese.”",
       "cta": "Sui documenti di viaggio"
     },
     "biletcik": {
-      "name": "Biletçik · guida al check-in",
+      "name": "Biglietto · check-in",
       "quote": "“Ti avviso appena apre il check-in online.”",
       "cta": "Vai ai miei viaggi",
       "quoteAff": "«Prenotato? Non dimenticare il check-in online.»",
       "ctaAff": "Sul check-in"
     },
     "gunes": {
-      "name": "Güneş · amante delle vacanze",
+      "name": "Sole · amante delle vacanze",
       "quote": "“Il mare di Antalya ti aspetta, da <price></price>.”",
       "quoteNoPrice": "“Il mare di Antalya ti aspetta.”",
       "cta": "Vedi i voli per Antalya"

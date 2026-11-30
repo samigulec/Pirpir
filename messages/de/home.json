@@ -208,35 +208,37 @@
     "title": "Tipps von unserem Team",
     "subtitle": "Ein kleiner Helfer bei jedem Schritt deiner Reise.",
     "bulut": {
-      "name": "Bulut · Schnäppchenjäger",
+      "name": "Wolke · Deal-Jäger",
       "quote": "“Wochenendtrip nach Rom? Ab <price></price>.”",
       "quoteNoPrice": "“Wie wär’s mit einem Wochenende in Rom?”",
       "cta": "Flüge nach Rom ansehen"
     },
     "valiz": {
-      "name": "Valiz · Gepäckexperte",
+      "name": "Koffer · Gepäck-Profi",
       "quote": "“Buch dein Gepäck jetzt dazu, am Flughafen kostet es mehr.”",
       "cta": "Gepäckregeln lesen"
     },
     "pirpir": {
-      "name": "Pırpır · Preiswächter",
+      "name": "Flitzer · Spartipp",
       "quote": "“Ich sag dir Bescheid, wenn der Preis fällt, versprochen!”",
-      "cta": "Preisalarm einrichten"
+      "cta": "Preisalarm einrichten",
+      "quoteAff": "“Vergleiche auch nahe Flughäfen — oft sparst du damit spürbar beim Ticket.”",
+      "ctaAff": "Beliebte Flüge ansehen"
     },
     "pasi": {
-      "name": "Pasi · Dokumentenfreund",
+      "name": "Pasi · Dokumenten-Helfer",
       "quote": "“Check das Ablaufdatum deines Reisepasses, damit es keine Überraschungen gibt.”",
       "cta": "Zu Reisedokumenten"
     },
     "biletcik": {
-      "name": "Biletçik · Check-in-Guide",
+      "name": "Ticky · Check-in",
       "quote": "“Ich stupse dich an, sobald der Online-Check-in öffnet.”",
       "cta": "Zu meinen Reisen",
       "quoteAff": "„Gebucht? Vergiss den Online-Check-in nicht.“",
       "ctaAff": "Zum Check-in"
     },
     "gunes": {
-      "name": "Güneş · Urlaubsfan",
+      "name": "Sonne · Urlaubsfan",
       "quote": "“Das Meer in Antalya wartet, ab <price></price>.”",
       "quoteNoPrice": "“Das Meer in Antalya wartet auf dich.”",
       "cta": "Flüge nach Antalya ansehen"

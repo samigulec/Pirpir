@@ -48,13 +48,13 @@ export function convert(amountTry: number, cur: Currency, rates: Rates = RATES):
 }
 
 /** ₺2.760 biçimi; binlik ayırıcı sayfa diline göre (tr/nl/de: nokta, en: virgül). */
-export function formatPrice(amountTry: number, cur: Currency, intlLocale = "tr-TR", rates: Rates = RATES): string {
+export function formatPrice(amountTry: number, cur: Currency, intlLocale = "nl-NL", rates: Rates = RATES): string {
   // Binlik ayırıcı her zaman (İspanyolca/İtalyancada 4 haneli sayılar gruplanmayabilir; sunucu ve tarayıcı farklı davranır)
   return withSymbol(cur, convert(amountTry, cur, rates).toLocaleString(intlLocale, { useGrouping: "always" } as Intl.NumberFormatOptions));
 }
 
 /** Grafik etiketleri için kısa biçim: ₺2,9B · ₺2.9K · ₺2,9K */
-export function formatShort(amountTry: number, cur: Currency, intlLocale = "tr-TR", rates: Rates = RATES): string {
+export function formatShort(amountTry: number, cur: Currency, intlLocale = "nl-NL", rates: Rates = RATES): string {
   const v = convert(amountTry, cur, rates);
   const compact = new Intl.NumberFormat(intlLocale, { notation: "compact", maximumFractionDigits: 1 }).format(v);
   return withSymbol(cur, compact.replace(/\s/g, ""));

@@ -19,7 +19,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     "/kosullar",
   ];
   return pages.flatMap((href) => {
-    const languages = Object.fromEntries(routing.locales.map((l) => [l, url(href, l) || base]));
+    const languages = { ...Object.fromEntries(routing.locales.map((l) => [l, url(href, l) || base])), "x-default": url(href, routing.defaultLocale) || base };
     return routing.locales.map((locale) => ({
       url: url(href, locale) || base,
       alternates: { languages },

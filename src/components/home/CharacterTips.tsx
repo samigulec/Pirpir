@@ -30,11 +30,11 @@ export async function CharacterTips({ deals, from }: { deals: DealMap; from: str
   const tips: { key: string; href?: ComponentProps<typeof Link>["href"]; anchor?: string; bg: string; name: string; art: React.ReactNode; quote: React.ReactNode; seen?: string }[] = [
     { key: "bulut", href: dealHref("city:ROM", deals.fco), bg: "bg-sun-soft", name: "text-sun-text", art: <Bulut aria-label={tc("bulut")} highlights={false} width={100} height={70} className="flex-none" />, quote: quote("bulut", deals.fco), seen: seenNote(deals.fco) },
     { key: "valiz", anchor: "sss-bags", bg: "bg-coral-soft", name: "text-coral-text", art: <Valiz aria-label={tc("valiz")} stripe={false} highlights={false} width={64} height={80} className="flex-none" />, quote: t("valiz.quote") },
-    { key: "pirpir", anchor: "alarm", bg: "bg-sky", name: "text-primary-dark", art: <Pirpir aria-label={tc("pirpir")} windows={false} highlights={false} blades={false} width={100} height={70} className="flex-none" />, quote: t("pirpir.quote") },
+    { key: "pirpir", anchor: accountsEnabled() ? "alarm" : "populer", bg: "bg-sky", name: "text-primary-dark", art: <Pirpir aria-label={tc("pirpir")} windows={false} highlights={false} blades={false} width={100} height={70} className="flex-none" />, quote: t(accountsEnabled() ? "pirpir.quote" : "pirpir.quoteAff") },
     { key: "pasi", anchor: "sss-docs", bg: "bg-pink-soft", name: "text-plum-text", art: <Pasi aria-label={tc("pasi")} width={64} height={80} className="flex-none" />, quote: t("pasi.quote") },
     { key: "biletcik", ...(aff ? { anchor: "sss-checkin" } : { href: "/biletlerim" as const }), bg: "bg-green-soft", name: "text-green-text", art: <Biletcik aria-label={tc("biletcik")} width={100} height={65} className="flex-none" />, quote: t(aff ? "biletcik.quoteAff" : "biletcik.quote") },
     { key: "gunes", href: dealHref("AYT", deals.ayt), bg: "bg-sun-softer", name: "text-sun-text", art: <Gunes aria-label={tc("gunes")} width={80} height={80} className="flex-none" />, quote: quote("gunes", deals.ayt), seen: seenNote(deals.ayt) },
-  ].filter((tip) => tip.key !== "pirpir" || accountsEnabled()); // Pırpır'ın kartı fiyat alarmına götürür
+  ];
 
   return (
     <section className="mx-auto flex max-w-page flex-col gap-6 px-4 pt-14 md:px-6 md:pt-[88px]">
@@ -54,7 +54,7 @@ export async function CharacterTips({ deals, from }: { deals: DealMap; from: str
                   <span className="font-display text-[21px] font-semibold leading-[1.25]">{tip.quote}</span>
                   {tip.seen && <span className="text-xs font-bold text-muted">{tip.seen}</span>}
                   <span className={`mt-1 inline-flex items-center gap-1 text-[15px] font-extrabold group-hover:underline ${tip.name}`}>
-                    {t(aff && tip.key === "biletcik" ? "biletcik.ctaAff" : `${tip.key}.cta`)} <ArrowRight />
+                    {t(aff && tip.key === "biletcik" ? "biletcik.ctaAff" : !accountsEnabled() && tip.key === "pirpir" ? "pirpir.ctaAff" : `${tip.key}.cta`)} <ArrowRight />
                   </span>
                 </span>
               </>

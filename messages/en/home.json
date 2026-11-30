@@ -208,20 +208,22 @@
     "title": "Tips from our team",
     "subtitle": "A little helper at every step of your trip.",
     "bulut": {
-      "name": "Bulut · deal hunter",
+      "name": "Cloudy · deal hunter",
       "quote": "“Weekend getaway to Rome? From <price></price>.”",
       "quoteNoPrice": "“Weekend escape to Rome?”",
       "cta": "See flights to Rome"
     },
     "valiz": {
-      "name": "Valiz · baggage expert",
+      "name": "Suitcase · baggage expert",
       "quote": "“Add your bags now, it costs more at the airport.”",
       "cta": "Read the baggage rules"
     },
     "pirpir": {
-      "name": "Pırpır · price watcher",
+      "name": "Zippy · smart tip",
       "quote": "“I'll tell you when the price drops, promise!”",
-      "cta": "Set a price alert"
+      "cta": "Set a price alert",
+      "quoteAff": "“Compare nearby airports too — flying from another hub can save you plenty.”",
+      "ctaAff": "See popular flights"
     },
     "pasi": {
       "name": "Pasi · document buddy",
@@ -229,14 +231,14 @@
       "cta": "About travel documents"
     },
     "biletcik": {
-      "name": "Biletçik · check-in guide",
+      "name": "Ticky · check-in",
       "quote": "“I'll nudge you the moment online check-in opens.”",
       "cta": "Go to my trips",
       "quoteAff": "“Booked? Don't forget online check-in.”",
       "ctaAff": "About check-in"
     },
     "gunes": {
-      "name": "Güneş · holiday lover",
+      "name": "Sunny · holiday lover",
       "quote": "“The sea in Antalya is waiting, from <price></price>.”",
       "quoteNoPrice": "“The sea in Antalya is waiting for you.”",
       "cta": "See flights to Antalya"

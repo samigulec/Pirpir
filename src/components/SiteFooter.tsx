@@ -18,9 +18,9 @@ export async function SiteFooter() {
         </div>
         <nav aria-label={t("company")} className="flex flex-col gap-2">
           <span className="font-extrabold">{brand.name}</span>
-          <a href="#" className={link}>{t("about")}</a>
-          <a href="#" className={link}>{t("careers")}</a>
-          <a href="#" className={link}>{t("press")}</a>
+          <Link href={{ pathname: "/", hash: "sss" }} className={link}>{t("about")}</Link>
+          <Link href="/firsatlar" className={link}>{t("popular")}</Link>
+          <Link href="/gizlilik" className={link}>{t("privacy")}</Link>
         </nav>
         <nav aria-label={t("help")} className="flex flex-col gap-2">
           <span className="font-extrabold">{t("help")}</span>

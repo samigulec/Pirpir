@@ -49,7 +49,7 @@ export function skyscannerUrl(t: OutboundTrip, ctx: { market: MarketId; locale: 
 // Arama adresi biçimi (resmî belge, "Aviasales affiliate links"): /search/AMS2012IST2712 + sınıf + yetişkin/çocuk/bebek.
 // Marker ve proje numarası gizli değildir (her ortaklık bağlantısında görünür).
 export const travelpayoutsMarker = () => process.env.TRAVELPAYOUTS_MARKER?.trim() || "812756";
-export const travelpayoutsProject = () => process.env.TRAVELPAYOUTS_PROJECT?.trim() || "607607";
+export const travelpayoutsProject = () => process.env.TRAVELPAYOUTS_PROJECT?.trim() || "608596";
 const TP_AVIASALES = { campaign: "100", promo: "4114" };
 
 
@@ -58,7 +58,7 @@ export function aviasalesSearchUrl(t: OutboundTrip): string {
   return `https://www.aviasales.com/search/${aviasalesRoute(t)}`;
 }
 
-export function aviasalesUrl(t: OutboundTrip, ctx: { currency: string; subId?: string }): string {
+export function aviasalesUrl(t: OutboundTrip, ctx: { currency: string; locale?: string; subId?: string }): string {
   const target = new URL(aviasalesSearchUrl(t));
   // White Label: aynı arama kendi alan adımızda (/flights/…); ortak kimliği alan adına bağlıdır, yönlendirici gerekmez
   const wl = whiteLabelHost();
@@ -66,6 +66,7 @@ export function aviasalesUrl(t: OutboundTrip, ctx: { currency: string; subId?: s
     const live = new URL(`https://${wl}${target.pathname.replace(/^\/search\//, "/flights/")}`);
     if (t.deep) new URL(t.deep, "https://www.aviasales.com").searchParams.forEach((v, k) => live.searchParams.set(k, v));
     live.searchParams.set("currency", ctx.currency.toLowerCase());
+    if (ctx.locale && ["nl", "tr", "en", "de"].includes(ctx.locale)) live.searchParams.set("locale", ctx.locale);
     const sub = ctx.subId?.replace(/[^a-z0-9_-]/gi, "").slice(0, 30);
     live.searchParams.set("marker", sub ? `${travelpayoutsMarker()}.${sub}` : travelpayoutsMarker());
     return live.toString();

@@ -26,13 +26,13 @@ export function HomeHero({
 }) {
   const t = useTranslations("home");
   return (
-    <section className="mx-auto max-w-page px-4 pt-4 md:px-6 md:pt-0">
-      <div className="relative flex flex-col items-center gap-[14px] rounded-[32px] bg-sky px-4 pb-4 pt-5 md:gap-7 md:rounded-[40px] md:px-12 md:pb-12 md:pt-14">
+    <section className="mx-auto max-w-page px-4 pt-2 md:px-6 md:pt-0">
+      <div className="relative flex flex-col items-center gap-3 rounded-[32px] bg-sky px-4 pb-4 pt-4 md:gap-7 md:rounded-[40px] md:px-12 md:pb-12 md:pt-14">
         <CloudShape width={180} height={64} className="absolute left-[6%] top-10 hidden md:block" />
         <CloudShape width={130} height={48} className="absolute right-[8%] top-[120px] hidden md:block" />
 
         <Pirpir trail aria-label={t("hero.pirpirLabel")} width={200} height={140} className="relative hidden md:block" />
-        <Pirpir highlights={false} aria-label={t("hero.pirpirLabel")} width={130} height={91} className="md:hidden" />
+        <Pirpir highlights={false} aria-label={t("hero.pirpirLabel")} width={96} height={67} className="md:hidden" />
 
         <div className="relative flex flex-col items-center gap-[10px] text-center">
           <h1 className="m-0 font-display text-[30px] font-bold leading-[1.1] md:text-[clamp(38px,5.5vw,64px)] md:leading-[1.05] md:tracking-[-0.01em]">

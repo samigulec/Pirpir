@@ -208,35 +208,37 @@
     "title": "Les conseils de notre équipe",
     "subtitle": "Un petit coup de main à chaque étape de ton voyage.",
     "bulut": {
-      "name": "Bulut · chasseur de bons plans",
+      "name": "Nuage · chasseur de deals",
       "quote": "“Un week-end à Rome ? Dès <price></price>.”",
       "quoteNoPrice": "“Une escapade à Rome le temps d'un week-end ?”",
       "cta": "Voir les vols pour Rome"
     },
     "valiz": {
-      "name": "Valiz · experte bagages",
+      "name": "Valise · expert bagages",
       "quote": "“Ajoute tes bagages maintenant, c'est plus cher à l'aéroport.”",
       "cta": "Lire les règles bagages"
     },
     "pirpir": {
-      "name": "Pırpır · gardien des prix",
+      "name": "Zéphyr · astuce maline",
       "quote": "“Je te préviens quand le prix baisse, promis !”",
-      "cta": "Créer une alerte prix"
+      "cta": "Créer une alerte prix",
+      "quoteAff": "“Compare aussi les aéroports voisins — c’est souvent bien moins cher.”",
+      "ctaAff": "Voir les vols populaires"
     },
     "pasi": {
-      "name": "Pasi · ami des documents",
+      "name": "Pasi · ami des papiers",
       "quote": "“Vérifie la date d'expiration de ton passeport pour éviter les surprises.”",
       "cta": "À propos des documents de voyage"
     },
     "biletcik": {
-      "name": "Biletçik · guide de l'enregistrement",
+      "name": "Billet · enregistrement",
       "quote": "“Je te fais signe dès que l'enregistrement en ligne ouvre.”",
       "cta": "Voir mes voyages",
       "quoteAff": "« Réservé ? N'oublie pas l'enregistrement en ligne. »",
       "ctaAff": "À propos de l'enregistrement"
     },
     "gunes": {
-      "name": "Güneş · fan de vacances",
+      "name": "Soleil · fan de vacances",
       "quote": "“La mer d'Antalya t'attend, dès <price></price>.”",
       "quoteNoPrice": "“La mer d'Antalya t'attend.”",
       "cta": "Voir les vols pour Antalya"

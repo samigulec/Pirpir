@@ -19,7 +19,7 @@ export async function GET(req: NextRequest) {
   const currency = isCurrency(cur) ? cur : marketById(marketId).currency;
   const partner = outboundPartner();
   const srcTag = t.src.split(":")[0] || undefined;
-  const url = partner === "skyscanner" ? skyscannerUrl(t, { market: marketId, locale, currency, utmTerm: srcTag }) : aviasalesUrl(t, { currency, subId: srcTag });
+  const url = partner === "skyscanner" ? skyscannerUrl(t, { market: marketId, locale, currency, utmTerm: srcTag }) : aviasalesUrl(t, { currency, locale, subId: srcTag });
 
   // Tıklama kaydı (Supabase varsa); yönlendirmeyi bekletmez, hata siteyi etkilemez
   const admin = supabaseAdmin();

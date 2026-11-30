@@ -208,20 +208,22 @@
     "title": "Tips van ons team",
     "subtitle": "Bij elke stap van je reis een kleine helper.",
     "bulut": {
-      "name": "Bulut · dealjager",
+      "name": "Wolkje · dealjager",
       "quote": "“Weekendje Rome? Vanaf <price></price>.”",
       "quoteNoPrice": "“Weekendje Rome?”",
       "cta": "Bekijk vluchten naar Rome"
     },
     "valiz": {
-      "name": "Valiz · bagage-expert",
+      "name": "Koffer · bagage-expert",
       "quote": "“Voeg je bagage nu toe, op het vliegveld is het duurder.”",
       "cta": "Lees de bagageregels"
     },
     "pirpir": {
-      "name": "Pırpır · prijswaker",
+      "name": "Vlieger · slimme tip",
       "quote": "“Ik laat het je weten als de prijs daalt, beloofd!”",
-      "cta": "Zet een prijsalarm"
+      "cta": "Zet een prijsalarm",
+      "quoteAff": "“Vergelijk ook Eindhoven of Rotterdam — vaak tientallen euro’s goedkoper.”",
+      "ctaAff": "Bekijk populaire vluchten"
     },
     "pasi": {
       "name": "Pasi · documentenmaatje",
@@ -229,14 +231,14 @@
       "cta": "Over reisdocumenten"
     },
     "biletcik": {
-      "name": "Biletçik · inchecken",
+      "name": "Ticket · inchecken",
       "quote": "“Ik por je meteen zodra online inchecken opengaat.”",
       "cta": "Naar mijn reizen",
       "quoteAff": "“Geboekt? Vergeet online inchecken niet.”",
       "ctaAff": "Over inchecken"
     },
     "gunes": {
-      "name": "Güneş · vakantieliefhebber",
+      "name": "Zonnetje · vakantieliefhebber",
       "quote": "“De zee in Antalya wacht op je, vanaf <price></price>.”",
       "quoteNoPrice": "“De zee in Antalya wacht op je.”",
       "cta": "Bekijk vluchten naar Antalya"

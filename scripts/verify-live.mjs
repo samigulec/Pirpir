@@ -156,6 +156,16 @@ try {
   record("EN sonuç kartları", enCards > 0, `${enCards} kart`);
   record("EN tarih kodu (kayma yok)", enFs === code, `beklenen=${code}, görülen=${enFs}`);
   record("EN widget dili (TR çerezi ezildi)", /select/i.test(enBtn) && !/seçme/i.test(enBtn), `düğme="${enBtn}"`);
+  // 4. Aynı oturumda NL sonuç sayfası (/zoeken)
+  await page.goto(`${BASE}/zoeken?from=AMS&to=ADB&date=${depIso}&return=${retIso}&adults=1`, { waitUntil: "domcontentloaded" });
+  const nlCards = await waitForCards(page);
+  const nlFs = new URL(page.url()).searchParams.get("flightSearch") || "";
+  const nlBtn = await page.evaluate(() =>
+    document.getElementById("tpwl-tickets")?.shadowRoot?.querySelector('[data-role="flight-card"] button[class*="Button-module__primary"]')?.textContent?.trim() ?? "",
+  );
+  record("NL sonuç kartları", nlCards > 0, `${nlCards} kart`);
+  record("NL tarih kodu (kayma yok)", nlFs === code, `beklenen=${code}, görülen=${nlFs}`);
+  record("NL widget dili", /selecteer|kies/i.test(nlBtn), `düğme="${nlBtn}"`);
   record("JS / React hatası yok", pageErrors.length === 0, pageErrors.length ? pageErrors.join(" | ") : "0 hata");
 
   await ctx.close();
