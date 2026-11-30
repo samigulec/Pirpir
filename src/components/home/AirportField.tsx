@@ -80,7 +80,7 @@ export function AirportField({
     // "+ yakın havalimanları": yer ve çevresindekiler birlikte (zaten seçili olanlar tekrar eklenmez)
     const picked = [{ code: s.code, label: s.city }, ...(s.nearby ?? []).map((n) => ({ code: n.code, label: n.label }))];
     const fresh = picked.filter((p) => !value.some((v) => v.code === p.code));
-    const next = [...value.filter((v) => !v.auto), ...fresh].slice(-MAX_PLACES);
+    const next = [...value, ...fresh].slice(-MAX_PLACES);
     onChange(next);
     setText("");
     setItems([]);
