@@ -1,7 +1,7 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { MARKET_COOKIE, MARKET_GUESS_COOKIE, isMarketId, marketById, resolveMarket } from "@/config/markets";
 import { CURRENCY_COOKIE, isCurrency } from "@/lib/currency";
-import { isLocale } from "@/i18n/config";
+import { DEFAULT_LOCALE, isLocale } from "@/i18n/config";
 import { parseGo } from "@/lib/outbound";
 import { aviasalesUrl, skyscannerUrl } from "@/lib/outbound-server";
 import { outboundPartner } from "@/config/affiliate";
@@ -12,7 +12,7 @@ import { supabaseAdmin } from "@/lib/auth/supabase-server";
 export async function GET(req: NextRequest) {
   const t = parseGo(req.nextUrl.searchParams);
   if (!t) return NextResponse.redirect(new URL("/", req.nextUrl.origin));
-  const locale = isLocale(t.locale) ? t.locale : "tr";
+  const locale = isLocale(t.locale) ? t.locale : DEFAULT_LOCALE;
   const saved = req.cookies.get(MARKET_COOKIE)?.value ?? req.cookies.get(MARKET_GUESS_COOKIE)?.value;
   const marketId = isMarketId(saved) ? saved : resolveMarket(null, req.headers.get("x-vercel-ip-country"), locale);
   const cur = req.cookies.get(CURRENCY_COOKIE)?.value;

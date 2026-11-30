@@ -31,7 +31,7 @@ test.describe("Ortaklık modu (sahte Travelpayouts sunucusu)", () => {
   test("Rota sayfası gerçek aylık grafik, veri olmayan ayda 'Fiyata bak' ve en ucuz tarihleri gösterir", async ({ page }) => {
     const errors = trackErrors(page);
     // Viyana → İstanbul derlemede statik üretilmediği için ortaklık sunucusunda ISR ile sahte Travelpayouts'tan dolar
-    await page.goto("/ucuslar/viyana/istanbul", { waitUntil: "networkidle" });
+    await page.goto("/tr/ucuslar/viyana/istanbul", { waitUntil: "networkidle" });
 
     await expect(page.locator("h1")).toBeVisible();
     await expect(page.getByText(/Aviasales önbelleğinde/i)).toBeVisible();
@@ -201,7 +201,7 @@ test.describe("Ortaklık modu (sahte Travelpayouts sunucusu)", () => {
     expect(flexJson.best?.stops).toBe(0);
 
     // 2. Kullanıcı kararı: sonuç sayfasında fiyat trendi ve fiyat alarmı düğmesi yok (önbellek fiyatları canlıyla uyuşmuyordu)
-    await page.goto(`/ara?from=AMS&to=IST&date=${dep}&return=${ret}&adults=1`, { waitUntil: "networkidle" });
+    await page.goto(`/tr/ara?from=AMS&to=IST&date=${dep}&return=${ret}&adults=1`, { waitUntil: "networkidle" });
     await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
     await expect(page.getByRole("button", { name: "Fiyat alarmı kur" })).toHaveCount(0);
     await expect(page.getByRole("button", { name: "Fiyat trendleri" })).toHaveCount(0);

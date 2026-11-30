@@ -1,5 +1,6 @@
 // Ortaklık (affiliate) bağlantıları: site içindeki "Fırsata git" düğmeleri /git adresine gider; sunucu tıklamayı sayar
 // ve ziyaretçiyi ortaklık kimliğiyle Skyscanner'a yönlendirir (outbound-server.ts). Bu dosya tarayıcıda da çalışır.
+import { DEFAULT_LOCALE } from "@/i18n/config";
 import type { CabinClass } from "./search";
 
 export type OutboundTrip = {
@@ -60,7 +61,7 @@ export function parseGo(p: URLSearchParams): (OutboundTrip & { src: string; loca
     from, to, date, returnDate, adults, children, infants, cabin,
     deep: deep && isDeepLink(deep) ? deep : undefined,
     src: (p.get("src") ?? "").slice(0, 80),
-    locale: (p.get("l") ?? "tr").slice(0, 5),
+    locale: (p.get("l") ?? DEFAULT_LOCALE).slice(0, 5),
   };
 }
 

@@ -29,7 +29,7 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
     openGraph: {
       type: "website",
       siteName: brand.name,
-      locale: OG_LOCALE[locale] ?? "tr_TR",
+      locale: OG_LOCALE[locale] ?? "nl_NL",
       images: [{ url: `/og/home-${locale}.png`, width: 1200, height: 630, alt: `${brand.name} — ${t("hero.title")}` }],
     },
     twitter: { card: "summary_large_image", images: [`/og/home-${locale}.png`] },

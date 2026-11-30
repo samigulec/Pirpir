@@ -145,7 +145,7 @@ export default defineConfig({
             TRAVELPAYOUTS_TOKEN: "test",
             TRAVELPAYOUTS_API_URL: `http://127.0.0.1:${MOCK_TP_PORT}`,
             DUFFEL_ACCESS_TOKEN: "",
-            TP_WL_WIDGET_ID: "25161",
+            TP_WL_WIDGET_ID: "25244",
             PIRPIR_DISABLE_LIVE_WIDGET: "",
             ECB_RATES_URL: "http://127.0.0.1:1/offline",
           },

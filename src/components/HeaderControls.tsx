@@ -11,7 +11,7 @@ import {
   marketById,
   type MarketId,
 } from "@/config/markets";
-import { LOCALES, LOCALE_LABELS, isLocale, type Locale } from "@/i18n/config";
+import { DEFAULT_LOCALE, LOCALES, LOCALE_LABELS, isLocale, type Locale } from "@/i18n/config";
 import { usePathname, useRouter } from "@/i18n/navigation";
 import { Picker, type PickerItem } from "./Picker";
 
@@ -104,7 +104,7 @@ export function RegionSettings({ compact = false }: { compact?: boolean }) {
     market: MarketId;
     locale: Locale;
     cur: Currency;
-  }>({ market: "NL", locale: "tr", cur: "TRY" });
+  }>({ market: "NL", locale: DEFAULT_LOCALE, cur: "EUR" });
   const countryItems = useMemo<PickerItem[]>(() => {
     const names = new Intl.DisplayNames([locale], { type: "region" });
     return MARKETS.map((m) => ({ value: m.id, label: names.of(m.id) ?? m.id, icon: { flag: m.id }, keywords: m.id })).sort((a, b) =>
@@ -117,7 +117,7 @@ export function RegionSettings({ compact = false }: { compact?: boolean }) {
   const open = () => {
     setDraft({
       market: market ?? "NL",
-      locale: isLocale(locale) ? locale : "tr",
+      locale: isLocale(locale) ? locale : DEFAULT_LOCALE,
       cur,
     });
     ref.current?.showModal();
@@ -166,7 +166,7 @@ export function RegionSettings({ compact = false }: { compact?: boolean }) {
         )}
         {/* Telefonda dil adı sığmaz; dil yine pencerede seçilir */}
         {!compact && (
-          <span className="hidden md:inline">{LOCALE_LABELS[isLocale(locale) ? locale : "tr"]}</span>
+          <span className="hidden md:inline">{LOCALE_LABELS[isLocale(locale) ? locale : DEFAULT_LOCALE]}</span>
         )}
         {!compact && (
           <span aria-hidden="true" className="hidden text-muted md:inline">

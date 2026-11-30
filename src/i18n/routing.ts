@@ -3,7 +3,7 @@ import { defineRouting } from "next-intl/routing";
 // Türkçe varsayılan dil ve önek almaz (/ara); diğerleri önekli ve kendi dilinde adresli (/en/search, /nl/zoeken, /de/suche).
 export const routing = defineRouting({
   locales: ["tr", "en", "nl", "de", "fr", "es", "it"],
-  defaultLocale: "tr",
+  defaultLocale: "nl",
   localePrefix: "as-needed",
   pathnames: {
     "/": "/",

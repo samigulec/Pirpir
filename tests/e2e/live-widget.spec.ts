@@ -395,11 +395,11 @@ async function interceptWidget(page: Page) {
 test.describe("Canlı widget (8.1–12.8)", () => {
   test("Yardımcılar: cleanWidgetUrl (language/currency), widgetSyncQuery ve süre/özet hesaplama", async () => {
     const cleaned = cleanWidgetUrl(
-      "https://www.flypirpir.nl/ara?from=AMS&to=ADB&date=2027-01-02&return=2027-01-09&adults=1&checkedBags=1&marker=812756",
+      "https://www.vluchtdeal.nl/tr/ara?from=AMS&to=ADB&date=2027-01-02&return=2027-01-09&adults=1&checkedBags=1&marker=812756",
       "AMS0201ADB09011",
       { language: "en", currency: "EUR" },
     );
-    expect(cleaned).toBe("https://www.flypirpir.nl/ara?flightSearch=AMS0201ADB09011&marker=812756&language=en&currency=EUR");
+    expect(cleaned).toBe("https://www.vluchtdeal.nl/tr/ara?flightSearch=AMS0201ADB09011&marker=812756&language=en&currency=EUR");
 
     const synced = widgetSyncQuery("AMS1501ADB22011", "?flightSearch=AMS0201ADB09011&adults=1&currency=EUR");
     expect(synced).toEqual({ flightSearch: "AMS1501ADB22011", currency: "EUR" });
@@ -476,7 +476,7 @@ test.describe("Canlı widget (8.1–12.8)", () => {
     await expect(page.locator("#results-search")).toContainText("12 – 19 Oca");
 
     await page.evaluate(() => {
-      window.history.replaceState(null, "", "/ara?flightSearch=AMS1501ADB22011");
+      window.history.replaceState(null, "", "/tr/ara?flightSearch=AMS1501ADB22011");
       window.dispatchEvent(new CustomEvent("urlchange"));
     });
     await expect(page.locator("#results-search")).toContainText("15 – 22 Oca", { timeout: 10_000 });
@@ -488,7 +488,7 @@ test.describe("Canlı widget (8.1–12.8)", () => {
 
   test("13.1 İki kalkış yerli arama: adres tek rotalı flightSearch'e çevrilmez, yenilemede ikinci havalimanı kalır", async ({ page }) => {
     await interceptWidget(page);
-    const path = "/ara?from=AMS%2CEIN&to=IST&date=2027-01-15&return=2027-01-22&adults=1";
+    const path = "/tr/ara?from=AMS%2CEIN&to=IST&date=2027-01-15&return=2027-01-22&adults=1";
     await page.goto(path, { waitUntil: "networkidle" });
     await page.waitForTimeout(2500);
     const url = new URL(page.url());
@@ -504,7 +504,7 @@ test.describe("Canlı widget (8.1–12.8)", () => {
 
   test("11.2 & 12.5 Masaüstü bagaj eşitleme + bagaj seçiliyken sol sütun fiyatları gizlenir", async ({ page }) => {
     await interceptWidget(page);
-    await page.goto("/ara?from=AMS&to=ADB&date=2027-01-02&return=2027-01-09&adults=1&checkedBags=1", { waitUntil: "networkidle" });
+    await page.goto("/tr/ara?from=AMS&to=ADB&date=2027-01-02&return=2027-01-09&adults=1&checkedBags=1", { waitUntil: "networkidle" });
     await page.waitForURL(/flightSearch=AMS0201ADB09011/);
 
     const bagBox = page.getByTestId("live-baggage-desktop");
@@ -552,7 +552,7 @@ test.describe("Canlı widget (8.1–12.8)", () => {
   test("10.1 & 12.7 TR/EN/NL/DE/FR dil eşitlemesi + widget rozet/Seç/Daha fazla/1 aktarma yerelleştirmesi", async ({ page }) => {
     await interceptWidget(page);
 
-    await page.goto("/ara?flightSearch=AMS0201ADB09011", { waitUntil: "networkidle" });
+    await page.goto("/tr/ara?flightSearch=AMS0201ADB09011", { waitUntil: "networkidle" });
     const trL10n = await page.evaluate(() => {
       const sr = document.getElementById("tpwl-tickets")?.shadowRoot;
       const btn = sr?.querySelector<HTMLElement>('[data-role="flight-card"] button[class*="Button-module__primary"]');
@@ -608,7 +608,7 @@ test.describe("Canlı widget (8.1–12.8)", () => {
 
   test("12.1–12.8 & 14.1–14.4 Masaüstü (1440px): 'En iyi' sırası, 2/3 aktarma kodları, canlı tarih şeridi (0 kayma, bagaj/direkt eşitleme) ve Corendon adı", async ({ page }) => {
     await interceptWidget(page);
-    await page.goto("/ara?flightSearch=AMS0201ADB09011", { waitUntil: "networkidle" });
+    await page.goto("/tr/ara?flightSearch=AMS0201ADB09011", { waitUntil: "networkidle" });
 
     // 1. Kullanıcı kararı: varsayılan "En iyi", direkt kart (c1, €291) 1. sırada, en ucuz (c2, €267) 2. sırada (en ucuza yeniden sıralanmaz!)
     const tablist = page.getByRole("tablist", { name: "Sıralama" });
@@ -760,7 +760,7 @@ test.describe("Canlı widget (8.1–12.8)", () => {
     for (const width of [360, 375, 390]) {
       await page.setViewportSize({ width, height: 844 });
       for (const path of [
-        "/ara?from=AMS&to=ADB&date=2027-01-02&return=2027-01-09&adults=2",
+        "/tr/ara?from=AMS&to=ADB&date=2027-01-02&return=2027-01-09&adults=2",
         "/en/search?from=AMS&to=ADB&date=2027-01-02&return=2027-01-09&adults=2",
       ]) {
         await page.context().clearCookies();
@@ -818,7 +818,7 @@ test.describe("Canlı widget (8.1–12.8)", () => {
     // Mobil Filtreler (1) açılınca üstte Bagaj sayacı + 1 → 0 eşitlemesi
     await page.setViewportSize({ width: 390, height: 844 });
     await page.context().clearCookies();
-    await page.goto("/ara?from=AMS&to=ADB&date=2027-01-02&return=2027-01-09&adults=1&checkedBags=1", { waitUntil: "networkidle" });
+    await page.goto("/tr/ara?from=AMS&to=ADB&date=2027-01-02&return=2027-01-09&adults=1&checkedBags=1", { waitUntil: "networkidle" });
     const filtersBtn = page.getByRole("button", { name: "Filtreler (1)" });
     await expect(filtersBtn).toBeVisible();
     await filtersBtn.click();
@@ -847,7 +847,7 @@ test.describe("Canlı widget (8.1–12.8)", () => {
       });
     });
 
-    await page.goto("/ara?from=AMS&to=ADB&date=2027-01-02&return=2027-01-09&adults=1", { waitUntil: "domcontentloaded" });
+    await page.goto("/tr/ara?from=AMS&to=ADB&date=2027-01-02&return=2027-01-09&adults=1", { waitUntil: "domcontentloaded" });
     const strip = page.getByRole("region", { name: "Canlı uçuşlar" }).getByTestId("live-date-strip");
     const curCell = strip.getByTestId("live-date-strip-current");
     await expect(curCell.getByTestId("live-date-loading")).toBeVisible();
@@ -906,7 +906,7 @@ test.describe("Canlı widget (8.1–12.8)", () => {
       document.cookie = "cur=EUR; path=/";
     });
 
-    await page.goto("/ara?from=AMS&to=ADB&date=2027-01-02&return=2027-01-09&adults=1", { waitUntil: "networkidle" });
+    await page.goto("/tr/ara?from=AMS&to=ADB&date=2027-01-02&return=2027-01-09&adults=1", { waitUntil: "networkidle" });
     const strip = page.getByTestId("live-date-strip");
 
     // 15.1 Seçili gün canlı fiyat (€ 267); yalnızca ≤3 gün taze olan 2 komşu gün ≈ fiyat gösterir (5 günlük 2027-01-04 gizli)
@@ -959,11 +959,11 @@ test.describe("Canlı widget (8.1–12.8)", () => {
     ).toEqual({ checked: true, firstCard: "c1" });
 
     // 15.1 2 yetişkin aramasında komşu günlerde 1 kişilik önbellek fiyatı gösterilmez
-    await page.goto("/ara?from=AMS&to=ADB&date=2027-01-02&return=2027-01-09&adults=2", { waitUntil: "networkidle" });
+    await page.goto("/tr/ara?from=AMS&to=ADB&date=2027-01-02&return=2027-01-09&adults=2", { waitUntil: "networkidle" });
     await expect(page.getByTestId("live-date-strip").getByTestId("live-date-approx")).toHaveCount(0);
 
     // 15.4 Bagaj seçiliyken bagaj anahtarı kapalı (bagajsız) ucuz kart atlanır, yalnızca bagajlı kartın en düşüğü okunur
-    await page.goto("/ara?from=AMS&to=ADB&date=2027-01-02&return=2027-01-09&adults=2&checkedBags=1", { waitUntil: "networkidle" });
+    await page.goto("/tr/ara?from=AMS&to=ADB&date=2027-01-02&return=2027-01-09&adults=2&checkedBags=1", { waitUntil: "networkidle" });
     await page.evaluate(() => {
       const sr = document.getElementById("tpwl-tickets")?.shadowRoot;
       const wrapper = sr?.querySelector('[class*="TicketsWidget-module__wrapper"]');

@@ -2,7 +2,7 @@
 
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, useSyncExternalStore } from "react";
 import { useLocale } from "next-intl";
-import { INTL_LOCALE, isLocale } from "@/i18n/config";
+import { DEFAULT_LOCALE, INTL_LOCALE, isLocale } from "@/i18n/config";
 import { MARKET_COOKIE, MARKET_GUESS_COOKIE, isMarketId, marketById, type MarketId } from "@/config/markets";
 import {
   CURRENCY_COOKIE,
@@ -70,7 +70,7 @@ export function CurrencyProvider({ children, rates = RATES }: { children: React.
   const [cur, setCurState] = useState<Currency>("TRY");
   const [market, setMarketState] = useState<MarketId | null>(null);
   const locale = useLocale();
-  const intl = INTL_LOCALE[isLocale(locale) ? locale : "tr"];
+  const intl = INTL_LOCALE[isLocale(locale) ? locale : DEFAULT_LOCALE];
 
   useEffect(() => {
     setMarketState(readMarket());

@@ -94,7 +94,7 @@ try {
   });
 
   // 1. TR sonuç sayfası (checkedBags=1 ile bagaj senaryosu dahil)
-  await page.goto(`${BASE}/ara?from=AMS&to=ADB&date=${depIso}&return=${retIso}&adults=1&checkedBags=1`, { waitUntil: "domcontentloaded" });
+  await page.goto(`${BASE}/tr/ara?from=AMS&to=ADB&date=${depIso}&return=${retIso}&adults=1&checkedBags=1`, { waitUntil: "domcontentloaded" });
   const trCards = await waitForCards(page);
   const trUrl = page.url();
   const trFs = new URL(trUrl).searchParams.get("flightSearch") || "";

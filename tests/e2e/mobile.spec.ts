@@ -31,7 +31,7 @@ test.describe("Telefon görünümü (iPhone 13)", () => {
     const errors = trackErrors(page);
     const d1 = futureDate(21);
     const d2 = futureDate(28);
-    await page.goto(`/ara?from=AMS&to=IST&date=${d1}&return=${d2}&adults=1`, { waitUntil: "networkidle" });
+    await page.goto(`/tr/ara?from=AMS&to=IST&date=${d1}&return=${d2}&adults=1`, { waitUntil: "networkidle" });
 
     await expect(page.locator("a[href^='/git?']").first()).toBeVisible({ timeout: 15_000 });
     const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);

@@ -1,5 +1,5 @@
 import { type NextRequest } from "next/server";
-import { isLocale } from "@/i18n/config";
+import { DEFAULT_LOCALE, isLocale } from "@/i18n/config";
 import { getBookingOrSample } from "@/lib/sample-booking";
 import { serverCurrency } from "@/lib/currency-server";
 import { logoPng } from "@/lib/pdf/logo";
@@ -17,7 +17,7 @@ export async function GET(req: NextRequest, { params }: { params: Promise<{ id: 
   if (!booking) return new Response("Not found", { status: 404 });
   const sp = req.nextUrl.searchParams;
   const lang = sp.get("lang");
-  const locale = isLocale(lang) ? lang : "tr";
+  const locale = isLocale(lang) ? lang : DEFAULT_LOCALE;
   // Sayfadaki seçimle aynı para birimi
   const cur = await serverCurrency(sp.get("cur"));
 

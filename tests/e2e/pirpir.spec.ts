@@ -77,7 +77,7 @@ test.describe("Sonuç sayfası etkileşimleri", () => {
     const errors = trackErrors(page);
     const d1 = futureDate(21);
     const d2 = futureDate(28);
-    await page.goto(`/ara?from=AMS&to=IST&date=${d1}&return=${d2}&adults=1`, { waitUntil: "networkidle" });
+    await page.goto(`/tr/ara?from=AMS&to=IST&date=${d1}&return=${d2}&adults=1`, { waitUntil: "networkidle" });
 
     // Sonuç kartları ve tarih şeridi görünür
     await expect(page.locator("a[href^='/git?']").first()).toBeVisible({ timeout: 15_000 });
@@ -110,13 +110,13 @@ test.describe("İçerik, yönlendirme ve güvenlik kontrolleri", () => {
     expect(res.status()).toBe(302);
     expect(res.headers()["x-robots-tag"]).toContain("noindex");
     const loc = res.headers()["location"] ?? "";
-    expect(loc).toMatch(/tp\.media|aviasales|skyscanner|ucus\.(flypirpir|vluchtdeal)\.nl/i);
+    expect(loc).toMatch(/tp\.media|aviasales|skyscanner|(ucus|zoeken)\.(flypirpir|vluchtdeal)\.nl/i);
     expect(loc).toContain("results");
   });
 
   test("/firsatlar ve /en/deals hatasız açılır", async ({ page }) => {
     const errors = trackErrors(page);
-    await page.goto("/firsatlar", { waitUntil: "networkidle" });
+    await page.goto("/tr/firsatlar", { waitUntil: "networkidle" });
     await expect(page.locator("h1")).toBeVisible();
 
     await page.goto("/en/deals", { waitUntil: "networkidle" });
@@ -127,7 +127,7 @@ test.describe("İçerik, yönlendirme ve güvenlik kontrolleri", () => {
 
   test("Rota sayfaları (editöryal + pazar + TR koridorları), iç bağlantılar ve rehbersiz bölüm gizleme", async ({ page, request }) => {
     const errors = trackErrors(page);
-    await page.goto("/ucuslar/amsterdam/istanbul", { waitUntil: "networkidle" });
+    await page.goto("/tr/ucuslar/amsterdam/istanbul", { waitUntil: "networkidle" });
     await expect(page.locator("h1")).toBeVisible();
     await expect(page.getByRole("radiogroup", { name: /Ay seçimi/i })).toBeVisible();
 
@@ -139,11 +139,11 @@ test.describe("İçerik, yönlendirme ve güvenlik kontrolleri", () => {
     expect(otherCount).toBeGreaterThanOrEqual(4);
     for (let i = 0; i < otherCount; i++) {
       const href = (await otherLinks.nth(i).getAttribute("href")) ?? "";
-      expect(href, `iç bağlantı #${i}`).toMatch(/^\/ucuslar\/amsterdam\//);
+      expect(href, `iç bağlantı #${i}`).toMatch(/^\/tr\/ucuslar\/amsterdam\//);
     }
 
     // Rehberi olmayan TR rota sayfası (Amsterdam → Ankara): açılır ama havalimanı/ipucu uydurmaz (bölümler gizli)
-    await page.goto("/ucuslar/amsterdam/ankara", { waitUntil: "networkidle" });
+    await page.goto("/tr/ucuslar/amsterdam/ankara", { waitUntil: "networkidle" });
     await expect(page.locator("h1")).toContainText(/Ankara/i);
     await expect(page.getByRole("heading", { name: /Hangi havalimanı/i })).toHaveCount(0);
     await expect(page.getByRole("heading", { name: /için ipuçları/i })).toHaveCount(0);
@@ -153,23 +153,23 @@ test.describe("İçerik, yönlendirme ve güvenlik kontrolleri", () => {
     const routeLinks = page.locator("#rotalar a");
     expect(await routeLinks.count()).toBeGreaterThanOrEqual(5);
     const firstHref = (await routeLinks.first().getAttribute("href")) ?? "";
-    expect(firstHref).toMatch(/^\/ucuslar\//);
+    expect(firstHref).toMatch(/^\/tr\/ucuslar\//);
 
     // Sitemap TR koridorlarını içerir; bilinmeyen rota 404 döner
     const sm = await (await request.get("/sitemap.xml")).text();
-    expect(sm).toContain("/ucuslar/amsterdam/ankara");
-    expect(sm).toContain("/ucuslar/amsterdam/trabzon");
+    expect(sm).toContain("/tr/ucuslar/amsterdam/ankara");
+    expect(sm).toContain("/tr/ucuslar/amsterdam/trabzon");
 
-    const bad = await request.get("/ucuslar/mars/jupiter");
+    const bad = await request.get("/tr/ucuslar/mars/jupiter");
     expect(bad.status()).toBe(404);
     expect(errors).toEqual([]);
   });
 
   test("Gizlilik sayfası 7 dilde 200 döner", async ({ request }) => {
     const routes = [
-      "/gizlilik",
+      "/tr/gizlilik",
       "/en/privacy",
-      "/nl/privacy",
+      "/privacy",
       "/de/datenschutz",
       "/fr/confidentialite",
       "/es/privacidad",
@@ -188,7 +188,7 @@ test.describe("İçerik, yönlendirme ve güvenlik kontrolleri", () => {
     for (const path of ["/yonetim/firsatlar", "/yonetim/tiklamalar"]) {
       const res = await request.get(path, { maxRedirects: 0 });
       expect(res.status(), `${path} durum kodu`).toBe(307);
-      expect(res.headers()["location"] ?? "").toContain("/giris");
+      expect(res.headers()["location"] ?? "").toMatch(/\/(inloggen|giris)/);
     }
   });
 
@@ -200,22 +200,22 @@ test.describe("İçerik, yönlendirme ve güvenlik kontrolleri", () => {
   });
 
   test("Ortaklık modunda /biletlerim → /hesap, /rezervasyon/* → / yönlenir ve /kosullar satış iddiası taşımaz", async ({ page, request }) => {
-    const trips = await request.get("/biletlerim", { maxRedirects: 0 });
+    const trips = await request.get("/tr/biletlerim", { maxRedirects: 0 });
     expect(trips.status()).toBe(307);
-    expect(trips.headers()["location"] ?? "").toContain("/hesap");
+    expect(trips.headers()["location"] ?? "").toContain("/tr/hesap");
 
     const enTrips = await request.get("/en/my-trips", { maxRedirects: 0 });
     expect(enTrips.status()).toBe(307);
     expect(enTrips.headers()["location"] ?? "").toContain("/en/account");
 
-    for (const p of ["/rezervasyon/demo_1", "/rezervasyon/demo_1/onay", "/rezervasyon/demo_1/plan", "/en/booking/demo_1/confirmation"]) {
+    for (const p of ["/tr/rezervasyon/demo_1", "/tr/rezervasyon/demo_1/onay", "/tr/rezervasyon/demo_1/plan", "/boeking/demo_1", "/en/booking/demo_1/confirmation"]) {
       const res = await request.get(p, { maxRedirects: 0 });
       expect(res.status(), `${p} yönlendirme`).toBe(307);
       const loc = res.headers()["location"] ?? "";
       expect(loc === "/" || /\/(tr|en)?$/.test(loc)).toBe(true);
     }
 
-    await page.goto("/kosullar", { waitUntil: "networkidle" });
+    await page.goto("/tr/kosullar", { waitUntil: "networkidle" });
     await expect(page.locator("main")).toContainText("doğrudan bilet satmaz");
     await expect(page.locator("main")).not.toContainText("24 saat içinde ücretsiz iptal");
 
@@ -226,6 +226,10 @@ test.describe("İçerik, yönlendirme ve güvenlik kontrolleri", () => {
 
   test("SEO temelleri: canonical, 7 dil hreflang + x-default, FAQPage, BreadcrumbList (Offer yok) ve rota OG PNG", async ({ page, request }) => {
     // 1. Ana sayfa: canonical, 7 dil + x-default, FAQPage JSON-LD (Offer yok)
+    const defaultRoot = await request.get("/", { maxRedirects: 0, headers: { "accept-language": "" } });
+    expect(defaultRoot.status()).toBe(200);
+    expect(await defaultRoot.text()).toContain('<html lang="nl"');
+
     await page.goto("/", { waitUntil: "networkidle" });
     await expect(page.locator('link[rel="canonical"]')).toHaveAttribute("href", /.+/);
     for (const lang of ["tr", "en", "nl", "de", "fr", "es", "it", "x-default"]) {
@@ -239,8 +243,8 @@ test.describe("İçerik, yönlendirme ve güvenlik kontrolleri", () => {
     expect(homeLd.join("")).not.toContain('"@type":"Offer"');
 
     // 2. Rota sayfası: canonical, 7 dil + x-default, özgün meta description, BreadcrumbList (Offer yok)
-    await page.goto("/ucuslar/amsterdam/istanbul", { waitUntil: "networkidle" });
-    await expect(page.locator('link[rel="canonical"]')).toHaveAttribute("href", /\/ucuslar\/amsterdam\/istanbul$/);
+    await page.goto("/tr/ucuslar/amsterdam/istanbul", { waitUntil: "networkidle" });
+    await expect(page.locator('link[rel="canonical"]')).toHaveAttribute("href", /\/tr\/ucuslar\/amsterdam\/istanbul$/);
     for (const lang of ["tr", "en", "nl", "de", "fr", "es", "it", "x-default"]) {
       await expect(page.locator(`link[rel="alternate"][hreflang="${lang}"]`), `route hreflang ${lang}`).toHaveCount(1);
     }
