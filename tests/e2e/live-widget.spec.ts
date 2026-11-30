@@ -433,6 +433,10 @@ test.describe("Canlı widget (8.1–12.8)", () => {
     await page.goto("/", { waitUntil: "networkidle" });
     const fromInput = page.getByLabel("Nereden").first();
     await fromInput.click();
+    await page.getByRole("combobox", { name: "Nereden" }).first().click();
+
+    await page.getByRole("combobox", { name: "Nereden" }).first().press("Backspace");
+
     await fromInput.fill("Amsterdam");
     const fromOpt = page.locator('[role="listbox"] [role="option"]').first();
     await expect(fromOpt).toBeVisible();
@@ -611,7 +615,7 @@ test.describe("Canlı widget (8.1–12.8)", () => {
     await page.goto("/tr/ara?flightSearch=AMS0201ADB09011", { waitUntil: "networkidle" });
 
     // 1. Kullanıcı kararı: varsayılan "En iyi", direkt kart (c1, €291) 1. sırada, en ucuz (c2, €267) 2. sırada (en ucuza yeniden sıralanmaz!)
-    const tablist = page.getByRole("tablist", { name: "Sıralama" });
+    const tablist = page.getByRole("tablist", { name: "Sıralama" }).last();
     await expect(tablist.getByRole("tab")).toHaveCount(3);
     await expect(tablist.getByRole("tab", { selected: true })).toHaveCount(1);
     await expect(tablist.getByRole("tab", { name: /En iyi/i })).toHaveAttribute("aria-selected", "true");
@@ -819,7 +823,7 @@ test.describe("Canlı widget (8.1–12.8)", () => {
     await page.setViewportSize({ width: 390, height: 844 });
     await page.context().clearCookies();
     await page.goto("/tr/ara?from=AMS&to=ADB&date=2027-01-02&return=2027-01-09&adults=1&checkedBags=1", { waitUntil: "networkidle" });
-    const filtersBtn = page.getByRole("button", { name: "Filtreler (1)" });
+    const filtersBtn = page.getByRole("button", { name: "Filtreler (1)" }).last();
     await expect(filtersBtn).toBeVisible();
     await filtersBtn.click();
     const mobileBags = page.getByTestId("live-baggage-mobile");
@@ -951,8 +955,8 @@ test.describe("Canlı widget (8.1–12.8)", () => {
     expect(tipCheck.zIndex).toBeGreaterThanOrEqual(60);
 
     // 15.3 "En hızlı" sekmesi widget'ın value="trip_duration" radyosunu seçer ve en kısa kartı (c1) 1. sıraya koyar
-    const tablist = page.getByRole("tablist", { name: "Sıralama" });
-    await tablist.getByRole("tab", { name: /En hızlı/i }).click();
+    const tablist = page.getByRole("tablist", { name: "Sıralama" }).last();
+    await tablist.getByRole("tab", { name: /En hızlı/i }).first().click();
     await expect.poll(() =>
       page.evaluate(() => {
         const sr = document.getElementById("tpwl-tickets")?.shadowRoot;
