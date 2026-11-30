@@ -20,7 +20,7 @@ export const MARKETS: Market[] = [
     id: "NL",
     currency: "EUR",
     from: "AMS",
-    routes: [["AMS", "city:IST"], ["AMS", "city:LON"], ["AMS", "BCN"], ["AMS", "city:ROM"], ["AMS", "LIS"], ["AMS", "AYT"], ["EIN", "ADB"], ["AMS", "DXB"], ["AMS", "city:NYC"]],
+    routes: [["AMS", "city:IST"], ["AMS", "city:LON"], ["AMS", "BCN"], ["AMS", "city:ROM"], ["AMS", "LIS"], ["AMS", "AYT"], ["AMS", "DXB"], ["AMS", "city:NYC"], ["EIN", "ADB"], ["EIN", "AYT"], ["RTM", "city:IST"], ["RTM", "AYT"]],
   },
   {
     id: "BE",

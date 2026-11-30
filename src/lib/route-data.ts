@@ -97,8 +97,10 @@ type RouteEntry = {
 const PRIORITY_MARKETS = new Set(["NL", "TR", "DE"]);
 /** Türkiye'nin büyük havalimanları (7.4): kalkış merkezleri × TR varış rota sayfaları */
 const TR_MAJOR_DESTS = ["city:IST", "AYT", "ADB", "ESB", "DLM", "BJV", "GZT", "TZX", "ASR"] as const;
-const TR_CORRIDOR_ORIGINS = ["AMS", "DUS", "FRA", "city:BRU", "city:IST"] as const;
-const MAX_CATALOG_ROUTES = 180;
+const TR_CORRIDOR_ORIGINS = ["AMS", "EIN", "RTM", "DUS", "FRA", "city:BRU", "city:IST"] as const;
+const NL_REGIONAL_ORIGINS = ["EIN", "RTM"] as const;
+const NL_REGIONAL_EU_DESTS = ["BCN", "LIS", "city:ROM", "city:LON", "MAD", "ATH", "AGP", "ALC", "FAO", "PMI"] as const;
+const MAX_CATALOG_ROUTES = 260;
 
 function placeMeta(rawCode: string): { slug: string; searchCode: string; tpCode: string; airportCode: string } | null {
   const airportCode = expandCode(rawCode, 1)[0];
@@ -140,6 +142,13 @@ function buildCatalog(): RouteEntry[] {
   for (const rawFrom of TR_CORRIDOR_ORIGINS) {
     for (const rawTo of TR_MAJOR_DESTS) {
       add(rawFrom, rawTo, rawFrom === "AMS");
+    }
+  }
+
+  // 4. Hollanda bölgesel havalimanları (Eindhoven & Rotterdam) × popüler Avrupa/tatil hedefleri (ISR + sitemap)
+  for (const rawFrom of NL_REGIONAL_ORIGINS) {
+    for (const rawTo of NL_REGIONAL_EU_DESTS) {
+      add(rawFrom, rawTo, false);
     }
   }
 

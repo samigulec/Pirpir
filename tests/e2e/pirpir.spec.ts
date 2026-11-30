@@ -159,6 +159,21 @@ test.describe("İçerik, yönlendirme ve güvenlik kontrolleri", () => {
     const sm = await (await request.get("/sitemap.xml")).text();
     expect(sm).toContain("/tr/ucuslar/amsterdam/ankara");
     expect(sm).toContain("/tr/ucuslar/amsterdam/trabzon");
+    expect(sm).toContain("/vluchten/rotterdam/istanbul");
+    expect(sm).toContain("/vluchten/eindhoven/antalya");
+    expect(sm).toContain("/vluchten/rotterdam/malaga");
+    expect(sm).toContain("/vluchten/eindhoven/alicante");
+
+    for (const [path, fromName, toName] of [
+      ["/vluchten/rotterdam/istanbul", "Rotterdam", "Istanbul"],
+      ["/vluchten/eindhoven/antalya", "Eindhoven", "Antalya"],
+    ]) {
+      const res = await request.get(path, { maxRedirects: 0, headers: { "accept-language": "" } });
+      expect(res.status(), path).toBe(200);
+      const html = await res.text();
+      expect(html, path).toContain(fromName);
+      expect(html, path).toContain(toName);
+    }
 
     const bad = await request.get("/tr/ucuslar/mars/jupiter");
     expect(bad.status()).toBe(404);
