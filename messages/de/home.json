@@ -4,7 +4,7 @@
   "hero": {
     "title": "Wohin möchtest du fliegen?",
     "subtitle": "Einfach eintippen. Wir finden das beste Ticket.",
-    "pirpirLabel": "Pırpır, ein lächelndes kleines Flugzeug"
+    "pirpirLabel": "Flitzer, ein lächelndes kleines Flugzeug"
   },
   "search": {
     "roundTrip": "Hin und zurück",
@@ -266,7 +266,7 @@
     }
   },
   "alert": {
-    "title": "Lass dir von Pırpır Bescheid geben, wenn die Preise fallen",
+    "title": "Lass dir von Flitzer Bescheid geben, wenn die Preise fallen",
     "submit": "Alarm einrichten",
     "note": "Kostenlos. Melde dich an, um ihn einzurichten; wir prüfen den Preis jeden Morgen, und du schaltest ihn mit einem Klick aus.",
     "returnOptional": "Rückflug (optional)",

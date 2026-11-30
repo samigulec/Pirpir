@@ -4,7 +4,7 @@
   "hero": {
     "title": "Waar wil je naartoe vliegen?",
     "subtitle": "Typ het gewoon in. Wij vinden het beste ticket.",
-    "pirpirLabel": "Pırpır, een lachend vliegtuigje"
+    "pirpirLabel": "Vlieger, een lachend vliegtuigje"
   },
   "search": {
     "roundTrip": "Retour",
@@ -266,7 +266,7 @@
     }
   },
   "alert": {
-    "title": "Laat Pırpır je waarschuwen als de prijs daalt",
+    "title": "Laat Vlieger je waarschuwen als de prijs daalt",
     "submit": "Alarm instellen",
     "note": "Gratis. Log in om het in te stellen; we checken de prijs elke ochtend en je zet het met één klik uit.",
     "returnOptional": "Terug (optioneel)",

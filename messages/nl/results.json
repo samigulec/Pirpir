@@ -36,7 +36,7 @@
     "retry": "Opnieuw proberen"
   },
   "noResults": "Geen vluchten gevonden op deze data. Probeer een andere datum.",
-  "loading": "Pırpır zoekt de beste vluchten…",
+  "loading": "Vlieger zoekt de beste vluchten…",
   "outbound": "Heen",
   "inbound": "Terug",
   "perPerson": "per persoon",
@@ -250,7 +250,7 @@
   "liveTitle": "Live vluchten",
   "liveText": "Actuele vluchten en prijzen voor jouw data. Je boekt bij de aanbieder die je kiest.",
   "liveBaggage": "Bagage inbegrepen",
-  "liveLoading": "Pırpır zoekt de meest actuele live prijzen…",
+  "liveLoading": "Vlieger zoekt de meest actuele live prijzen…",
   "liveCabinNote": "Regels voor handbagage zie je bij de aanbieder.",
   "liveRelaxed": "Geen vluchten die bij al je filters passen. We hebben enkele filters versoepeld om alternatieven te tonen — er kunnen vluchten met overstap tussen staan.",
   "liveDatesTitle": "Nabije data",

@@ -36,7 +36,7 @@
     "retry": "Erneut versuchen"
   },
   "noResults": "Für diese Daten haben wir keine Flüge gefunden. Versuch ein anderes Datum.",
-  "loading": "Pırpır sucht die besten Flüge…",
+  "loading": "Flitzer sucht die besten Flüge…",
   "outbound": "Hinflug",
   "inbound": "Rückflug",
   "perPerson": "pro Person",
@@ -250,7 +250,7 @@
   "liveTitle": "Live-Flüge",
   "liveText": "Aktuelle Flüge und Preise für deine Daten. Du buchst beim Anbieter deiner Wahl.",
   "liveBaggage": "Gepäck inklusive",
-  "liveLoading": "Pırpır prüft die aktuellsten Live-Preise…",
+  "liveLoading": "Flitzer prüft die aktuellsten Live-Preise…",
   "liveCabinNote": "Handgepäck-Regeln siehst du beim Anbieter.",
   "liveRelaxed": "Keine Flüge passen zu allen deinen Filtern. Wir haben einige Filter gelockert, um ähnliche Optionen zu zeigen — es können Flüge mit Umstieg dabei sein.",
   "liveDatesTitle": "Nahe Daten",

@@ -4,7 +4,7 @@
   "hero": {
     "title": "¿Adónde quieres volar?",
     "subtitle": "Solo escríbelo. Nosotros encontramos el mejor billete.",
-    "pirpirLabel": "Pırpır, un avioncito sonriente"
+    "pirpirLabel": "Voly, un avioncito sonriente"
   },
   "search": {
     "roundTrip": "Ida y vuelta",
@@ -266,7 +266,7 @@
     }
   },
   "alert": {
-    "title": "Deja que Pırpır te avise cuando bajen los precios",
+    "title": "Deja que Voly te avise cuando bajen los precios",
     "submit": "Crear alerta",
     "note": "Gratis. Inicia sesión para crearla; revisamos el precio cada mañana y la desactivas con un clic.",
     "returnOptional": "Vuelta (opcional)",

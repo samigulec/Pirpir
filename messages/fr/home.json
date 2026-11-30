@@ -4,7 +4,7 @@
   "hero": {
     "title": "Où veux-tu t'envoler ?",
     "subtitle": "Tape ta destination. On trouve le meilleur billet.",
-    "pirpirLabel": "Pırpır, un petit avion souriant"
+    "pirpirLabel": "Zéphyr, un petit avion souriant"
   },
   "search": {
     "roundTrip": "Aller-retour",
@@ -266,7 +266,7 @@
     }
   },
   "alert": {
-    "title": "Pırpır te prévient quand les prix baissent",
+    "title": "Zéphyr te prévient quand les prix baissent",
     "submit": "Créer l'alerte",
     "note": "Gratuit. Connecte-toi pour la créer ; on vérifie le prix chaque matin et tu la désactives en un clic.",
     "returnOptional": "Retour (facultatif)",

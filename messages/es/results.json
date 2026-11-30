@@ -36,7 +36,7 @@
     "retry": "Reintentar"
   },
   "noResults": "No hemos encontrado vuelos para estas fechas. Prueba otra fecha.",
-  "loading": "Pırpır está buscando los mejores vuelos…",
+  "loading": "Voly está buscando los mejores vuelos…",
   "outbound": "Ida",
   "inbound": "Vuelta",
   "perPerson": "por persona",
@@ -250,7 +250,7 @@
   "liveTitle": "Vuelos en directo",
   "liveText": "Vuelos y precios actuales para tus fechas. Reservas con el vendedor que elijas.",
   "liveBaggage": "Equipaje incluido",
-  "liveLoading": "Pırpır está comprobando los precios en directo más recientes…",
+  "liveLoading": "Voly está comprobando los precios en directo más recientes…",
   "liveCabinNote": "Las normas de equipaje de mano se muestran en el vendedor.",
   "liveRelaxed": "Ningún vuelo cumple todos tus filtros. Hemos flexibilizado algunos filtros para mostrar opciones cercanas — pueden aparecer vuelos con escala.",
   "liveDatesTitle": "Fechas cercanas",

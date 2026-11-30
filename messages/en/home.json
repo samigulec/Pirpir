@@ -4,7 +4,7 @@
   "hero": {
     "title": "Where do you want to fly?",
     "subtitle": "Just type it in. We'll find the best ticket.",
-    "pirpirLabel": "Pırpır, a smiling little plane"
+    "pirpirLabel": "Zippy, a smiling little plane"
   },
   "search": {
     "roundTrip": "Return",
@@ -266,7 +266,7 @@
     }
   },
   "alert": {
-    "title": "Let Pırpır tell you when prices drop",
+    "title": "Let Zippy tell you when prices drop",
     "submit": "Set alert",
     "note": "Free. Sign in to set it; we check the price every morning and you can turn it off with one click.",
     "returnOptional": "Return (optional)",

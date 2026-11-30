@@ -4,7 +4,7 @@
   "hero": {
     "title": "Dove vuoi volare?",
     "subtitle": "Scrivilo e basta. Il biglietto migliore lo troviamo noi.",
-    "pirpirLabel": "Pırpır, un piccolo aereo sorridente"
+    "pirpirLabel": "Volo, un piccolo aereo sorridente"
   },
   "search": {
     "roundTrip": "Andata e ritorno",
@@ -266,7 +266,7 @@
     }
   },
   "alert": {
-    "title": "Lascia che Pırpır ti avvisi quando i prezzi scendono",
+    "title": "Lascia che Volo ti avvisi quando i prezzi scendono",
     "submit": "Crea avviso",
     "note": "Gratis. Accedi per crearlo; controlliamo il prezzo ogni mattina e lo disattivi con un clic.",
     "returnOptional": "Ritorno (facoltativo)",

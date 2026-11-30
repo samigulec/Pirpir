@@ -36,7 +36,7 @@
     "retry": "Réessayer"
   },
   "noResults": "Aucun vol trouvé pour ces dates. Essaie une autre date.",
-  "loading": "Pırpır cherche les meilleurs vols…",
+  "loading": "Zéphyr cherche les meilleurs vols…",
   "outbound": "Aller",
   "inbound": "Retour",
   "perPerson": "par personne",
@@ -250,7 +250,7 @@
   "liveTitle": "Vols en direct",
   "liveText": "Vols et prix actuels pour tes dates. Tu réserves auprès du vendeur de ton choix.",
   "liveBaggage": "Bagage inclus",
-  "liveLoading": "Pırpır vérifie les prix en direct les plus récents…",
+  "liveLoading": "Zéphyr vérifie les prix en direct les plus récents…",
   "liveCabinNote": "Les règles de bagage cabine s'affichent chez le vendeur.",
   "liveRelaxed": "Aucun vol ne correspond à tous tes filtres. Nous avons assoupli certains filtres pour afficher des options proches — des vols avec escale peuvent apparaître.",
   "liveDatesTitle": "Dates proches",
