@@ -28,7 +28,7 @@ export function FiltersPanel({
   const t = useTranslations("results.filters");
   const { fmt } = useCurrency();
   const set = (patch: Partial<Filters>) => onChange({ ...value, ...patch });
-  const h3 = "m-0 font-display text-lg font-semibold";
+  const h3 = "m-0 font-display text-[17px] font-semibold leading-snug break-words hyphens-auto";
   const section = "flex flex-col gap-3 border-0 border-b-2 border-solid border-line pb-5";
   const check = "flex min-h-[32px] cursor-pointer items-center gap-[10px] text-[15px] font-bold";
   const box = "m-0 h-5 w-5 flex-none accent-primary";
@@ -58,7 +58,7 @@ export function FiltersPanel({
           return (
             <button key={s} type="button" aria-pressed={on}
               onClick={() => set({ [key]: on ? value[key].filter((x) => x !== s) : [...value[key], s] })}
-              className={`min-h-[40px] cursor-pointer rounded-pill border-0 px-3 py-2 text-[13px] font-extrabold leading-[normal] ${on ? "bg-ink text-white" : "bg-field text-ink"}`}>
+              className={`min-h-[40px] cursor-pointer rounded-pill border border-solid px-3 py-2 text-[13px] font-extrabold leading-[normal] transition-colors ${on ? "border-ink bg-ink text-white" : "border-line bg-field text-ink hover:border-primary"}`}>
               {t(`slots.${s}`)}
             </button>
           );
@@ -108,16 +108,16 @@ export function FiltersPanel({
       {airlines.length > 1 && (
         <section className={section}>
           <h3 className={h3}>{t("airlinesTitle")}</h3>
-          <div className="flex gap-4">
-            <button type="button" onClick={() => set({ airlines: null })} className="min-h-[32px] cursor-pointer border-0 bg-transparent p-0 text-sm font-extrabold text-primary">{t("allAirlines")}</button>
-            <button type="button" onClick={() => set({ airlines: [] })} className="min-h-[32px] cursor-pointer border-0 bg-transparent p-0 text-sm font-extrabold text-primary">{t("noAirlines")}</button>
+          <div className="flex flex-wrap gap-x-4 gap-y-1">
+            <button type="button" onClick={() => set({ airlines: null })} className="min-h-[32px] cursor-pointer border-0 bg-transparent p-0 text-left text-[13px] font-extrabold leading-snug text-primary hover:underline">{t("allAirlines")}</button>
+            <button type="button" onClick={() => set({ airlines: [] })} className="min-h-[32px] cursor-pointer border-0 bg-transparent p-0 text-left text-[13px] font-extrabold leading-snug text-primary hover:underline">{t("noAirlines")}</button>
           </div>
           <div className="flex flex-col gap-1">
             {airlines.map((a) => {
               const on = selected.includes(a.name);
               return (
-                <label key={a.name} className={`${check} justify-between`}>
-                  <span className="flex items-center gap-[10px]">
+                <label key={a.name} className={`${check} justify-between gap-2`}>
+                  <span className="flex min-w-0 items-center gap-[10px] break-words">
                     <input type="checkbox" checked={on} className={box}
                       onChange={() => {
                         const next = on ? selected.filter((x) => x !== a.name) : [...selected, a.name];
@@ -125,7 +125,7 @@ export function FiltersPanel({
                       }} />
                     {a.name}
                   </span>
-                  <span className="text-[13px] font-bold text-muted">{t("from", { price: fmt(a.price) })}</span>
+                  <span className="flex-none whitespace-nowrap text-[13px] font-bold text-muted">{t("from", { price: fmt(a.price) })}</span>
                 </label>
               );
             })}

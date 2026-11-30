@@ -229,7 +229,7 @@
   "goDeal": "Ver oferta",
   "partnerNote": "Se abre en {partner, select, whitelabel {{brand} Live} aviasales {Aviasales} other {Skyscanner}}",
   "seen": "{days, plural, =0 {Precio visto hoy} =1 {Precio visto ayer} other {Precio visto hace # días}}",
-  "cachedNote": "precios vistos en Aviasales en los últimos días; comprueba el precio actual en el vendedor",
+  "cachedNote": "precios vistos en los últimos días; comprueba el precio actual en el vendedor",
   "liveSearch": "Buscar en directo en {partner, select, whitelabel {{brand} Live} aviasales {Aviasales} other {Skyscanner}}",
   "noResultsCached": "No hay precios guardados para estas fechas. Puedes buscar vuelos actuales en directo en {partner, select, whitelabel {{brand} Live} aviasales {Aviasales} other {Skyscanner}}.",
   "nearbyTitle": "Precios guardados en fechas cercanas",
@@ -269,5 +269,7 @@
     "fast": "Más rápido",
     "optimal": "Mejor opción",
     "interest": "Puede interesarte"
-  }
+  },
+  "multiLiveTitle": "Vuelos en directo por aeropuerto",
+  "multiLiveHint": "Elige un aeropuerto para ver todos los vuelos y precios en directo:"
 }

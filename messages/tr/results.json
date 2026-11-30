@@ -229,7 +229,7 @@
   "goDeal": "Fırsata git",
   "partnerNote": "{partner, select, whitelabel {{brand} Live'da} aviasales {Aviasales'te} other {Skyscanner'da}} açılır",
   "seen": "{days, plural, =0 {Bugün görülen fiyat} =1 {Dün görülen fiyat} other {# gün önce görülen fiyat}}",
-  "cachedNote": "fiyatlar Aviasales'te son günlerde görülen fiyatlardır; güncel fiyat satıcıda",
+  "cachedNote": "son günlerde görülen fiyatlardır; güncel fiyat satıcıda",
   "liveSearch": "{partner, select, whitelabel {{brand} Live'da} aviasales {Aviasales'te} other {Skyscanner'da}} canlı ara",
   "noResultsCached": "Bu tarihler için kayıtlı fiyat yok. Güncel uçuşları {partner, select, whitelabel {{brand} Live'da} aviasales {Aviasales'te} other {Skyscanner'da}} canlı arayabilirsin.",
   "nearbyTitle": "Yakın tarihlerdeki kayıtlı fiyatlar",
@@ -269,5 +269,7 @@
     "fast": "En hızlı",
     "optimal": "En iyi",
     "interest": "İlginizi çekebilir"
-  }
+  },
+  "multiLiveTitle": "Havalimanına göre canlı uçuşlar",
+  "multiLiveHint": "Tüm güncel uçuşlar ve canlı fiyatlar için bir havalimanı seç:"
 }

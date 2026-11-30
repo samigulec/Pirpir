@@ -229,7 +229,7 @@
   "goDeal": "Bekijk deal",
   "partnerNote": "Opent op {partner, select, whitelabel {{brand} Live} aviasales {Aviasales} other {Skyscanner}}",
   "seen": "{days, plural, =0 {Prijs vandaag gezien} =1 {Prijs gisteren gezien} other {Prijs # dagen geleden gezien}}",
-  "cachedNote": "prijzen zijn de afgelopen dagen op Aviasales gezien; check de actuele prijs bij de aanbieder",
+  "cachedNote": "recent geziene prijzen; check de actuele prijs bij de aanbieder",
   "liveSearch": "Live zoeken op {partner, select, whitelabel {{brand} Live} aviasales {Aviasales} other {Skyscanner}}",
   "noResultsCached": "Geen opgeslagen prijzen voor deze data. Je kunt actuele vluchten live zoeken op {partner, select, whitelabel {{brand} Live} aviasales {Aviasales} other {Skyscanner}}.",
   "nearbyTitle": "Opgeslagen prijzen op data in de buurt",
@@ -269,5 +269,7 @@
     "fast": "Snelst",
     "optimal": "Beste keuze",
     "interest": "Ook interessant"
-  }
+  },
+  "multiLiveTitle": "Live vluchten per luchthaven",
+  "multiLiveHint": "Kies een luchthaven voor alle actuele vluchten en prijzen:"
 }

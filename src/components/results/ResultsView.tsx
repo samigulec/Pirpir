@@ -173,7 +173,7 @@ export function ResultsView({
       >
         {active ? t("filters.active", { n: active }) : t("filters.show")}
       </button>
-      <aside id="filters" className={`${showFilters ? "block" : "hidden"} rounded-[28px] bg-field px-5 py-5 md:sticky md:top-4 md:block md:max-h-[calc(100vh-32px)] md:overflow-y-auto`}>
+      <aside id="filters" className={`${showFilters ? "block" : "hidden"} rounded-[24px] border-2 border-solid border-line bg-white px-4 py-5 md:sticky md:top-4 md:block md:max-h-[calc(100vh-32px)] md:overflow-y-auto`}>
         <FiltersPanel value={filters} onChange={setFilters} airlines={airlines} oneWay={oneWay} bounds={bounds} hideBags={pool.every((o) => o.bagsUnknown)} />
       </aside>
 
