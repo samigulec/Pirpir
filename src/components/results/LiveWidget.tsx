@@ -530,6 +530,23 @@ button:focus-visible, a:focus-visible, input:focus-visible { outline: 3px solid 
 [class*="Flight-module__cardFlightTravelMobile___"][data-pirpir-l10n]::before {
   font-size: 13px !important;
 }
+[data-pirpir-prefix] {
+  font-size: 0 !important;
+  display: inline-flex !important;
+  align-items: baseline !important;
+  gap: 5px !important;
+}
+[data-pirpir-prefix]::before {
+  content: attr(data-pirpir-prefix) !important;
+  font-size: 13px !important;
+  line-height: 1.2 !important;
+  font-weight: 800 !important;
+  color: #1e2a44 !important;
+}
+[data-pirpir-prefix] > * {
+  font-size: 13px !important;
+  line-height: 1.2 !important;
+}
 
 /* Filtre sıfırlama uyarısı ve iskelet kartlar */
 [class*="FlightFiltersReset-module__root___"] {
@@ -680,6 +697,7 @@ const CARD = '[data-role="flight-card"]';
 type WidgetL10n = {
   select: string;
   showMore: string;
+  baggage: string;
   stopsCount: (n: number) => string;
   badges: {
     onlyDirect: string;
@@ -748,6 +766,15 @@ function localizeWidgetTexts(root: ShadowRoot, l10n: WidgetL10n) {
       if (el.dataset.pirpirL10n !== label) el.dataset.pirpirL10n = label;
     } else if (el.dataset.pirpirL10n) {
       delete el.dataset.pirpirL10n;
+    }
+  });
+
+  root.querySelectorAll<HTMLElement>('[class*="FlightCard-module__cardLeftBaggageLeftPc___"]').forEach((el) => {
+    const raw = [...el.childNodes].filter((n) => n.nodeType === 3).map((n) => n.textContent ?? "").join("").trim();
+    if (/^baggage$/i.test(raw) && l10n.baggage.toLowerCase() !== "baggage") {
+      if (el.dataset.pirpirPrefix !== l10n.baggage) el.dataset.pirpirPrefix = l10n.baggage;
+    } else if (el.dataset.pirpirPrefix) {
+      delete el.dataset.pirpirPrefix;
     }
   });
 }
@@ -1392,6 +1419,7 @@ function LiveWidgetInner({ q, widgetId }: { q: MultiQuery; widgetId?: string | n
     () => ({
       select: t("liveSelect"),
       showMore: t("liveShowMore"),
+      baggage: t("filters.bagsTitle"),
       stopsCount: (count: number) => t("liveStopsCount", { count }),
       badges: {
         onlyDirect: t("liveBadge.onlyDirect"),

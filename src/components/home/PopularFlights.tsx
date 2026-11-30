@@ -18,6 +18,12 @@ import { intlLocale } from "@/lib/intl";
 
 const CATEGORIES: CategoryId[] = ["all", "tr", "eu", "sea", "city"];
 
+function shortCardAirline(name: string): string {
+  if (/^Corendon\b/i.test(name)) return "Corendon";
+  if (/^TUI\b/i.test(name)) return "TUI fly";
+  return name;
+}
+
 const ILLUSTRATIONS = {
   ist: Istanbul, ayt: Antalya, fco: Roma, bcn: Barselona, lhr: Londra, cdg: Paris,
   adb: Izmir, bjv: Bodrum, dxb: Dubai, nyc: NewYork, lis: Lizbon, ams: Amsterdam,
@@ -62,6 +68,8 @@ export function PopularFlights({
   routeLinks = {},
   loading,
   live,
+  hubs,
+  onPickHub,
 }: {
   fromLabel: string;
   fromCodes: string[];
@@ -71,6 +79,8 @@ export function PopularFlights({
   routeLinks?: RouteLinkMap;
   loading: boolean;
   live: boolean;
+  hubs?: string[];
+  onPickHub?: (code: string) => void;
 }) {
   const t = useTranslations("home.popular");
   const tc = useTranslations("common");
@@ -152,6 +162,30 @@ export function PopularFlights({
         </div>
       </div>
 
+      {hubs && onPickHub && (
+        <div data-testid="hub-switcher" className="flex flex-wrap items-center gap-2">
+          {hubs.map((code) => {
+            const active = fromCodes.length === 1 && fromCodes[0] === code;
+            return (
+              <button
+                key={code}
+                type="button"
+                data-hub={code}
+                aria-pressed={active}
+                onClick={() => onPickHub(code)}
+                className={`min-h-[44px] cursor-pointer rounded-pill border-2 border-solid px-4 py-2 text-[14px] font-extrabold leading-none transition-colors ${
+                  active
+                    ? "border-primary bg-sky text-primary"
+                    : "border-line bg-white text-muted hover:border-primary/50 hover:text-ink"
+                }`}
+              >
+                {coreCityByCode(code, locale)}
+              </button>
+            );
+          })}
+        </div>
+      )}
+
       <div
         aria-busy={loading}
         className={`grid grid-cols-[repeat(auto-fill,minmax(min(320px,100%),1fr))] items-stretch gap-[18px] transition-opacity ${loading ? "opacity-60" : ""}`}
@@ -172,7 +206,7 @@ export function PopularFlights({
 
           const stops = deal ? deal.stops : fact?.stops;
           const mins = deal && deal.mins > 0 ? deal.mins : (fact?.mins ?? 0);
-          const airlines = (deal?.airlines.length ? deal.airlines : (fact?.airlines ?? [])).slice(0, 2);
+          const airlines = [...new Set((deal?.airlines.length ? deal.airlines : (fact?.airlines ?? [])).map(shortCardAirline))].slice(0, 2);
           const infoParts: string[] = [];
           if (stops !== undefined) infoParts.push(stopsLabel(stops));
           if (mins > 0) infoParts.push(tc("duration", minsParts(mins, true)));
@@ -204,7 +238,7 @@ export function PopularFlights({
                   <span className="font-display text-[24px] font-semibold leading-[1.15] sm:text-[26px]">
                     {coreCityByCode(d.code, locale)}
                   </span>
-                  <span className="text-[14px] font-bold text-muted sm:text-[15px]">
+                  <span className="truncate text-[13px] font-bold text-muted sm:text-[14px]">
                     {countryName(findCoreAirport(d.code)?.country ?? "", locale)} · {(deal?.airports ?? d.airports).join(", ")}
                   </span>
                 </div>
