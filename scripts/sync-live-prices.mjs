@@ -153,6 +153,18 @@ async function readLiveEurPrice(page, target) {
     adults: "1",
   });
   const url = `${BASE}/zoeken?${qs.toString()}`;
+  // Ana sayfadaki kart tıklamasıyla birebir aynı davranış: "En ucuz" sıralamasıyla aç
+  await page.addInitScript(
+    ({ to, date }) => {
+      try {
+        window.sessionStorage.setItem(
+          "vd.initialSort",
+          JSON.stringify({ to: to.replace(/^city:/i, "").toUpperCase(), date, mode: "cheap", at: Date.now() }),
+        );
+      } catch {}
+    },
+    { to: target.to, date: target.date },
+  );
   await page.goto(url, { waitUntil: "domcontentloaded", timeout: 25_000 });
 
   // Kartların shadow DOM'a düşmesini bekle (en fazla 22 sn)
@@ -167,8 +179,8 @@ async function readLiveEurPrice(page, target) {
   }
   if (cards === 0) return { ok: false, reason: "no-cards" };
 
-  // Kalan havayollarının oturması için kısa bekleme
-  await page.waitForTimeout(3000);
+  // Kalan havayolları + "En ucuz" sıralamasının oturması için bekleme
+  await page.waitForTimeout(3500);
 
   return page.evaluate(() => {
     const sr = document.getElementById("tpwl-tickets")?.shadowRoot;
@@ -219,9 +231,9 @@ async function main() {
     locale: "nl-NL",
     timezoneId: "Europe/Amsterdam",
   });
-  const page = await ctx.newPage();
 
   for (const t of targets) {
+    const page = await ctx.newPage();
     try {
       const res = await readLiveEurPrice(page, t);
       if (res.ok) {
@@ -238,6 +250,8 @@ async function main() {
       }
     } catch (err) {
       console.warn(`  ! ${t.from} → ${t.to}: hata (${err instanceof Error ? err.message : err})`);
+    } finally {
+      await page.close();
     }
   }
 

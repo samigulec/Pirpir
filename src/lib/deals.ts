@@ -345,18 +345,28 @@ async function tpMonthlyFor(
   const eligible = [...deduped.values()];
   if (!eligible.length) return { deal: null, fact };
 
-  // Tazelik öncelikli seçim: canlı doğrulanmış (<48s) veya çok taze (≤3 gün) kayıtlar, bayat (4–14 gün) uç değerlerin önüne geçer
-  const freshPool = eligible.filter((e) => e.liveVerified || (e.seenAt && daysBetween(e.seenAt, today) <= 3));
-  const stalePool = eligible.filter((e) => !e.liveVerified && (!e.seenAt || daysBetween(e.seenAt, today) > 3));
-  const bestFresh = pickPreferredCandidate(freshPool);
-  const bestStale = pickPreferredCandidate(stalePool);
-
+  // Katmanlı seçim:
+  // 0. Öncelik (KESİN): Son 24 saatte gerçek canlı White Label'da doğrulanmış fiyatlar (`liveVerified`).
+  //    Doğrulanmamış Aviasales önbelleği hiçbir zaman canlı doğrulanmış bir fiyatın önüne geçemez
+  //    (aksi halde önbellekteki ucuz ama bayat/gerçek dışı tarih sürekli canlı fiyatı ezer).
+  // 1. Öncelik: Canlı doğrulama yoksa son ≤3 günde görülen taze önbellek kayıtları.
+  // 2. Öncelik: 4–14 günlük yedek kayıtlar.
+  const livePool = eligible.filter((e) => e.liveVerified);
   let best: CandidateEntry;
-  if (bestFresh && bestStale) {
-    const staleMuchCheaper = bestStale.priceEur < bestFresh.priceEur * 0.72 && bestFresh.priceEur - bestStale.priceEur > 35;
-    best = staleMuchCheaper ? bestStale : bestFresh;
+  if (livePool.length) {
+    best = pickPreferredCandidate(livePool)!;
   } else {
-    best = (bestFresh ?? bestStale)!;
+    const freshPool = eligible.filter((e) => e.seenAt && daysBetween(e.seenAt, today) <= 3);
+    const stalePool = eligible.filter((e) => !e.seenAt || daysBetween(e.seenAt, today) > 3);
+    const bestFresh = pickPreferredCandidate(freshPool);
+    const bestStale = pickPreferredCandidate(stalePool);
+
+    if (bestFresh && bestStale) {
+      const staleMuchCheaper = bestStale.priceEur < bestFresh.priceEur * 0.72 && bestFresh.priceEur - bestStale.priceEur > 35;
+      best = staleMuchCheaper ? bestStale : bestFresh;
+    } else {
+      best = (bestFresh ?? bestStale)!;
+    }
   }
 
   const airlinePool = best.transfers === 0 ? eligible.filter((x) => x.transfers === 0) : eligible;
@@ -454,9 +464,9 @@ export async function getDestinationDealsWithMeta(
   const remaining = list.filter((d) => !publishedMap.has(d.id));
   const byId = new Map(remaining.map((d) => [d.id, d]));
 
-  // Ortaklık modunda (Travelpayouts): paylaşılan 12 aylık önbellek + son 48 saatlik canlı widget beslemesi (seçim öncesi birleşir)
+  // Ortaklık modunda (Travelpayouts): paylaşılan 12 aylık önbellek + son 24 saatlik canlı widget beslemesi (seçim öncesi birleşir)
   if (src === "travelpayouts" && rates) {
-    const liveRows = await readLiveWidgetPricesForOrigins(from, 48).catch(() => [] as LiveWidgetRow[]);
+    const liveRows = await readLiveWidgetPricesForOrigins(from, 24).catch(() => [] as LiveWidgetRow[]);
     const liveByDestId = new Map<string, LiveWidgetRow[]>();
     for (const d of remaining) {
       const destCodes = new Set([d.code, d.to.replace(/^city:/i, ""), ...d.airports].map((c) => c.toUpperCase()));
