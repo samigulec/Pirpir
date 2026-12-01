@@ -35,7 +35,7 @@ export async function SiteFooter() {
           <Link href={routeHref({ from: "amsterdam", to: "istanbul" })} className={link}>{t("istanbul")}</Link>
           <Link href={routeHref({ from: "amsterdam", to: "antalya" })} className={link}>{t("antalya")}</Link>
           <Link href={routeHref({ from: "amsterdam", to: "izmir" })} className={link}>{t("izmir")}</Link>
-          {HOLIDAYS.slice(0, 2).map((h) => (
+          {HOLIDAYS.filter((h) => h.slug === "zomervakantie" || h.slug === "meivakantie" || h.slug === "bayram").map((h) => (
             <Link key={h.slug} href={{ pathname: "/tatiller/[sezon]", params: { sezon: h.slug } }} className={link}>
               {pick(h.badge, locale)}
             </Link>

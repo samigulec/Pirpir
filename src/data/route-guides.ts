@@ -8,9 +8,15 @@ export type HeroArtKey =
   | "izmir"
   | "ankara"
   | "bodrum"
+  | "dalaman"
   | "gaziantep"
   | "trabzon"
   | "kayseri"
+  | "konya"
+  | "samsun"
+  | "adana"
+  | "malatya"
+  | "kapadokya"
   | "londra"
   | "barselona"
   | "roma"
@@ -193,8 +199,8 @@ export const CITY_GUIDES: Record<string, CityGuide> = {
   },
 
   DLM: {
-    illustration: "sky",
-    heroBg: "#EAF3FF",
+    illustration: "dalaman",
+    heroBg: "#D7ECFF",
     airportsShort: "DLM",
     airports: [
       {
@@ -364,6 +370,151 @@ export const CITY_GUIDES: Record<string, CityGuide> = {
       PASSPORT_TIP,
     ],
     others: ["IST", "ESB", "ASR", "GZT"],
+  },
+
+  KYA: {
+    illustration: "konya",
+    heroBg: "#FFF1C9",
+    airportsShort: "KYA",
+    airports: [
+      {
+        code: "KYA",
+        name: { tr: "Konya Havalimanı", en: "Konya Airport", nl: "Luchthaven Konya", de: "Flughafen Konya", fr: "Aéroport de Konya", es: "Aeropuerto de Konya", it: "Aeroporto di Konya" },
+        side: { tr: "Merkeze 18 km · Selçuklu", en: "18 km north · Selçuklu", nl: "18 km ten noorden · Selçuklu", de: "18 km nördlich · Selçuklu", fr: "À 18 km au nord · Selçuklu", es: "A 18 km al norte · Selçuklu", it: "A 18 km a nord · Selçuklu" },
+        tone: "ink",
+        facts: [
+          { tr: "Havaş otobüsleri her uçuş sonrası şehir merkezine gider (~30 dk)", en: "Havaş shuttles meet every flight to the city centre (~30 min)", nl: "Havaş-bussen rijden na elke vlucht naar het centrum (~30 min)", de: "Havaş-Busse fahren nach jedem Flug ins Zentrum (~30 Min.)", fr: "Navettes Havaş vers le centre après chaque vol (~30 min)", es: "Autobuses Havaş al centro tras cada vuelo (~30 min)", it: "Navette Havaş per il centro dopo ogni volo (~30 min)" },
+          { tr: "Hollanda (Amsterdam/Rotterdam) ve Almanya'dan yazın direkt, yıl boyu İstanbul aktarmalı uçuşlar", en: "Direct summer flights from the Netherlands & Germany; year-round via Istanbul", nl: "Directe zomervluchten vanuit Nederland & Duitsland; hele jaar via Istanbul", de: "Direkte Sommerflüge aus den Niederlanden & Deutschland; ganzjährig über Istanbul", fr: "Vols directs l'été depuis les Pays-Bas et l'Allemagne ; toute l'année via Istanbul", es: "Directos en verano desde Países Bajos y Alemania; todo el año vía Estambul", it: "Diretti in estate da Paesi Bassi e Germania; tutto l'anno via Istanbul" },
+          { tr: "Yüksek Hızlı Tren (YHT) ile Ankara ve İstanbul'a kolay devam bağlantısı", en: "Easy high-speed train (YHT) connections to Ankara and Istanbul", nl: "Goede hogesnelheidstrein (YHT) naar Ankara en Istanbul", de: "Gute Hochgeschwindigkeitszug-Anbindung (YHT) nach Ankara und Istanbul", fr: "Liaison TGV (YHT) rapide vers Ankara et Istanbul", es: "Conexión en tren de alta velocidad (YHT) a Ankara y Estambul", it: "Collegamento alta velocità (YHT) per Ankara e Istanbul" },
+        ],
+      },
+    ],
+    tips: [
+      {
+        character: "gunes",
+        role: { tr: "Güneş · hava durumu", en: "Güneş · weather", nl: "Güneş · het weer", de: "Güneş · das Wetter", fr: "Güneş · la météo", es: "Güneş · el tiempo", it: "Güneş · meteo" },
+        quote: { tr: "“Konya'da kışlar soğuk, yaz akşamları ferah olur; mevsime göre katmanlı giyin.”", en: "“Winters are crisp and summer nights are breezy — pack layers.”", nl: "“Winters zijn koud en zomeravonden fris — kleed je in laagjes.”", de: "“Winter sind kalt und Sommerabende frisch — Zwiebellook einpacken.”", fr: "“Les hivers sont froids et les soirs d'été frais : pense aux couches.”", es: "“Los inviernos son fríos y las noches de verano frescas; lleva capas.”", it: "“Inverni freddi e sere estive fresche: vestiti a strati.”" },
+      },
+      BAG_TIP,
+      PASSPORT_TIP,
+    ],
+    others: ["ESB", "ASR", "AYT", "IST"],
+  },
+
+  SZF: {
+    illustration: "samsun",
+    heroBg: "#D8F1E2",
+    airportsShort: "SZF",
+    airports: [
+      {
+        code: "SZF",
+        name: { tr: "Samsun Çarşamba Havalimanı", en: "Samsun Çarşamba Airport", nl: "Luchthaven Samsun Çarşamba", de: "Flughafen Samsun Çarşamba", fr: "Aéroport de Samsun Çarşamba", es: "Aeropuerto de Samsun Çarşamba", it: "Aeroporto di Samsun Çarşamba" },
+        side: { tr: "Merkeze 25 km · doğu", en: "25 km east of centre", nl: "25 km ten oosten van het centrum", de: "25 km östlich des Zentrums", fr: "À 25 km à l'est du centre", es: "A 25 km al este del centro", it: "A 25 km a est del centro" },
+        tone: "ink",
+        facts: [
+          { tr: "BAFAŞ servis otobüsleri Samsun merkez ve Bafra yönüne düzenli kalkar", en: "BAFAŞ shuttle buses connect the airport to Samsun centre and Bafra", nl: "BAFAŞ-bussen verbinden de luchthaven met Samsun centrum en Bafra", de: "BAFAŞ-Shuttlebusse fahren ins Zentrum von Samsun und nach Bafra", fr: "Navettes BAFAŞ vers le centre de Samsun et Bafra", es: "Autobuses BAFAŞ al centro de Samsun y Bafra", it: "Navette BAFAŞ per il centro di Samsun e Bafra" },
+          { tr: "Ordu, Sinop ve Amasya çevresi için pratik Karadeniz giriş noktası", en: "Convenient Black Sea gateway for Amasya, Sinop and Ordu", nl: "Handige toegangspoort aan de Zwarte Zee voor Amasya, Sinop en Ordu", de: "Praktischer Zugang am Schwarzen Meer für Amasya, Sinop und Ordu", fr: "Porte d'accès pratique sur la mer Noire pour Amasya, Sinop et Ordu", es: "Acceso cómodo en el mar Negro hacia Amasya, Sinop y Ordu", it: "Comodo scalo sul Mar Nero per Amasya, Sinop e Ordu" },
+          { tr: "Düsseldorf'tan sezonluk direkt, yıl boyu İstanbul (IST/SAW) üzerinden sık bağlantı", en: "Seasonal direct flights from Düsseldorf; frequent year-round flights via Istanbul", nl: "Seizoensgebonden direct vanaf Düsseldorf; hele jaar via Istanbul", de: "Saisonal direkt ab Düsseldorf; ganzjährig über Istanbul", fr: "Directs saisonniers depuis Düsseldorf ; toute l'année via Istanbul", es: "Directos de temporada desde Düsseldorf; todo el año vía Estambul", it: "Diretti stagionali da Düsseldorf; tutto l'anno via Istanbul" },
+        ],
+      },
+    ],
+    tips: [
+      {
+        character: "gunes",
+        role: { tr: "Güneş · hava durumu", en: "Güneş · weather", nl: "Güneş · het weer", de: "Güneş · das Wetter", fr: "Güneş · la météo", es: "Güneş · el tiempo", it: "Güneş · meteo" },
+        quote: { tr: "“Samsun sahili Haziran–Eylül arası en güneşli dönemini yaşar.”", en: "“The Samsun coast is sunniest between June and September.”", nl: "“De kust van Samsun is het zonnigst van juni tot september.”", de: "“Die Küste von Samsun ist von Juni bis September am sonnigsten.”", fr: "“La côte de Samsun est la plus ensoleillée de juin à septembre.”", es: "“La costa de Samsun disfruta más sol entre junio y septiembre.”", it: "“La costa di Samsun è più soleggiata da giugno a settembre.”" },
+      },
+      BAG_TIP,
+      PASSPORT_TIP,
+    ],
+    others: ["TZX", "IST", "ESB", "ASR"],
+  },
+
+  ADA: {
+    illustration: "adana",
+    heroBg: "#FFE2C6",
+    airportsShort: "ADA · COV",
+    airports: [
+      {
+        code: "ADA",
+        name: { tr: "Çukurova / Adana Bölgesi", en: "Çukurova / Adana Region", nl: "Regio Çukurova / Adana", de: "Region Çukurova / Adana", fr: "Région de Çukurova / Adana", es: "Región de Çukurova / Adana", it: "Regione di Çukurova / Adana" },
+        side: { tr: "Adana & Mersin girişi", en: "Gateway to Adana & Mersin", nl: "Toegang tot Adana & Mersin", de: "Tor zu Adana & Mersin", fr: "Accès à Adana & Mersin", es: "Acceso a Adana y Mersin", it: "Accesso ad Adana e Mersin" },
+        tone: "ink",
+        facts: [
+          { tr: "Adana ve Mersin merkezine Havaş servisleriyle direkt ulaşım", en: "Direct Havaş shuttles to both Adana and Mersin centres", nl: "Directe Havaş-bussen naar zowel Adana als Mersin", de: "Direkte Havaş-Busse nach Adana und Mersin", fr: "Navettes Havaş directes vers Adana et Mersin", es: "Autobuses Havaş directos a Adana y Mersin", it: "Navette Havaş dirette per Adana e Mersin" },
+          { tr: "SunExpress, Pegasus, AJet ve Turkish Airlines'ın Avrupa bağlantıları", en: "European connections with SunExpress, Pegasus, AJet and Turkish Airlines", nl: "Europese verbindingen met SunExpress, Pegasus, AJet en Turkish Airlines", de: "Europa-Verbindungen mit SunExpress, Pegasus, AJet und Turkish Airlines", fr: "Liaisons européennes via SunExpress, Pegasus, AJet et Turkish Airlines", es: "Conexiones europeas con SunExpress, Pegasus, AJet y Turkish Airlines", it: "Collegamenti europei con SunExpress, Pegasus, AJet e Turkish Airlines" },
+          { tr: "İlkbahar ve sonbahar sıcaklığı 25 °C civarında, yaz ayları çok sıcaktır", en: "Spring and autumn average ~25 °C; July–August are very hot", nl: "Voor- en najaar rond 25 °C; juli en augustus zijn erg heet", de: "Frühling und Herbst ca. 25 °C; Juli–August sind sehr heiß", fr: "Printemps et automne autour de 25 °C ; été très chaud", es: "Primavera y otoño rondan los 25 °C; verano muy caluroso", it: "Primavera e autunno sui 25 °C; estate molto calda" },
+        ],
+      },
+    ],
+    tips: [
+      {
+        character: "gunes",
+        role: { tr: "Güneş · seyahat notu", en: "Güneş · travel tip", nl: "Güneş · reistip", de: "Güneş · Reisetipp", fr: "Güneş · conseil voyage", es: "Güneş · consejo de viaje", it: "Güneş · consiglio viaggio" },
+        quote: { tr: "“Adana ve Mersin için Nisan–Mayıs ve Ekim ayları hem ılık hem keyifli.”", en: "“April–May and October are the most pleasant months for Adana and Mersin.”", nl: "“April–mei en oktober zijn het aangenaamst voor Adana en Mersin.”", de: "“April–Mai und Oktober sind die angenehmsten Monate für Adana und Mersin.”", fr: "“Avril–mai et octobre sont les mois les plus agréables pour Adana et Mersin.”", es: "“Abril–mayo y octubre son los meses más agradables para Adana y Mersin.”", it: "“Aprile–maggio e ottobre sono i mesi più piacevoli per Adana e Mersin.”" },
+      },
+      BAG_TIP,
+      PASSPORT_TIP,
+    ],
+    others: ["GZT", "AYT", "ESB", "IST"],
+  },
+
+  MLX: {
+    illustration: "malatya",
+    heroBg: "#FFE8B8",
+    airportsShort: "MLX",
+    airports: [
+      {
+        code: "MLX",
+        name: { tr: "Malatya Erhaç Havalimanı", en: "Malatya Erhaç Airport", nl: "Luchthaven Malatya Erhaç", de: "Flughafen Malatya Erhaç", fr: "Aéroport de Malatya Erhaç", es: "Aeropuerto de Malatya Erhaç", it: "Aeroporto di Malatya Erhaç" },
+        side: { tr: "Merkeze 34 km · batı", en: "34 km west of centre", nl: "34 km ten westen van het centrum", de: "34 km westlich des Zentrums", fr: "À 34 km à l'ouest du centre", es: "A 34 km al oeste del centro", it: "A 34 km a ovest del centro" },
+        tone: "ink",
+        facts: [
+          { tr: "MOTAŞ ve Havaş servisleri iniş saatlerine göre merkeze gider (~35 dk)", en: "MOTAŞ and Havaş shuttles match flight arrivals (~35 min to centre)", nl: "MOTAŞ- en Havaş-bussen sluiten aan op vluchten (~35 min naar centrum)", de: "MOTAŞ- und Havaş-Busse fahren passend zu Ankünften (~35 Min.)", fr: "Navettes MOTAŞ et Havaş calées sur les arrivées (~35 min)", es: "Autobuses MOTAŞ y Havaş coordinados con los vuelos (~35 min)", it: "Navette MOTAŞ e Havaş in coincidenza con i voli (~35 min)" },
+          { tr: "İstanbul (IST/SAW) ve Ankara (ESB) üzerinden yıl boyu günlük bağlantılar", en: "Daily year-round connections via Istanbul (IST/SAW) and Ankara (ESB)", nl: "Dagelijkse verbindingen via Istanbul (IST/SAW) en Ankara (ESB)", de: "Tägliche Verbindungen über Istanbul (IST/SAW) und Ankara (ESB)", fr: "Liaisons quotidiennes via Istanbul (IST/SAW) et Ankara (ESB)", es: "Conexiones diarias vía Estambul (IST/SAW) y Ankara (ESB)", it: "Collegamenti giornalieri via Istanbul (IST/SAW) e Ankara (ESB)" },
+          { tr: "Yaz sezonunda Düsseldorf ve Frankfurt'tan sezonluk direkt uçuşlar bulunur", en: "Seasonal direct flights from Düsseldorf and Frankfurt in summer", nl: "In de zomer seizoensgebonden directe vluchten vanaf Düsseldorf en Frankfurt", de: "Im Sommer saisonale Direktflüge ab Düsseldorf und Frankfurt", fr: "Vols directs saisonniers l'été depuis Düsseldorf et Francfort", es: "Vuelos directos de verano desde Düsseldorf y Fráncfort", it: "Voli diretti estivi da Düsseldorf e Francoforte" },
+        ],
+      },
+    ],
+    tips: [
+      {
+        character: "gunes",
+        role: { tr: "Güneş · sezon notu", en: "Güneş · season tip", nl: "Güneş · seizoentip", de: "Güneş · Saisontipp", fr: "Güneş · conseil saison", es: "Güneş · consejo de temporada", it: "Güneş · consiglio stagione" },
+        quote: { tr: "“Kayısı hasadı Temmuz'da; Mayıs–Eylül arası Malatya'ya gitmek için en güzel dönem.”", en: "“Apricot harvest is in July; May–September is the nicest time to visit.”", nl: "“De abrikozenoogst is in juli; mei–september is de beste reistijd.”", de: "“Die Aprikosenernte ist im Juli; Mai–September ist die schönste Reisezeit.”", fr: "“La récolte d'abricots a lieu en juillet ; mai–septembre est la période idéale.”", es: "“La cosecha de albaricoques es en julio; mayo–septiembre es la mejor época.”", it: "“La raccolta delle albicocche è a luglio; maggio–settembre è il periodo migliore.”" },
+      },
+      BAG_TIP,
+      PASSPORT_TIP,
+    ],
+    others: ["GZT", "ASR", "ESB", "IST"],
+  },
+
+  NAV: {
+    illustration: "kapadokya",
+    heroBg: "#FFE8B8",
+    airportsShort: "NAV · ASR",
+    airports: [
+      {
+        code: "NAV",
+        name: { tr: "Nevşehir Kapadokya Havalimanı", en: "Nevşehir Kapadokya Airport", nl: "Luchthaven Nevşehir Kapadokya", de: "Flughafen Nevşehir Kapadokya", fr: "Aéroport de Nevşehir Kapadokya", es: "Aeropuerto de Nevşehir Kapadokya", it: "Aeroporto di Nevşehir Kapadokya" },
+        side: { tr: "Göreme'ye 40 km", en: "40 km to Göreme", nl: "40 km naar Göreme", de: "40 km nach Göreme", fr: "À 40 km de Göreme", es: "A 40 km de Göreme", it: "A 40 km da Göreme" },
+        tone: "ink",
+        facts: [
+          { tr: "Göreme, Ürgüp ve Avanos otellerine paylaşımlı transferle 35–45 dk", en: "35–45 min by shared shuttle to Göreme, Ürgüp and Avanos hotels", nl: "35–45 min per gedeelde shuttle naar hotels in Göreme, Ürgüp en Avanos", de: "35–45 Min. per Shuttle zu Hotels in Göreme, Ürgüp und Avanos", fr: "35–45 min en navette vers les hôtels de Göreme, Ürgüp et Avanos", es: "35–45 min en traslado compartido a hoteles de Göreme, Ürgüp y Avanos", it: "35–45 min in navetta per gli hotel di Göreme, Ürgüp e Avanos" },
+          { tr: "Alternatif olarak Kayseri (ASR, ~1 saat) daha fazla direkt Avrupa seferi sunar", en: "Kayseri (ASR, ~1 h away) offers additional direct European flight options", nl: "Kayseri (ASR, ~1 uur) biedt vaak extra directe Europese vluchten", de: "Kayseri (ASR, ~1 Std.) bietet oft zusätzliche Direktflüge aus Europa", fr: "Kayseri (ASR, ~1 h) offre souvent plus de vols directs depuis l'Europe", es: "Kayseri (ASR, ~1 h) ofrece más opciones directas desde Europa", it: "Kayseri (ASR, ~1 ora) offre ulteriori voli diretti dall'Europa" },
+          { tr: "İstanbul (IST/SAW) üzerinden günde birçok aktarmalı bağlantı", en: "Multiple daily connections via Istanbul (IST/SAW)", nl: "Meerdere dagelijkse verbindingen via Istanbul (IST/SAW)", de: "Mehrmals täglich erreichbar über Istanbul (IST/SAW)", fr: "Plusieurs liaisons quotidiennes via Istanbul (IST/SAW)", es: "Varias conexiones diarias vía Estambul (IST/SAW)", it: "Più collegamenti giornalieri via Istanbul (IST/SAW)" },
+        ],
+      },
+    ],
+    tips: [
+      {
+        character: "gunes",
+        role: { tr: "Güneş · balon notu", en: "Güneş · balloon tip", nl: "Güneş · ballontip", de: "Güneş · Ballontipp", fr: "Güneş · conseil montgolfière", es: "Güneş · consejo globo", it: "Güneş · consiglio mongolfiera" },
+        quote: { tr: "“Sıcak hava balonu için sabahlar serin olur; Nisan–Haziran ve Eylül–Ekim en ideal aylar.”", en: "“Sunrise balloon mornings are chilly; April–June and Sept–Oct are ideal.”", nl: "“Vroege ballonochtenden zijn fris; april–juni en sept–okt zijn ideaal.”", de: "“Ballonfahrten am Morgen sind kühl; April–Juni und Sept.–Okt. sind ideal.”", fr: "“Les matins en montgolfière sont frais ; avril–juin et sept.–oct. sont parfaits.”", es: "“Las mañanas en globo son frescas; abril–junio y sept–oct son ideales.”", it: "“Le mattine in mongolfiera sono fresche; aprile–giugno e sett–ott sono ideali.”" },
+      },
+      BAG_TIP,
+      PASSPORT_TIP,
+    ],
+    others: ["ASR", "IST", "ESB", "AYT"],
   },
 
   LON: {
@@ -715,6 +866,12 @@ export const CITY_HERO_ART: Record<string, { illustration: HeroArtKey; heroBg: s
   GZT: { illustration: "gaziantep", heroBg: "#FFE8B8" },
   TZX: { illustration: "trabzon", heroBg: "#D8F1E2" },
   ASR: { illustration: "kayseri", heroBg: "#D7ECFF" },
+  DLM: { illustration: "dalaman", heroBg: "#D7ECFF" },
+  KYA: { illustration: "konya", heroBg: "#FFF1C9" },
+  SZF: { illustration: "samsun", heroBg: "#D8F1E2" },
+  ADA: { illustration: "adana", heroBg: "#FFE2C6" },
+  MLX: { illustration: "malatya", heroBg: "#FFE8B8" },
+  NAV: { illustration: "kapadokya", heroBg: "#FFE8B8" },
   LON: { illustration: "londra", heroBg: "#D7ECFF" },
   LHR: { illustration: "londra", heroBg: "#D7ECFF" },
   BCN: { illustration: "barselona", heroBg: "#FFE2C6" },

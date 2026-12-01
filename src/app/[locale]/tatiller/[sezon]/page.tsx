@@ -31,7 +31,7 @@ const UI = {
   holidays: { tr: "Tatiller", en: "Holidays", nl: "Vakanties", de: "Ferien", fr: "Vacances", es: "Vacaciones", it: "Vacanze" } satisfies L,
   datesTitle: { tr: "Hollanda resmi tatil tarihleri", en: "Official Dutch school holiday dates", nl: "Officiële schoolvakantie data (Nederland)", de: "Offizielle Schulferien (Niederlande)", fr: "Dates officielles des vacances (Pays-Bas)", es: "Fechas oficiales de vacaciones (Países Bajos)", it: "Date ufficiali delle vacanze (Paesi Bassi)" } satisfies L,
   fromAirports: { tr: "Hızlı kalkış havalimanı seç", en: "Compare departure airports", nl: "Vergelijk vertrekluchthavens", de: "Abflughäfen vergleichen", fr: "Comparer les aéroports de départ", es: "Comparar aeropuertos de salida", it: "Confronta gli aeroporti di partenza" } satisfies L,
-  routesTitle: { tr: "Amsterdam çıkışlı popüler tatil rotaları", en: "Popular holiday routes from Amsterdam", nl: "Populaire vakantieroutes vanaf Amsterdam", de: "Beliebte Ferienrouten ab Amsterdam", fr: "Itinéraires populaires depuis Amsterdam", es: "Rutas populares desde Ámsterdam", it: "Rotte popolari da Amsterdam" } satisfies L,
+  routesTitle: { tr: "{city} çıkışlı popüler tatil rotaları", en: "Popular holiday routes from {city}", nl: "Populaire vakantieroutes vanaf {city}", de: "Beliebte Ferienrouten ab {city}", fr: "Itinéraires populaires depuis {city}", es: "Rutas populares desde {city}", it: "Rotte popolari da {city}" } satisfies L,
   seeLive: { tr: "Canlı fiyatlara bak →", en: "Check live prices →", nl: "Bekijk live prijzen →", de: "Live-Preise ansehen →", fr: "Voir les prix en direct →", es: "Ver precios en vivo →", it: "Vedi prezzi live →" } satisfies L,
   routeGuide: { tr: "Rota rehberi", en: "Route guide", nl: "Routegids", de: "Routenguide", fr: "Guide de la route", es: "Guía de la ruta", it: "Guida alla rotta" } satisfies L,
   faqTitle: { tr: "Sık sorulan sorular", en: "Frequently asked questions", nl: "Veelgestelde vragen", de: "Häufige Fragen", fr: "Questions fréquentes", es: "Preguntas frecuentes", it: "Domande frequenti" } satisfies L,
@@ -59,11 +59,24 @@ export async function generateMetadata({ params }: { params: Promise<Params> }):
   };
 }
 
-export default async function HolidaySeasonPage({ params }: { params: Promise<Params> }) {
-  const { locale, sezon } = await params;
+export default async function HolidaySeasonPage({
+  params,
+  searchParams,
+}: {
+  params: Promise<Params>;
+  searchParams: Promise<{ from?: string }>;
+}) {
+  const [{ locale, sezon }, sp] = await Promise.all([params, searchParams]);
   const spec = holidayBySlug(sezon);
   if (!spec) notFound();
   setRequestLocale(locale);
+
+  const rawFrom = (sp.from ?? "").trim().toUpperCase();
+  const selectedHub: (typeof COMPARE_HUBS)[number] = (COMPARE_HUBS as readonly string[]).includes(rawFrom)
+    ? (rawFrom as (typeof COMPARE_HUBS)[number])
+    : "AMS";
+  const selectedFromCode = selectedHub === "BRU" ? "city:BRU" : selectedHub;
+  const selectedHubCity = cityByCode(selectedFromCode, locale);
 
   const loc = intlLocale(locale);
   const tc = await getTranslations("common");
@@ -78,7 +91,7 @@ export default async function HolidaySeasonPage({ params }: { params: Promise<Pa
     spec.destinations.map(async (destCode) => {
       const destTp = destCode.replace(/^city:/, "");
       const airport = findAirport(expandCode(destCode, 1)[0]);
-      const routeSlugs = routeSlugsForCodes("AMS", destCode);
+      const routeSlugs = routeSlugsForCodes(selectedFromCode, destCode);
       let priceTry: number | null = null;
       let date = spec.defaultDepart;
       let returnDate = spec.defaultReturn;
@@ -86,7 +99,7 @@ export default async function HolidaySeasonPage({ params }: { params: Promise<Pa
       let airline: string | null = null;
 
       if (isLiveTp && rates) {
-        const monthly = await cachedRouteMonthly("AMS", destTp).catch(() => null);
+        const monthly = await cachedRouteMonthly(selectedHub, destTp).catch(() => null);
         if (monthly) {
           const hits = Object.entries(monthly)
             .filter(([ym, m]) => {
@@ -181,27 +194,34 @@ export default async function HolidaySeasonPage({ params }: { params: Promise<Pa
 
           <div className="flex flex-wrap items-center gap-2 pt-1">
             <span className="text-sm font-extrabold text-ink-soft">{pick(UI.fromAirports, locale)}:</span>
-            {COMPARE_HUBS.map((hub) => (
-              <Link
-                key={hub}
-                href={searchHref({
-                  from: [hub],
-                  to: "city:IST",
-                  date: spec.defaultDepart,
-                  returnDate: spec.defaultReturn,
-                })}
-                className="inline-flex min-h-[40px] items-center rounded-pill border-2 border-solid border-line bg-white px-4 py-1.5 font-display text-sm font-semibold text-ink no-underline transition-colors hover:border-primary hover:text-primary"
-              >
-                {cityByCode(hub, locale)} ({hub})
-              </Link>
-            ))}
+            {COMPARE_HUBS.map((hub) => {
+              const active = hub === selectedHub;
+              return (
+                <Link
+                  key={hub}
+                  href={{
+                    pathname: "/tatiller/[sezon]",
+                    params: { sezon },
+                    ...(hub === "AMS" ? {} : { query: { from: hub } }),
+                  }}
+                  aria-current={active ? "page" : undefined}
+                  className={`inline-flex min-h-[40px] items-center rounded-pill border-2 border-solid px-4 py-1.5 font-display text-sm font-semibold no-underline transition-colors ${
+                    active
+                      ? "border-ink bg-ink text-white"
+                      : "border-line bg-white text-ink hover:border-primary hover:text-primary"
+                  }`}
+                >
+                  {cityByCode(hub === "BRU" ? "city:BRU" : hub, locale)} ({hub})
+                </Link>
+              );
+            })}
           </div>
         </section>
 
         <section className="flex flex-col gap-5">
           <div className="flex flex-col gap-1">
             <h2 className="m-0 font-display text-[28px] font-bold leading-tight text-ink md:text-[34px]">
-              {pick(UI.routesTitle, locale)}
+              {pick(UI.routesTitle, locale).replaceAll("{city}", selectedHubCity)}
             </h2>
             <p className="m-0 text-sm font-semibold text-muted">{pick(UI.priceNote, locale)}</p>
           </div>
@@ -215,7 +235,7 @@ export default async function HolidaySeasonPage({ params }: { params: Promise<Pa
                 <div className="flex items-start justify-between gap-3">
                   <div className="flex flex-col">
                     <span className="font-display text-[22px] font-bold leading-tight text-ink">{c.city}</span>
-                    <span className="text-sm font-bold text-muted">{c.country} · AMS → {c.destTp}</span>
+                    <span className="text-sm font-bold text-muted">{c.country} · {selectedHub} → {c.destTp}</span>
                   </div>
                   <div className="flex flex-col items-end text-right">
                     {c.priceTry !== null ? (
@@ -244,7 +264,7 @@ export default async function HolidaySeasonPage({ params }: { params: Promise<Pa
 
                 <div className="flex flex-wrap items-center justify-between gap-2 pt-1">
                   <Link
-                    href={searchHref({ from: ["AMS"], to: c.destCode, date: c.date, returnDate: c.returnDate })}
+                    href={searchHref({ from: [selectedFromCode], to: c.destCode, date: c.date, returnDate: c.returnDate })}
                     className="inline-flex min-h-[42px] items-center rounded-pill bg-primary px-4 font-display text-sm font-semibold text-white no-underline hover:bg-primary-dark"
                   >
                     {pick(UI.seeLive, locale)}

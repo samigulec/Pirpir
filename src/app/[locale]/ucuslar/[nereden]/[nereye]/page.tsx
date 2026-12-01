@@ -6,24 +6,31 @@ import { SiteHeader } from "@/components/SiteHeader";
 import { SimpleFooter } from "@/components/SiteFooter";
 import { Price } from "@/components/Price";
 import {
+  Adana,
   Amsterdam,
   Ankara,
   Antalya,
   Barselona,
   Bodrum,
+  Dalaman,
   Dubai,
   Gaziantep,
   IstanbulHero,
   Izmir,
+  Kapadokya,
   Kayseri,
+  Konya,
   Lizbon,
   Londra,
+  Malatya,
   NewYork,
   Paris,
   Roma,
+  Samsun,
   Trabzon,
 } from "@/components/cities";
 import { MonthlyPrices } from "@/components/route/MonthlyPrices";
+import { AirlineBaggageTable } from "@/components/route/AirlineBaggageTable";
 import { Airports, CheapestDates, OtherCities, QuickFacts, RouteTips } from "@/components/route/RouteSections";
 import { TripExtras } from "@/components/route/TripExtras";
 import { cityByCode, countryName, findAirport } from "@/data/airports";
@@ -94,9 +101,15 @@ const HERO_ART: Record<HeroArtKey, (props: SVGProps<SVGSVGElement>) => React.JSX
   izmir: Izmir,
   ankara: Ankara,
   bodrum: Bodrum,
+  dalaman: Dalaman,
   gaziantep: Gaziantep,
   trabzon: Trabzon,
   kayseri: Kayseri,
+  konya: Konya,
+  samsun: Samsun,
+  adana: Adana,
+  malatya: Malatya,
+  kapadokya: Kapadokya,
   londra: Londra,
   barselona: Barselona,
   roma: Roma,
@@ -116,7 +129,8 @@ export default async function RoutePage({ params }: { params: Promise<Params> })
   const t = await getTranslations("route");
   const Hero = HERO_ART[route.to.illustration] ?? SkyHero;
   const n = names(route.from.searchCode, route.to.searchCode, locale);
-  const country = countryName(findAirport(route.to.airportCode)?.country ?? "", locale);
+  const toCountry = findAirport(route.to.airportCode)?.country ?? "";
+  const country = countryName(toCountry, locale);
   const loc = intlLocale(locale);
   const homeUrl = absoluteUrl("/", locale);
   const selfUrl = absoluteUrl({ pathname: "/ucuslar/[nereden]/[nereye]", params: { nereden, nereye } }, locale);
@@ -188,6 +202,7 @@ export default async function RoutePage({ params }: { params: Promise<Params> })
         />
         <CheapestDates route={route} />
         <Airports route={route} />
+        {toCountry === "TR" && <AirlineBaggageTable locale={locale} />}
         <RouteTips route={route} />
         <TripExtras city={n.to} iata={route.to.tpCode} locale={locale} />
         <OtherCities route={route} />

@@ -335,8 +335,10 @@ test.describe("Ortaklık modu (sahte Travelpayouts sunucusu)", () => {
     const xml = await sm.text();
     expect(xml).toContain("/vakanties/zomervakantie");
     expect(xml).toContain("/tr/tatiller/zomervakantie");
+    expect(xml).toContain("/vakanties/bayram");
+    expect(xml).toContain("/tr/tatiller/bayram");
 
-    // 2. Zomervakantie NL ve TR sayfaları 200, JSON-LD (FAQPage + BreadcrumbList) ve canlı fiyat kartları
+    // 2. Zomervakantie NL + DUS havalimanı geçişi + Bayram TR sayfası
     await page.goto("/vakanties/zomervakantie", { waitUntil: "networkidle" });
     await expect(page.locator("html")).toHaveAttribute("lang", "nl");
     await expect(page.locator("h1")).toContainText(/zomervakantie/i);
@@ -346,13 +348,29 @@ test.describe("Ortaklık modu (sahte Travelpayouts sunucusu)", () => {
     expect(ldTypes).toContain("FAQPage");
     expect(ldTypes).toContain("BreadcrumbList");
 
+    await page.goto("/vakanties/zomervakantie?from=DUS", { waitUntil: "networkidle" });
+    await expect(page.getByText(/DUS → IST/)).toBeVisible();
+
+    await page.goto("/tr/tatiller/bayram", { waitUntil: "networkidle" });
+    await expect(page.locator("html")).toHaveAttribute("lang", "tr");
+    await expect(page.locator("h1")).toContainText(/Bayram/i);
+
     await page.goto("/tr/tatiller/meivakantie", { waitUntil: "networkidle" });
     await expect(page.locator("html")).toHaveAttribute("lang", "tr");
     await expect(page.locator("h1")).toContainText(/Mayıs tatili/i);
 
-    // 3. Yeni zengin rehberli Kayseri ve Trabzon rota sayfalarında havalimanı kartı görünür
+    // 3. Yeni zengin rehberli Kayseri, Samsun, Konya ve Trabzon rota sayfalarında havalimanı + 6 havayolu bagaj tablosu görünür
     await page.goto("/vluchten/amsterdam/kayseri", { waitUntil: "networkidle" });
     await expect(page.getByText(/Kayseri Erkilet/i).first()).toBeVisible();
+    await expect(page.getByText("Corendon").first()).toBeVisible();
+    await expect(page.getByText("SunExpress").first()).toBeVisible();
+
+    await page.goto("/vluchten/amsterdam/samsun", { waitUntil: "networkidle" });
+    await expect(page.getByText(/Samsun Çarşamba/i).first()).toBeVisible();
+
+    await page.goto("/vluchten/dusseldorf/konya", { waitUntil: "networkidle" });
+    await expect(page.getByText(/Konya/i).first()).toBeVisible();
+
     await page.goto("/vluchten/dusseldorf/trabzon", { waitUntil: "networkidle" });
     await expect(page.getByText(/Trabzon/i).first()).toBeVisible();
 

@@ -3,7 +3,7 @@
 // yalnızca paylaşılan 12 aylık Travelpayouts önbelleğinden (seenAt ≤ 14 gün) okunur.
 import type { L } from "./mock/routes";
 
-export type HolidaySlug = "meivakantie" | "zomervakantie" | "herfstvakantie" | "kerstvakantie";
+export type HolidaySlug = "meivakantie" | "zomervakantie" | "herfstvakantie" | "kerstvakantie" | "bayram";
 
 export type HolidayPageSpec = {
   slug: HolidaySlug;
@@ -309,6 +309,80 @@ export const HOLIDAYS: HolidayPageSpec[] = [
       {
         q: { tr: "Yılbaşı tatilinde en ucuz uçuş günleri hangileri?", en: "Which days are cheapest during the Christmas break?", nl: "Welke dagen zijn het goedkoopst in de kerstvakantie?", de: "Welche Tage sind in den Weihnachtsferien am günstigsten?", fr: "Quels jours sont les moins chers pendant les vacances de Noël ?", es: "¿Qué días son más baratos en Navidad?", it: "Quali giorni costano meno durante le vacanze di Natale?" },
         a: { tr: "21–23 Aralık arası en pahalı günlerdir; 18 Aralık öncesi ya da 24–25 Aralık kalkışları ve 4 Ocak sonrası dönüşler genelde belirgin şekilde daha ucuzdur.", en: "21–23 December are the priciest; departing before 18 December or on 24–25 December and returning after 4 January is usually noticeably cheaper.", nl: "21–23 december zijn het duurst; vertrek vóór 18 december of op 24–25 december en terugvlucht na 4 januari zijn meestal merkbaar goedkoper.", de: "21.–23. Dezember sind am teuersten; Abflug vor dem 18. oder am 24.–25. Dezember sowie Rückflug nach dem 4. Januar sind meist spürbar günstiger.", fr: "Les 21–23 décembre sont les plus chers ; partir avant le 18 ou les 24–25 décembre et rentrer après le 4 janvier coûte souvent bien moins cher.", es: "Del 21 al 23 de diciembre son los días más caros; salir antes del 18 o el 24–25 de diciembre y volver después del 4 de enero suele ser mucho más barato.", it: "Dal 21 al 23 dicembre i prezzi sono più alti; partire prima del 18 o il 24–25 dicembre e rientrare dopo il 4 gennaio conviene quasi sempre." },
+      },
+    ],
+  },
+
+  {
+    slug: "bayram",
+    months: ["03", "05"],
+    defaultDepart: "2027-05-14",
+    defaultReturn: "2027-05-22",
+    heroBg: "#E4F4EA",
+    badge: {
+      tr: "Ramazan & Kurban Bayramı · 2027",
+      en: "Eid al-Fitr & Eid al-Adha · 2027",
+      nl: "Suikerfeest & Offerfeest · 2027",
+      de: "Zuckerfest & Opferfest · 2027",
+      fr: "Aïd el-Fitr & Aïd el-Adha · 2027",
+      es: "Eid al-Fitr y Eid al-Adha · 2027",
+      it: "Eid al-Fitr ed Eid al-Adha · 2027",
+    },
+    title: {
+      tr: "2027 Bayram tatilinde Hollanda'dan Türkiye'ye ucuz uçak biletleri",
+      en: "Eid 2027 Flights from the Netherlands to Turkey",
+      nl: "Goedkope vluchten naar Turkije met Suikerfeest & Offerfeest 2027",
+      de: "Günstige Flüge in die Türkei zum Zuckerfest & Opferfest 2027",
+      fr: "Vols pas chers vers la Turquie pour l'Aïd 2027",
+      es: "Vuelos baratos a Turquía para Eid 2027",
+      it: "Voli economici per la Turchia per Eid 2027",
+    },
+    metaTitle: {
+      tr: "Bayram 2027 Uçak Biletleri — Hollanda'dan Türkiye'ye",
+      en: "Eid 2027 Flight Deals — Netherlands to Turkey",
+      nl: "Suikerfeest & Offerfeest 2027 vliegtickets naar Turkije",
+      de: "Zuckerfest & Opferfest 2027 Flüge in die Türkei",
+      fr: "Vols Aïd 2027 Pays-Bas – Turquie",
+      es: "Vuelos Eid 2027 Países Bajos – Turquía",
+      it: "Voli Eid 2027 Paesi Bassi – Turchia",
+    },
+    metaDescription: {
+      tr: "2027 Ramazan Bayramı (Mart) ve Kurban Bayramı (Mayıs) tarihlerinde Amsterdam, Eindhoven, Rotterdam, Düsseldorf ve Brüksel çıkışlı Türkiye uçuşlarını karşılaştır.",
+      en: "Compare 2027 Eid al-Fitr (March) and Eid al-Adha (May) flights from Amsterdam, Eindhoven, Rotterdam, Düsseldorf and Brussels to Turkey.",
+      nl: "Vergelijk live vliegtickets voor Suikerfeest (maart) en Offerfeest (mei) 2027 vanaf Amsterdam, Eindhoven, Rotterdam, Düsseldorf en Brussel naar Turkije.",
+      de: "Vergleiche Flüge zum Zuckerfest (März) und Opferfest (Mai) 2027 ab Amsterdam, Eindhoven, Rotterdam, Düsseldorf und Brüssel in die Türkei.",
+      fr: "Compare les vols pour l'Aïd el-Fitr (mars) et l'Aïd el-Adha (mai) 2027 depuis Amsterdam, Eindhoven, Rotterdam, Düsseldorf et Bruxelles vers la Turquie.",
+      es: "Compara vuelos para Eid al-Fitr (marzo) y Eid al-Adha (mayo) 2027 desde Ámsterdam, Eindhoven, Róterdam, Düsseldorf y Bruselas a Turquía.",
+      it: "Confronta i voli per Eid al-Fitr (marzo) ed Eid al-Adha (maggio) 2027 da Amsterdam, Eindhoven, Rotterdam, Düsseldorf e Bruxelles verso la Turchia.",
+    },
+    intro: {
+      tr: "Bayram haftalarında İstanbul, Ankara, İzmir, Kayseri, Gaziantep, Konya, Samsun ve Trabzon biletleri hızla doluyor. Arefe gününden 2–3 gün önce uçmak ve Düsseldorf, Eindhoven, Rotterdam çıkışlarını karşılaştırmak ciddi fiyat avantajı sağlar.",
+      en: "Seats to Istanbul, Ankara, Izmir, Kayseri, Gaziantep, Konya, Samsun and Trabzon sell out fast around Eid. Flying 2–3 days before Eid Eve and comparing Düsseldorf, Eindhoven and Rotterdam departures often saves significantly.",
+      nl: "Rond Suikerfeest en Offerfeest raken vluchten naar Istanbul, Ankara, Izmir, Kayseri, Gaziantep, Konya, Samsun en Trabzon snel vol. 2–3 dagen eerder vertrekken en Düsseldorf, Eindhoven of Rotterdam meenemen scheelt vaak flink.",
+      de: "Rund um das Zucker- und Opferfest sind Flüge nach Istanbul, Ankara, Izmir, Kayseri, Gaziantep, Konya, Samsun und Trabzon schnell ausgebucht. 2–3 Tage früher abfliegen und Düsseldorf/Eindhoven vergleichen lohnt sich.",
+      fr: "Autour de l'Aïd, les vols vers Istanbul, Ankara, Izmir, Kayseri, Gaziantep, Konya, Samsun et Trabzon se remplissent vite. Partir 2 à 3 jours plus tôt et comparer Düsseldorf ou Eindhoven aide beaucoup.",
+      es: "En Eid los vuelos a Estambul, Ankara, Esmirna, Kayseri, Gaziantep, Konya, Samsun y Trebisonda se llenan rápido. Volar 2–3 días antes y comparar Düsseldorf o Eindhoven suele ahorrar bastante.",
+      it: "Intorno a Eid i voli per Istanbul, Ankara, Smirne, Kayseri, Gaziantep, Konya, Samsun e Trebisonda si esauriscono in fretta. Partire 2–3 giorni prima e confrontare Düsseldorf o Eindhoven fa risparmiare.",
+    },
+    regions: [
+      {
+        region: { tr: "Ramazan Bayramı 2027", en: "Eid al-Fitr 2027", nl: "Suikerfeest 2027", de: "Zuckerfest 2027", fr: "Aïd el-Fitr 2027", es: "Eid al-Fitr 2027", it: "Eid al-Fitr 2027" },
+        dates: { tr: "9 – 11 Mart 2027 (Arefe 8 Mart)", en: "9 – 11 March 2027", nl: "9 – 11 maart 2027", de: "9. – 11. März 2027", fr: "9 – 11 mars 2027", es: "9 – 11 de marzo 2027", it: "9 – 11 marzo 2027" },
+      },
+      {
+        region: { tr: "Kurban Bayramı 2027", en: "Eid al-Adha 2027", nl: "Offerfeest 2027", de: "Opferfest 2027", fr: "Aïd el-Adha 2027", es: "Eid al-Adha 2027", it: "Eid al-Adha 2027" },
+        dates: { tr: "16 – 19 Mayıs 2027 (Arefe 15 Mayıs)", en: "16 – 19 May 2027", nl: "16 – 19 mei 2027", de: "16. – 19. Mai 2027", fr: "16 – 19 mai 2027", es: "16 – 19 de mayo 2027", it: "16 – 19 maggio 2027" },
+      },
+    ],
+    destinations: ["city:IST", "AYT", "ADB", "ESB", "ASR", "GZT", "KYA", "TZX", "SZF"],
+    faqs: [
+      {
+        q: { tr: "Bayram uçak biletleri neden hızla pahalanıyor, ne zaman almalı?", en: "Why do Eid fares rise so quickly and when should I book?", nl: "Waarom stijgen tickets met Suikerfeest en Offerfeest zo snel?", de: "Warum steigen Flugpreise rund um Bayram so schnell?", fr: "Pourquoi les prix grimpent-ils si vite pour l'Aïd ?", es: "¿Por qué suben tan rápido los vuelos en Eid?", it: "Perché i prezzi dei voli salgono così in fretta per Eid?" },
+        a: { tr: "Avrupa'daki aile ziyaretleri aynı birkaç günde yoğunlaştığı için ucuz koltuklar 2–3 ay önceden tükenir. Arefe öncesi hafta ortası kalkıp bayramdan 2 gün sonra dönmek genelde en ekonomik seçenektir.", en: "Family travel from across Europe concentrates on the same few days, so cheap fare buckets sell out 2–3 months ahead. Departing midweek before Eve and returning 2 days after Eid is usually best value.", nl: "Familiebezoek vanuit heel Europa valt op dezelfde dagen, waardoor goedkope stoelen 2–3 maanden vooraf op zijn. Doordeweeks vertrekken vóór de feestdagen is meestal het voordeligst.", de: "Da Familienreisen aus ganz Europa auf dieselben Tage fallen, sind günstige Plätze 2–3 Monate vorher weg. Abflug unter der Woche einige Tage früher ist meist am günstigsten.", fr: "Les voyages familiaux se concentrent sur les mêmes jours ; partir en semaine 2 à 3 jours avant la fête permet souvent d'obtenir un bien meilleur tarif.", es: "Al concentrarse los viajes familiares en los mismos días, salir entre semana 2–3 días antes suele ofrecer precios mucho mejores.", it: "Poiché i viaggi familiari si concentrano negli stessi giorni, partire a metà settimana 2–3 giorni prima conviene quasi sempre." },
+      },
+      {
+        q: { tr: "Anadolu şehirlerine bayramda direkt uçuş bulabilir miyim?", en: "Are there direct flights to Anatolian cities for Eid?", nl: "Zijn er directe vluchten naar Anatolische steden tijdens het feest?", de: "Gibt es Direktflüge in anatolische Städte zum Fest?", fr: "Y a-t-il des vols directs vers l'Anatolie pour l'Aïd ?", es: "¿Hay vuelos directos a Anatolia para Eid?", it: "Ci sono voli diretti per l'Anatolia per Eid?" },
+        a: { tr: "Özellikle Mayıs ayındaki Kurban Bayramı'nda SunExpress, Pegasus, AJet ve Corendon'un Amsterdam, Rotterdam ve Düsseldorf çıkışlı Kayseri, Ankara, İzmir, Konya, Gaziantep ve Trabzon direkt seferleri açılır.", en: "Especially for May's Eid al-Adha, SunExpress, Pegasus, AJet and Corendon operate direct flights from Amsterdam, Rotterdam and Düsseldorf to Kayseri, Ankara, Izmir, Konya, Gaziantep and Trabzon.", nl: "Vooral rond het Offerfeest in mei vliegen SunExpress, Pegasus, AJet en Corendon direct vanaf Amsterdam, Rotterdam en Düsseldorf naar Kayseri, Ankara, Izmir, Konya, Gaziantep en Trabzon.", de: "Besonders im Mai bieten SunExpress, Pegasus, AJet und Corendon Direktflüge ab Amsterdam, Rotterdam und Düsseldorf nach Kayseri, Ankara, Izmir, Konya, Gaziantep und Trabzon.", fr: "Surtout en mai pour l'Aïd el-Adha, SunExpress, Pegasus, AJet et Corendon proposent des vols directs depuis Amsterdam, Rotterdam et Düsseldorf vers Kayseri, Ankara, Izmir, Konya, Gaziantep et Trabzon.", es: "Sobre todo en mayo, SunExpress, Pegasus, AJet y Corendon operan vuelos directos desde Ámsterdam, Róterdam y Düsseldorf a Kayseri, Ankara, Esmirna, Konya, Gaziantep y Trebisonda.", it: "Soprattutto a maggio, SunExpress, Pegasus, AJet e Corendon offrono voli diretti da Amsterdam, Rotterdam e Düsseldorf per Kayseri, Ankara, Smirne, Konya, Gaziantep e Trebisonda." },
       },
     ],
   },
