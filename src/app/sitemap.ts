@@ -1,10 +1,17 @@
 import type { MetadataRoute } from "next";
 import { siteUrl } from "@/config/brand";
+import { getAllHolidaySlugs } from "@/data/holidays";
 import { getPathname } from "@/i18n/navigation";
 import { routing } from "@/i18n/routing";
 import { getAllRouteSlugs } from "@/lib/route-data";
 
-type Href = "/" | "/firsatlar" | "/gizlilik" | "/kosullar" | { pathname: "/ucuslar/[nereden]/[nereye]"; params: { nereden: string; nereye: string } };
+type Href =
+  | "/"
+  | "/firsatlar"
+  | "/gizlilik"
+  | "/kosullar"
+  | { pathname: "/tatiller/[sezon]"; params: { sezon: string } }
+  | { pathname: "/ucuslar/[nereden]/[nereye]"; params: { nereden: string; nereye: string } };
 
 // Arama motorları için herkese açık sayfalar, her dilde ayrı adresle ve diğer dillerin karşılıklarıyla.
 // Rezervasyon, hesap ve giriş sayfaları listede yok (robots.ts'te de kapalı).
@@ -14,6 +21,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
   const pages: Href[] = [
     "/",
     "/firsatlar",
+    ...getAllHolidaySlugs().map((sezon) => ({ pathname: "/tatiller/[sezon]" as const, params: { sezon } })),
     ...getAllRouteSlugs().map((params) => ({ pathname: "/ucuslar/[nereden]/[nereye]" as const, params })),
     "/gizlilik",
     "/kosullar",

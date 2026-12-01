@@ -1,13 +1,15 @@
 import { Link } from "@/i18n/navigation";
-import { getTranslations } from "next-intl/server";
+import { getLocale, getTranslations } from "next-intl/server";
 import { brand } from "@/config/brand";
 import { isAffiliate } from "@/config/affiliate";
+import { HOLIDAYS } from "@/data/holidays";
+import { pick } from "@/data/mock/routes";
 import { routeHref } from "@/lib/search";
 import { Wordmark } from "./Logo";
 
 /** Ana sayfanın geniş altbilgisi. */
 export async function SiteFooter() {
-  const t = await getTranslations("common.footer");
+  const [t, locale] = await Promise.all([getTranslations("common.footer"), getLocale()]);
   const link = "text-muted";
   return (
     <footer className="mt-24 bg-field">
@@ -33,6 +35,11 @@ export async function SiteFooter() {
           <Link href={routeHref({ from: "amsterdam", to: "istanbul" })} className={link}>{t("istanbul")}</Link>
           <Link href={routeHref({ from: "amsterdam", to: "antalya" })} className={link}>{t("antalya")}</Link>
           <Link href={routeHref({ from: "amsterdam", to: "izmir" })} className={link}>{t("izmir")}</Link>
+          {HOLIDAYS.slice(0, 2).map((h) => (
+            <Link key={h.slug} href={{ pathname: "/tatiller/[sezon]", params: { sezon: h.slug } }} className={link}>
+              {pick(h.badge, locale)}
+            </Link>
+          ))}
         </nav>
       </div>
       <div className="mx-auto flex max-w-page flex-wrap justify-between gap-3 border-0 border-t border-solid border-line px-6 pb-10 pt-[18px] text-sm text-muted">

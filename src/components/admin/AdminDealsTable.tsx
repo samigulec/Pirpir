@@ -29,7 +29,24 @@ export function AdminDealsTable({ initial }: { initial: AdminDealItem[] }) {
   const [rows, setRows] = useState(initial);
   const [filter, setFilter] = useState<Filter>("candidate");
   const [busyId, setBusyId] = useState<string | null>(null);
+  const [copiedId, setCopiedId] = useState<string | null>(null);
   const [msg, setMsg] = useState<string | null>(null);
+
+  const copySocial = (d: AdminDealItem, lang: "nl" | "tr") => {
+    const base = typeof window !== "undefined" ? window.location.origin : "https://www.vluchtdeal.nl";
+    const url = lang === "nl" ? `${base}/deals/${d.id}` : `${base}/tr/firsatlar/${d.id}`;
+    const dates = formatRange(d.depart, d.return_date ?? undefined, lang === "nl" ? "nl-NL" : "tr-TR");
+    const eur = Math.round(d.price_eur);
+    const med = Math.round(d.median_eur);
+    const text =
+      lang === "nl"
+        ? `✈️ Vluchtdeal gespot! ${d.originCity} → ${d.destinationCity} (${d.origin}–${d.destination})\n💶 €${eur} retour (normaal €${med})\n📅 ${dates}\n👉 ${url}`
+        : `✈️ Uçuş fırsatı! ${d.originCity} → ${d.destinationCity} (${d.origin}–${d.destination})\n💶 €${eur} gidiş-dönüş (normal €${med})\n📅 ${dates}\n👉 ${url}`;
+    navigator.clipboard?.writeText(text).then(() => {
+      setCopiedId(`${d.id}-${lang}`);
+      setTimeout(() => setCopiedId((cur) => (cur === `${d.id}-${lang}` ? null : cur)), 2500);
+    }).catch(() => {});
+  };
   const [scanResult, setScanResult] = useState<DealScanSummary | null>(null);
   const [scanning, startScan] = useTransition();
 
@@ -190,6 +207,28 @@ export function AdminDealsTable({ initial }: { initial: AdminDealItem[] }) {
                       >
                         Fırsat sayfası →
                       </Link>
+                      <button
+                        type="button"
+                        onClick={() => copySocial(d, "nl")}
+                        className="min-h-[44px] cursor-pointer rounded-pill border-2 border-solid border-line bg-white px-3.5 font-display text-[14px] font-semibold text-ink hover:border-primary"
+                      >
+                        {copiedId === `${d.id}-nl` ? "Kopyalandı ✓" : "Paylaşım NL"}
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => copySocial(d, "tr")}
+                        className="min-h-[44px] cursor-pointer rounded-pill border-2 border-solid border-line bg-white px-3.5 font-display text-[14px] font-semibold text-ink hover:border-primary"
+                      >
+                        {copiedId === `${d.id}-tr` ? "Kopyalandı ✓" : "Paylaşım TR"}
+                      </button>
+                      <a
+                        href={`/deals/${d.id}/opengraph-image`}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="inline-flex min-h-[44px] items-center rounded-pill border-2 border-solid border-line bg-white px-3.5 font-display text-[14px] font-semibold text-primary no-underline hover:border-primary"
+                      >
+                        OG Görsel
+                      </a>
                       <button
                         type="button"
                         disabled={busy}

@@ -25,6 +25,7 @@ import {
 } from "@/components/cities";
 import { MonthlyPrices } from "@/components/route/MonthlyPrices";
 import { Airports, CheapestDates, OtherCities, QuickFacts, RouteTips } from "@/components/route/RouteSections";
+import { TripExtras } from "@/components/route/TripExtras";
 import { cityByCode, countryName, findAirport } from "@/data/airports";
 import type { HeroArtKey } from "@/data/route-guides";
 import { Link } from "@/i18n/navigation";
@@ -188,6 +189,7 @@ export default async function RoutePage({ params }: { params: Promise<Params> })
         <CheapestDates route={route} />
         <Airports route={route} />
         <RouteTips route={route} />
+        <TripExtras city={n.to} iata={route.to.tpCode} locale={locale} />
         <OtherCities route={route} />
       </main>
 

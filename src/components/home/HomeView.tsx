@@ -39,7 +39,7 @@ export function HomeView({
   const [to, setTo] = useState<AirportValue>([]);
   const fromCodes = from.length ? from.map((p) => p.code) : [DEFAULT_FROM];
   const fromLabel = from.map((p) => p.label).join(", ") || coreCityByCode(DEFAULT_FROM, locale);
-  const hubs = DEFAULT_FROM === "AMS" ? ["AMS", "EIN", "RTM"] : undefined;
+  const hubs = DEFAULT_FROM === "AMS" ? ["AMS", "EIN", "RTM", "DUS", "BRU"] : undefined;
   const onPickHub = hubs ? (code: string) => setFrom([{ code, label: coreCityByCode(code, locale) }]) : undefined;
   const flights = { fromLabel, fromCodes, destinations, live, hubs, onPickHub };
 

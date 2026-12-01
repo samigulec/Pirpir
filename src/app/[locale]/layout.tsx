@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
+import { Analytics } from "@vercel/analytics/next";
 import { hasLocale, NextIntlClientProvider } from "next-intl";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { CurrencyProvider } from "@/components/CurrencyProvider";
@@ -55,6 +56,7 @@ export default async function LocaleLayout({
             <LoginModalProvider>{children}</LoginModalProvider>
           </CurrencyProvider>
         </NextIntlClientProvider>
+        {process.env.VERCEL === "1" && <Analytics />}
       </body>
     </html>
   );

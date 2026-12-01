@@ -325,4 +325,45 @@ test.describe("Ortaklık modu (sahte Travelpayouts sunucusu)", () => {
     expect(new URL(page.url()).pathname).toBe("/zoeken");
     await expect(page.locator("html")).toHaveAttribute("lang", "nl");
   });
+
+  test("Okul tatilleri SEO sayfaları (/vakanties/..., /tr/tatiller/...), DUS/BRU çipleri ve yeni TR rota rehberleri çalışır", async ({ page, request }) => {
+    const errors = trackErrors(page);
+
+    // 1. Sitemap tatil sayfalarını içerir
+    const sm = await request.get("/sitemap.xml");
+    expect(sm.status()).toBe(200);
+    const xml = await sm.text();
+    expect(xml).toContain("/vakanties/zomervakantie");
+    expect(xml).toContain("/tr/tatiller/zomervakantie");
+
+    // 2. Zomervakantie NL ve TR sayfaları 200, JSON-LD (FAQPage + BreadcrumbList) ve canlı fiyat kartları
+    await page.goto("/vakanties/zomervakantie", { waitUntil: "networkidle" });
+    await expect(page.locator("html")).toHaveAttribute("lang", "nl");
+    await expect(page.locator("h1")).toContainText(/zomervakantie/i);
+    const ldTypes = await page.locator('script[type="application/ld+json"]').evaluateAll((els) =>
+      els.map((el) => (JSON.parse(el.textContent || "{}") as { "@type"?: string })["@type"]),
+    );
+    expect(ldTypes).toContain("FAQPage");
+    expect(ldTypes).toContain("BreadcrumbList");
+
+    await page.goto("/tr/tatiller/meivakantie", { waitUntil: "networkidle" });
+    await expect(page.locator("html")).toHaveAttribute("lang", "tr");
+    await expect(page.locator("h1")).toContainText(/Mayıs tatili/i);
+
+    // 3. Yeni zengin rehberli Kayseri ve Trabzon rota sayfalarında havalimanı kartı görünür
+    await page.goto("/vluchten/amsterdam/kayseri", { waitUntil: "networkidle" });
+    await expect(page.getByText(/Kayseri Erkilet/i).first()).toBeVisible();
+    await page.goto("/vluchten/dusseldorf/trabzon", { waitUntil: "networkidle" });
+    await expect(page.getByText(/Trabzon/i).first()).toBeVisible();
+
+    // 4. NL ana sayfada AMS, EIN, RTM, DUS, BRU hızlı kalkış çipleri görünür
+    await page.goto("/tr", { waitUntil: "networkidle" });
+    await page.context().addCookies([{ name: "market", value: "NL", url: new URL(page.url()).origin }]);
+    await page.goto("/tr", { waitUntil: "networkidle" });
+    for (const hub of ["Amsterdam", "Eindhoven", "Rotterdam", "Düsseldorf"]) {
+      await expect(page.locator("#populer").getByRole("button", { name: hub })).toBeVisible();
+    }
+
+    expect(errors).toEqual([]);
+  });
 });

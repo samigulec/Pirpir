@@ -48,9 +48,9 @@ export function scanRoutePool(): [string, string][] {
     seen.add(k);
     out.push([a, b]);
   };
-  // Öncelik ana pazarlar (NL, TR, DE, BE) + popüler destinasyonlar, ardından diğer pazarlar
+  // Öncelik ana pazarlar (NL + sınır havalimanları EIN/RTM/DUS/BRU, TR, DE) + popüler destinasyonlar
   for (const m of MARKETS) for (const [f, t] of m.routes) push(f, t);
-  for (const from of ["AMS", "IST", "FRA", "BRU"]) {
+  for (const from of ["AMS", "EIN", "RTM", "DUS", "BRU", "IST", "FRA"]) {
     for (const d of popularDestinations) push(from, d.searchCode);
   }
   return out;

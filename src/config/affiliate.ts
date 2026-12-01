@@ -71,3 +71,19 @@ export const liveListFor = (q: { from: string[]; to: string[] }, widgetId?: stri
  * (kullanıcı: "fiyatlar yanlış", "± gün çalışmıyor"). Yakın günler sonuç sayfasındaki canlı tarih şeridinden seçilir.
  */
 export const liveSearch = () => isAffiliate() && !!liveWidgetId();
+
+function resolvePartnerTemplate(raw: string | undefined, vars: { city: string; iata: string }): string | null {
+  const tpl = raw?.trim();
+  if (!tpl || !/^https:\/\//i.test(tpl)) return null;
+  return tpl
+    .replaceAll("{city}", encodeURIComponent(vars.city))
+    .replaceAll("{iata}", encodeURIComponent(vars.iata));
+}
+
+/** İsteğe bağlı araç kiralama ortaklık bağlantısı (DiscoverCars / Travelpayouts). Boşsa kart gizlenir. */
+export const carPartnerUrl = (vars: { city: string; iata: string }) =>
+  resolvePartnerTemplate(process.env.NEXT_PUBLIC_TP_CAR_URL, vars);
+
+/** İsteğe bağlı otel ortaklık bağlantısı (Booking / Hotellook / Travelpayouts). Boşsa kart gizlenir. */
+export const hotelPartnerUrl = (vars: { city: string; iata: string }) =>
+  resolvePartnerTemplate(process.env.NEXT_PUBLIC_TP_HOTEL_URL, vars);

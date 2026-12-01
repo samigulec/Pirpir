@@ -221,6 +221,151 @@ export const CITY_GUIDES: Record<string, CityGuide> = {
     others: ["AYT", "BJV", "ADB", "IST"],
   },
 
+  ESB: {
+    illustration: "ankara",
+    heroBg: "#FFE2C6",
+    airportsShort: "ESB",
+    airports: [
+      {
+        code: "ESB",
+        name: { tr: "Ankara Esenboğa Havalimanı", en: "Ankara Esenboğa Airport", nl: "Luchthaven Ankara Esenboğa", de: "Flughafen Ankara Esenboğa", fr: "Aéroport d'Ankara Esenboğa", es: "Aeropuerto de Ankara Esenboğa", it: "Aeroporto di Ankara Esenboğa" },
+        side: { tr: "Kuzeydoğu · Akyurt", en: "Northeast · Akyurt", nl: "Noordoosten · Akyurt", de: "Nordosten · Akyurt", fr: "Nord-est · Akyurt", es: "Noreste · Akyurt", it: "Nord-est · Akyurt" },
+        tone: "ink",
+        facts: [
+          { tr: "Kızılay ve Ulus merkeze yaklaşık 28 km", en: "About 28 km to Kızılay and Ulus centre", nl: "Ongeveer 28 km naar het centrum (Kızılay/Ulus)", de: "Etwa 28 km ins Zentrum (Kızılay/Ulus)", fr: "Environ 28 km jusqu'au centre (Kızılay/Ulus)", es: "Unos 28 km al centro (Kızılay/Ulus)", it: "Circa 28 km dal centro (Kızılay/Ulus)" },
+          { tr: "EGO 442 ve AnkaraAir otobüsleri Kızılay ile AŞTİ'ye gider", en: "EGO 442 and AnkaraAir buses run to Kızılay and AŞTİ", nl: "EGO 442- en AnkaraAir-bussen rijden naar Kızılay en AŞTİ", de: "EGO 442- und AnkaraAir-Busse fahren nach Kızılay und AŞTİ", fr: "Bus EGO 442 et AnkaraAir vers Kızılay et AŞTİ", es: "Autobuses EGO 442 y AnkaraAir a Kızılay y AŞTİ", it: "Autobus EGO 442 e AnkaraAir per Kızılay e AŞTİ" },
+          { tr: "AJet, SunExpress ve Pegasus'un Avrupa bağlantıları yoğundur", en: "Strong European connections via AJet, SunExpress and Pegasus", nl: "Veel Europese verbindingen met AJet, SunExpress en Pegasus", de: "Viele Europa-Verbindungen mit AJet, SunExpress und Pegasus", fr: "Nombreuses liaisons européennes avec AJet, SunExpress et Pegasus", es: "Buenas conexiones europeas con AJet, SunExpress y Pegasus", it: "Ottimi collegamenti europei con AJet, SunExpress e Pegasus" },
+        ],
+      },
+    ],
+    tips: [
+      {
+        character: "gunes",
+        role: { tr: "Güneş · hava durumu", en: "Güneş · weather", nl: "Güneş · het weer", de: "Güneş · das Wetter", fr: "Güneş · la météo", es: "Güneş · el tiempo", it: "Güneş · meteo" },
+        quote: { tr: "“Ankara akşamları yazın bile serinler; çantana ince bir hırka at.”", en: "“Ankara evenings cool down even in summer — pack a light layer.”", nl: "“Avonden in Ankara koelen zelfs in de zomer af — neem een vest mee.”", de: "“Abends kühlt es in Ankara selbst im Sommer ab — nimm eine leichte Jacke mit.”", fr: "“Les soirées à Ankara rafraîchissent même en été : prends une veste légère.”", es: "“Las noches en Ankara refrescan incluso en verano; lleva una chaqueta ligera.”", it: "“Le sere ad Ankara rinfrescano anche in estate: porta una giacca leggera.”" },
+      },
+      BAG_TIP,
+      PASSPORT_TIP,
+    ],
+    others: ["IST", "ASR", "ADB", "AYT", "GZT"],
+  },
+
+  BJV: {
+    illustration: "bodrum",
+    heroBg: "#BFE3FF",
+    airportsShort: "BJV",
+    airports: [
+      {
+        code: "BJV",
+        name: { tr: "Milas–Bodrum Havalimanı", en: "Milas–Bodrum Airport", nl: "Luchthaven Milas–Bodrum", de: "Flughafen Milas–Bodrum", fr: "Aéroport de Milas–Bodrum", es: "Aeropuerto de Milas–Bodrum", it: "Aeroporto di Milas–Bodrum" },
+        side: { tr: "Muğla · yarımada girişi", en: "Muğla · peninsula gateway", nl: "Muğla · toegang tot het schiereiland", de: "Muğla · Tor zur Halbinsel", fr: "Muğla · entrée de la péninsule", es: "Muğla · acceso a la península", it: "Muğla · porta della penisola" },
+        tone: "ink",
+        facts: [
+          { tr: "Bodrum merkeze yaklaşık 36 km (~40 dk)", en: "About 36 km (~40 min) to Bodrum centre", nl: "Ongeveer 36 km (~40 min) naar Bodrum centrum", de: "Etwa 36 km (~40 Min.) ins Zentrum von Bodrum", fr: "Environ 36 km (~40 min) du centre de Bodrum", es: "Unos 36 km (~40 min) al centro de Bodrum", it: "Circa 36 km (~40 min) dal centro di Bodrum" },
+          { tr: "MUTTAŞ ve Havaş otobüsleri doğrudan Bodrum Otogarı'na gider", en: "MUTTAŞ and Havaş shuttles go straight to Bodrum bus station", nl: "MUTTAŞ- en Havaş-bussen rijden direct naar het busstation van Bodrum", de: "MUTTAŞ- und Havaş-Busse fahren direkt zum Busbahnhof Bodrum", fr: "Navettes MUTTAŞ et Havaş directes vers la gare routière de Bodrum", es: "Autobuses MUTTAŞ y Havaş directos a la estación de Bodrum", it: "Navette MUTTAŞ e Havaş dirette alla stazione di Bodrum" },
+          { tr: "Mayıs–Ekim arasında Hollanda ve Almanya'dan direkt seferler artar", en: "Direct flights from the Netherlands and Germany run May–October", nl: "Directe vluchten vanuit Nederland en Duitsland vliegen van mei t/m oktober", de: "Direktflüge aus Deutschland und den Niederlanden von Mai bis Oktober", fr: "Vols directs depuis les Pays-Bas et l'Allemagne de mai à octobre", es: "Vuelos directos desde Países Bajos y Alemania de mayo a octubre", it: "Voli diretti da Paesi Bassi e Germania da maggio a ottobre" },
+        ],
+      },
+    ],
+    tips: [
+      {
+        character: "gunes",
+        role: { tr: "Güneş · tatil notu", en: "Güneş · holiday tip", nl: "Güneş · vakantietip", de: "Güneş · Urlaubstipp", fr: "Güneş · conseil séjour", es: "Güneş · consejo de viaje", it: "Güneş · consiglio vacanza" },
+        quote: { tr: "“Eylül ve Ekim'de Bodrum'da deniz hâlâ sıcak, otel ve bilet fiyatları daha sakin.”", en: "“In September and October the sea is still warm and fares are calmer.”", nl: "“In september en oktober is de zee nog warm en zijn tickets rustiger geprijsd.”", de: "“Im September und Oktober ist das Meer noch warm und die Preise entspannter.”", fr: "“En septembre et octobre, la mer reste chaude et les tarifs plus doux.”", es: "“En septiembre y octubre el mar sigue cálido y los precios bajan.”", it: "“A settembre e ottobre il mare è ancora caldo e i prezzi più bassi.”" },
+      },
+      BAG_TIP,
+      PASSPORT_TIP,
+    ],
+    others: ["DLM", "ADB", "AYT", "IST"],
+  },
+
+  ASR: {
+    illustration: "kayseri",
+    heroBg: "#D7ECFF",
+    airportsShort: "ASR",
+    airports: [
+      {
+        code: "ASR",
+        name: { tr: "Kayseri Erkilet Havalimanı", en: "Kayseri Erkilet Airport", nl: "Luchthaven Kayseri Erkilet", de: "Flughafen Kayseri Erkilet", fr: "Aéroport de Kayseri Erkilet", es: "Aeropuerto de Kayseri Erkilet", it: "Aeroporto di Kayseri Erkilet" },
+        side: { tr: "Şehir merkezine 5 km", en: "5 km from city centre", nl: "5 km van het centrum", de: "5 km vom Stadtzentrum", fr: "À 5 km du centre-ville", es: "A 5 km del centro", it: "A 5 km dal centro" },
+        tone: "ink",
+        facts: [
+          { tr: "Şehir merkezine taksi ve belediye otobüsüyle 15 dk", en: "15 min to the centre by taxi or city bus", nl: "15 min naar het centrum per taxi of stadsbus", de: "15 Min. ins Zentrum per Taxi oder Stadtbus", fr: "15 min du centre en taxi ou bus municipal", es: "15 min al centro en taxi o autobús urbano", it: "15 min dal centro in taxi o autobus" },
+          { tr: "Kapadokya (Göreme/Ürgüp) araçla yaklaşık 1 saat, Erciyes Kayak Merkezi 35 dk", en: "Cappadocia ~1 h by car; Mount Erciyes ski resort 35 min", nl: "Cappadocië ~1 uur rijden; skigebied Erciyes 35 min", de: "Kappadokien ~1 Std. mit dem Auto; Skigebiet Erciyes 35 Min.", fr: "Cappadoce à ~1 h en voiture ; station de ski d'Erciyes à 35 min", es: "Capadocia a ~1 h en coche; estación de Erciyes a 35 min", it: "Cappadocia a ~1 ora in auto; piste di Erciyes a 35 min" },
+          { tr: "Yaz sezonunda Amsterdam, Rotterdam ve Düsseldorf'tan direkt seferler bulunur", en: "Summer direct flights operate from Amsterdam, Rotterdam and Düsseldorf", nl: "In de zomer zijn er directe vluchten vanaf Amsterdam, Rotterdam en Düsseldorf", de: "Im Sommer Direktflüge ab Amsterdam, Rotterdam und Düsseldorf", fr: "Vols directs en été depuis Amsterdam, Rotterdam et Düsseldorf", es: "Vuelos directos en verano desde Ámsterdam, Róterdam y Düsseldorf", it: "Voli diretti in estate da Amsterdam, Rotterdam e Düsseldorf" },
+        ],
+      },
+    ],
+    tips: [
+      {
+        character: "gunes",
+        role: { tr: "Güneş · sezon notu", en: "Güneş · season tip", nl: "Güneş · seizoentip", de: "Güneş · Saisontipp", fr: "Güneş · conseil saison", es: "Güneş · consejo de temporada", it: "Güneş · consiglio stagione" },
+        quote: { tr: "“Kapadokya için Nisan–Mayıs, Erciyes'te kayak için Ocak–Mart en keyifli aylar.”", en: "“April–May for Cappadocia; January–March for skiing on Erciyes.”", nl: "“April–mei voor Cappadocië; januari–maart om te skiën op de Erciyes.”", de: "“April–Mai für Kappadokien; Januar–März zum Skifahren am Erciyes.”", fr: "“Avril–mai pour la Cappadoce ; janvier–mars pour skier sur l'Erciyes.”", es: "“Abril–mayo para Capadocia; enero–marzo para esquiar en Erciyes.”", it: "“Aprile–maggio per la Cappadocia; gennaio–marzo per sciare sull'Erciyes.”" },
+      },
+      BAG_TIP,
+      PASSPORT_TIP,
+    ],
+    others: ["ESB", "IST", "GZT", "AYT"],
+  },
+
+  GZT: {
+    illustration: "gaziantep",
+    heroBg: "#FFE8B8",
+    airportsShort: "GZT",
+    airports: [
+      {
+        code: "GZT",
+        name: { tr: "Gaziantep Oğuzeli Havalimanı", en: "Gaziantep Oğuzeli Airport", nl: "Luchthaven Gaziantep Oğuzeli", de: "Flughafen Gaziantep Oğuzeli", fr: "Aéroport de Gaziantep Oğuzeli", es: "Aeropuerto de Gaziantep Oğuzeli", it: "Aeroporto di Gaziantep Oğuzeli" },
+        side: { tr: "Merkeze 20 km · güneydoğu", en: "20 km southeast of centre", nl: "20 km ten zuidoosten van het centrum", de: "20 km südöstlich des Zentrums", fr: "À 20 km au sud-est du centre", es: "A 20 km al sureste del centro", it: "A 20 km a sud-est del centro" },
+        tone: "ink",
+        facts: [
+          { tr: "Havaş servisleri tüm uçuş inişlerine göre şehir merkezine kalkar (~30 dk)", en: "Havaş shuttles meet arriving flights to the city centre (~30 min)", nl: "Havaş-bussen sluiten aan op vluchten naar het centrum (~30 min)", de: "Havaş-Busse fahren passend zu den Flügen ins Zentrum (~30 Min.)", fr: "Navettes Havaş calées sur les arrivées vers le centre (~30 min)", es: "Autobuses Havaş coordinados con los vuelos al centro (~30 min)", it: "Navette Havaş in coincidenza con i voli verso il centro (~30 min)" },
+          { tr: "Şanlıurfa ve Kahramanmaraş çevresine karayoluyla kolay bağlantı", en: "Easy road access to Şanlıurfa and Kahramanmaraş", nl: "Goede wegverbinding met Şanlıurfa en Kahramanmaraş", de: "Gute Straßenanbindung nach Şanlıurfa und Kahramanmaraş", fr: "Accès routier facile vers Şanlıurfa et Kahramanmaraş", es: "Fácil acceso por carretera a Şanlıurfa y Kahramanmaraş", it: "Facile collegamento stradale con Şanlıurfa e Kahramanmaraş" },
+          { tr: "İstanbul (IST/SAW) üzerinden yıl boyu sık aktarma, yazın Avrupa direkt seferleri", en: "Frequent year-round connections via Istanbul plus summer direct Europe flights", nl: "Het hele jaar via Istanbul, plus directe zomer-vluchten vanuit Europa", de: "Ganzjährig über Istanbul sowie direkte Sommerflüge aus Europa", fr: "Correspondances fréquentes via Istanbul et vols directs européens l'été", es: "Conexiones todo el año vía Estambul y vuelos directos en verano", it: "Collegamenti tutto l'anno via Istanbul e voli diretti europei in estate" },
+        ],
+      },
+    ],
+    tips: [
+      {
+        character: "gunes",
+        role: { tr: "Güneş · seyahat notu", en: "Güneş · travel tip", nl: "Güneş · reistip", de: "Güneş · Reisetipp", fr: "Güneş · conseil voyage", es: "Güneş · consejo de viaje", it: "Güneş · consiglio viaggio" },
+        quote: { tr: "“Gaziantep mutfağı ve Zeugma Müzesi için ilkbahar ve sonbahar en rahat dönem.”", en: "“Spring and autumn are the most comfortable seasons for Gaziantep.”", nl: "“Voorjaar en najaar zijn het fijnst voor een bezoek aan Gaziantep.”", de: "“Frühling und Herbst sind die angenehmsten Zeiten für Gaziantep.”", fr: "“Le printemps et l'automne sont les meilleures saisons pour Gaziantep.”", es: "“Primavera y otoño son las mejores épocas para visitar Gaziantep.”", it: "“Primavera e autunno sono le stagioni più piacevoli per Gaziantep.”" },
+      },
+      BAG_TIP,
+      PASSPORT_TIP,
+    ],
+    others: ["IST", "ESB", "ASR", "AYT"],
+  },
+
+  TZX: {
+    illustration: "trabzon",
+    heroBg: "#D8F1E2",
+    airportsShort: "TZX",
+    airports: [
+      {
+        code: "TZX",
+        name: { tr: "Trabzon Havalimanı", en: "Trabzon Airport", nl: "Luchthaven Trabzon", de: "Flughafen Trabzon", fr: "Aéroport de Trabzon", es: "Aeropuerto de Trabzon", it: "Aeroporto di Trabzon" },
+        side: { tr: "Kıyı şeridi · merkeze 6 km", en: "Coastline · 6 km to centre", nl: "Kustlijn · 6 km naar het centrum", de: "Küstenstraße · 6 km ins Zentrum", fr: "Bord de mer · à 6 km du centre", es: "Costa · a 6 km del centro", it: "Costa · a 6 km dal centro" },
+        tone: "ink",
+        facts: [
+          { tr: "Meydan'a dolmuş, Havaş ve taksiyle 10–15 dk", en: "10–15 min to Meydan by dolmuş, Havaş or taxi", nl: "10–15 min naar Meydan met dolmuş, Havaş of taxi", de: "10–15 Min. zum Meydan mit Dolmuş, Havaş oder Taxi", fr: "10–15 min de Meydan en dolmuş, Havaş ou taxi", es: "10–15 min a Meydan en dolmuş, Havaş o taxi", it: "10–15 min da Meydan in dolmuş, Havaş o taxi" },
+          { tr: "Rize, Uzungöl ve Sümela Manastırı için en yakın ana havalimanı", en: "Main gateway to Uzungöl, Sümela Monastery and Rize", nl: "Belangrijkste toegangspoort voor Uzungöl, Sümela en Rize", de: "Wichtigstes Tor zu Uzungöl, dem Sümela-Kloster und Rize", fr: "Porte d'entrée principale vers Uzungöl, Sümela et Rize", es: "Puerta principal a Uzungöl, el monasterio de Sümela y Rize", it: "Porta principale per Uzungöl, il monastero di Sümela e Rize" },
+          { tr: "Yazın Düsseldorf ve Amsterdam'dan direkt, yıl boyu İstanbul üzerinden sık sefer", en: "Direct summer flights from Düsseldorf/Amsterdam; year-round via Istanbul", nl: "In de zomer direct vanaf Düsseldorf/Amsterdam; hele jaar via Istanbul", de: "Im Sommer direkt ab Düsseldorf/Amsterdam; ganzjährig über Istanbul", fr: "Vols directs l'été depuis Düsseldorf/Amsterdam ; toute l'année via Istanbul", es: "Directos en verano desde Düsseldorf/Ámsterdam; todo el año vía Estambul", it: "Diretti in estate da Düsseldorf/Amsterdam; tutto l'anno via Istanbul" },
+        ],
+      },
+    ],
+    tips: [
+      {
+        character: "gunes",
+        role: { tr: "Güneş · hava durumu", en: "Güneş · weather", nl: "Güneş · het weer", de: "Güneş · das Wetter", fr: "Güneş · la météo", es: "Güneş · el tiempo", it: "Güneş · meteo" },
+        quote: { tr: "“Karadeniz yaylaları yazın bile yağmurlu olabilir; hafif bir yağmurluk hayat kurtarır.”", en: "“Black Sea highlands can rain even in summer — pack a light rain jacket.”", nl: "“In de hooglanden van de Zwarte Zee kan het ook 's zomers regenen — neem een regenjasje mee.”", de: "“Im Schwarzmeer-Hochland regnet es selbst im Sommer mal — Regenjacke einpacken.”", fr: "“Sur les plateaux de la mer Noire, une averse arrive vite même en été : prends un coupe-vent.”", es: "“En las montañas del mar Negro llueve incluso en verano; lleva chubasquero.”", it: "“Sugli altipiani del Mar Nero può piovere anche in estate: porta un k-way.”" },
+      },
+      BAG_TIP,
+      PASSPORT_TIP,
+    ],
+    others: ["IST", "ESB", "ASR", "GZT"],
+  },
+
   LON: {
     illustration: "londra",
     heroBg: "#D7ECFF",
