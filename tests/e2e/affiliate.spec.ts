@@ -402,4 +402,24 @@ test.describe("Ortaklık modu (sahte Travelpayouts sunucusu)", () => {
     const adminLogin = await request.get("/inloggen?next=%2Fyonetim%2Ffirsatlar", { maxRedirects: 0 });
     expect(adminLogin.status()).toBe(200);
   });
+
+  test("Tekli arama: yeni kalkış seçilince Amsterdam +1 oluşmaz, doğrudan yeni şehre geçer ve '+ yakın havalimanları' gizlidir", async ({ page, context, baseURL }) => {
+    const errors = trackErrors(page);
+    await context.addCookies([{ name: "market", value: "NL", url: baseURL ?? "http://localhost:3112" }]);
+    await page.goto("/tr", { waitUntil: "networkidle" });
+
+    const fromInput = page.getByLabel("Nereden", { exact: true }).first();
+    await expect(fromInput).toHaveValue("Amsterdam");
+    await fromInput.click();
+    await fromInput.fill("Düsseldorf");
+
+    const dusOption = page.getByRole("option", { name: /Düsseldorf|DUS/i }).first();
+    await expect(dusOption).toBeVisible();
+    // "+ yakın havalimanları" seçeneği tekli arama modunda görünmez
+    await expect(page.getByRole("option", { name: /\+|omgeving|nearby|yakın/i })).toHaveCount(0);
+    await dusOption.click();
+
+    await expect(fromInput).toHaveValue("Düsseldorf");
+    expect(errors).toEqual([]);
+  });
 });

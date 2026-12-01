@@ -8,7 +8,9 @@ import type { PlaceSuggestion } from "@/data/airports-core";
 export type Place = { code: string; label: string; auto?: true };
 export type AirportValue = Place[];
 
-export const MAX_PLACES = 3;
+/** Tekli arama modu aktif: toplu/çoklu havalimanı araması ileride açılmak üzere bekletilir. */
+export const MULTI_PLACE_ENABLED = false;
+export const MAX_PLACES = MULTI_PLACE_ENABLED ? 3 : 1;
 
 /** Etikette kısa kod: "city:IST" → "IST" */
 const shortCode = (code: string) => code.replace(/^city:/, "");
@@ -64,7 +66,12 @@ export function AirportField({
       fetch(`/api/places?q=${encodeURIComponent(text)}&lang=${locale}`, { signal: ctrl.signal })
         .then((r) => (r.ok ? r.json() : []))
         .then((list: PlaceSuggestion[]) => {
-          setItems(list.filter((s) => s.kind === "nearby" || !value.some((v) => v.code === s.code)));
+          setItems(
+            list.filter((s) => {
+              if (!MULTI_PLACE_ENABLED) return s.kind !== "nearby";
+              return s.kind === "nearby" || !value.some((v) => v.code === s.code);
+            }),
+          );
           setActive(0);
         })
         .catch(() => {});
@@ -76,6 +83,15 @@ export function AirportField({
   }, [text, focused, locale, value]);
 
   const add = (s: PlaceSuggestion) => {
+    if (!MULTI_PLACE_ENABLED) {
+      // Tekli arama: yeni seçim mevcut kalkış/varışın yerine geçer (Amsterdam +1 oluşmaz)
+      onChange([{ code: s.code, label: s.city }]);
+      setText("");
+      setItems([]);
+      setFocused(false);
+      inputRef.current?.blur();
+      return;
+    }
     // "+ yakın havalimanları": yer ve çevresindekiler birlikte (zaten seçili olanlar tekrar eklenmez)
     const picked = [{ code: s.code, label: s.city }, ...(s.nearby ?? []).map((n) => ({ code: n.code, label: n.label }))];
     const fresh = picked.filter((p) => !value.some((v) => v.code === p.code));
@@ -136,7 +152,7 @@ export function AirportField({
           aria-invalid={invalid || undefined}
           aria-activedescendant={items.length ? `${id}-${active}` : undefined}
           autoComplete="off"
-          placeholder={value.length ? (showChips ? t("addPlace") : undefined) : t("placePlaceholder")}
+          placeholder={value.length ? (showChips ? (MULTI_PLACE_ENABLED ? t("addPlace") : t("placePlaceholder")) : undefined) : t("placePlaceholder")}
           value={showChips ? text : summary}
           onChange={(e) => setText(e.target.value)}
           onFocus={() => setFocused(true)}
@@ -152,7 +168,7 @@ export function AirportField({
               fetch(`/api/places?q=${encodeURIComponent(text)}&lang=${locale}`)
                 .then((r) => (r.ok ? r.json() : []))
                 .then((list: PlaceSuggestion[]) => {
-                  const first = list.find((s) => s.kind !== "nearby" && !value.some((v) => v.code === s.code));
+                  const first = list.find((s) => s.kind !== "nearby" && (!MULTI_PLACE_ENABLED || !value.some((v) => v.code === s.code)));
                   if (first) add(first);
                 })
                 .catch(() => {});
