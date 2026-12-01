@@ -213,7 +213,7 @@ test.describe("İçerik, yönlendirme ve güvenlik kontrolleri", () => {
   });
 
   test("/api/cron/* anahtarsız 401 döner", async ({ request }) => {
-    for (const path of ["/api/cron/price-alerts", "/api/cron/deals"]) {
+    for (const path of ["/api/cron/price-alerts", "/api/cron/deals", "/api/cron/refresh-prices"]) {
       const res = await request.get(path);
       expect(res.status(), `${path} durum kodu`).toBe(401);
     }

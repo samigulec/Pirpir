@@ -1,5 +1,6 @@
 // Ziyaretçilerin canlı widget'ta gördüğü en düşük fiyatları (1 yetişkin, ekonomi, bagajsız)
-// mevcut `price_calendar` tablosuna (mode="widget") ve sıcak belleğe yazar; ana sayfa ile tarih şeridi buradan tazelenir.
+// mevcut `price_calendar` tablosuna (mode="live", details.source="widget") ve sıcak belleğe yazar;
+// ana sayfa ile tarih şeridi buradan tazelenir.
 import "server-only";
 import { supabaseAdmin } from "./auth/supabase-server";
 import { addDays, todayIso } from "./search";
@@ -14,9 +15,11 @@ export type LiveWidgetRow = {
   seenAt: string;
 };
 
-const WIDGET_MODE = "widget";
-const MEM_TTL_MS = 6 * 3600 * 1000;
-const MAX_MEM = 500;
+// 0002_price_calendar.sql `mode in ('test', 'live')` kısıtıyla uyumlu olmalı;
+// ortaklık modunda Duffel çalışmadığından `live` satırları doğrudan canlı widget fiyatlarını taşır.
+const WIDGET_MODE = "live";
+const MEM_TTL_MS = 12 * 3600 * 1000;
+const MAX_MEM = 800;
 const mem = new Map<string, LiveWidgetRow>();
 
 const normCode = (c: string) => c.replace(/^city:/i, "").trim().toUpperCase();
@@ -41,15 +44,15 @@ export async function recordLiveWidgetPrice(input: {
   date: string;
   returnDate?: string;
   priceTry: number;
-}): Promise<void> {
+}): Promise<{ persisted: boolean }> {
   const origin = normCode(input.from);
   const dest = normCode(input.to);
-  if (!origin || !dest || origin === dest) return;
+  if (!origin || !dest || origin === dest) return { persisted: false };
   const nights = input.returnDate
     ? Math.round((Date.parse(`${input.returnDate}T00:00:00Z`) - Date.parse(`${input.date}T00:00:00Z`)) / 86_400_000)
     : -1;
   const priceTry = Math.round(input.priceTry);
-  if (!Number.isFinite(priceTry) || priceTry <= 0) return;
+  if (!Number.isFinite(priceTry) || priceTry <= 0) return { persisted: false };
 
   const seenAt = new Date().toISOString();
   const entry: LiveWidgetRow = {
@@ -65,9 +68,9 @@ export async function recordLiveWidgetPrice(input: {
   pruneMem();
 
   const admin = supabaseAdmin();
-  if (!admin) return;
+  if (!admin) return { persisted: false };
   try {
-    const { error } = await admin.from("price_calendar").upsert({
+    const baseRow = {
       route: pairKey(origin, dest),
       cabin: "economy",
       mode: WIDGET_MODE,
@@ -75,15 +78,25 @@ export async function recordLiveWidgetPrice(input: {
       nights,
       price_try: priceTry,
       seen_at: seenAt,
-    });
-    if (error) console.error("Canlı widget fiyatı kaydedilemedi:", error.message);
+    };
+    let { error } = await admin.from("price_calendar").upsert({ ...baseRow, details: { source: "widget" } });
+    // 0003_price_calendar_details.sql henüz uygulanmadıysa details olmadan yaz
+    if (error && /details/i.test(error.message)) {
+      ({ error } = await admin.from("price_calendar").upsert(baseRow));
+    }
+    if (error) {
+      console.error("Canlı widget fiyatı kaydedilemedi:", error.message);
+      return { persisted: false };
+    }
+    return { persisted: true };
   } catch (e) {
     console.error("Canlı widget fiyatı kaydedilemedi:", e instanceof Error ? e.message : e);
+    return { persisted: false };
   }
 }
 
 /** Verilen kalkış havaliman(lar)ı için son `maxAgeH` saatte canlı widget'ta görülen gidiş-dönüş fiyatları. */
-export async function readLiveWidgetPricesForOrigins(origins: string[], maxAgeH = 24): Promise<LiveWidgetRow[]> {
+export async function readLiveWidgetPricesForOrigins(origins: string[], maxAgeH = 48): Promise<LiveWidgetRow[]> {
   const normOrigins = [...new Set(origins.map(normCode).filter(Boolean))];
   if (!normOrigins.length) return [];
   const sinceMs = Date.now() - maxAgeH * 3600 * 1000;

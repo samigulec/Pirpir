@@ -132,6 +132,6 @@ export async function POST(req: NextRequest) {
     }
   }
 
-  await recordLiveWidgetPrice({ from, to, date, returnDate, priceTry });
-  return NextResponse.json({ ok: true });
+  const { persisted } = await recordLiveWidgetPrice({ from, to, date, returnDate, priceTry });
+  return NextResponse.json({ ok: true, persisted });
 }

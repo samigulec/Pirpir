@@ -1,5 +1,7 @@
+import { revalidateTag } from "next/cache";
 import { NextResponse, type NextRequest } from "next/server";
 import { scanDeals } from "@/lib/deal-scanner";
+import { warmPopularHubs } from "@/lib/deals";
 
 // Vercel Cron her sabah 06:00 UTC'de çağırır (vercel.json). CRON_SECRET ile korunur.
 export const maxDuration = 60;
@@ -10,7 +12,8 @@ export async function GET(req: NextRequest) {
   if (!secret || req.headers.get("authorization") !== `Bearer ${secret}`) {
     return NextResponse.json({ error: "unauthorized" }, { status: 401 });
   }
-  const summary = await scanDeals();
-  console.log("Fırsat taraması tamamlandı:", JSON.stringify(summary));
-  return NextResponse.json(summary);
+  revalidateTag("route-monthly", "max");
+  const [summary, hubs] = await Promise.all([scanDeals(), warmPopularHubs()]);
+  console.log("Fırsat taraması ve fiyat tazeleme tamamlandı:", JSON.stringify({ summary, hubs }));
+  return NextResponse.json({ ...summary, hubs });
 }

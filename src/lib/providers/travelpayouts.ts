@@ -499,3 +499,36 @@ export async function returnMonthPrices(params: {
   }
   return out;
 }
+
+/**
+ * Bir rota için yaklaşan tarihlerdeki en ucuz gidiş-dönüş önbellek kayıtları (`prices_for_dates`).
+ * `grouped_prices(group_by=month)` ay başına tek bilet döndürdüğü için seyrek hub'larda (EIN/RTM/BRU)
+ * ya da bayat kayıtlarda boşluk kalabilir; bu çağrı 30 taze aday sağlayarak boşlukları doldurur.
+ */
+export async function routePricesForDates(
+  origin: string,
+  destination: string,
+  limit = 30,
+): Promise<GroupedPriceItem[]> {
+  const token = travelpayoutsToken();
+  if (!token) return [];
+  const p = new URLSearchParams({
+    origin: origin.replace(/^city:/, ""),
+    destination: destination.replace(/^city:/, ""),
+    one_way: "false",
+    currency: "eur",
+    sorting: "price",
+    limit: String(limit),
+    unique: "false",
+    trip_class: "0",
+  });
+  const res = await fetch(`${API}/aviasales/v3/prices_for_dates?${p}`, {
+    headers: { "X-Access-Token": token, "Accept-Encoding": "gzip" },
+    signal: AbortSignal.timeout(8_000),
+    cache: "no-store",
+  });
+  if (!res.ok) return [];
+  const body = (await res.json()) as { success?: boolean; data?: GroupedPriceItem[] };
+  if (body.success === false || !Array.isArray(body.data)) return [];
+  return body.data;
+}

@@ -142,6 +142,7 @@ const server = http.createServer((req, res) => {
     const directOnly = u.searchParams.get("direct") === "true";
     const dep = /^\d{4}-\d{2}-\d{2}$/.test(depRaw) ? depRaw : `${depRaw.slice(0, 7)}-21`;
     const ret = !oneWay ? (/^\d{4}-\d{2}-\d{2}$/.test(retRaw) ? retRaw : addDays(dep, 7)) : undefined;
+    const entrySeenParam = dest === "MLX" ? searchDateToken(addDays(today, -20)) : seenParam;
 
     const list = fixture.pricesForDates
       .filter((x) => !directOnly || x.transfers === 0)
@@ -160,7 +161,7 @@ const server = http.createServer((req, res) => {
         duration: x.durationTo + (ret ? x.durationBack : 0),
         duration_to: x.durationTo,
         ...(ret ? { duration_back: x.durationBack } : {}),
-        link: `/search/${origin}${ddmm(dep)}${dest}${ret ? ddmm(ret) : ""}1?t=${x.airline}_test&search_date=${seenParam}`,
+        link: `/search/${origin}${ddmm(dep)}${dest}${ret ? ddmm(ret) : ""}1?t=${x.airline}_test&search_date=${entrySeenParam}`,
       }));
     res.end(JSON.stringify({ success: true, data: list }));
     return;
