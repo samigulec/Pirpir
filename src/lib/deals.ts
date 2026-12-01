@@ -421,9 +421,10 @@ export async function getDestinationDealsWithMeta(
           if (sameDate && deal) {
             deal = { ...deal, price: sameDate.priceTry, seenDate: sameDate.seenAt.slice(0, 10) };
           }
-          // Başka bir tarihte daha ucuz taze canlı fiyat varsa onu öne al
+          // Başka bir tarihte daha ucuz taze canlı fiyat varsa onu öne al (mevcut referansın %60'ından şüpheli biçimde düşük değilse)
           const cheapestLive = [...liveMatches].sort((a, b) => a.priceTry - b.priceTry)[0];
-          if (cheapestLive && cheapestLive.returnDate && (!deal || cheapestLive.priceTry < deal.price)) {
+          const plausibleLive = !deal || cheapestLive.priceTry >= deal.price * 0.6;
+          if (cheapestLive && cheapestLive.returnDate && plausibleLive && (!deal || cheapestLive.priceTry < deal.price)) {
             deal = {
               price: cheapestLive.priceTry,
               date: cheapestLive.depart,

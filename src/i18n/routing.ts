@@ -1,6 +1,7 @@
 import { defineRouting } from "next-intl/routing";
 
-// Türkçe varsayılan dil ve önek almaz (/ara); diğerleri önekli ve kendi dilinde adresli (/en/search, /nl/zoeken, /de/suche).
+// Hollandaca varsayılan dil ve önek almaz (/, /zoeken, /vluchten/...); diğer diller önekli (/tr/ara, /en/search, /de/suche).
+// Kök (/) tarayıcı diline göre yönlenir; açık Hollandaca yolların (/zoeken, /vluchten/...) kaçırılmaması src/proxy.ts'te korunur.
 export const routing = defineRouting({
   locales: ["tr", "en", "nl", "de", "fr", "es", "it"],
   defaultLocale: "nl",

@@ -275,4 +275,54 @@ test.describe("Ortaklık modu (sahte Travelpayouts sunucusu)", () => {
     });
     expect(netErr).toEqual({ sent: false, reason: "error" });
   });
+
+  test("POST /api/live-price: dış kökeni ve makul olmayan sahte fiyatları reddeder, geçerli canlı fiyatı kabul eder", async ({ request, baseURL }) => {
+    const dep = nextMonthDay(15);
+    const ret = nextMonthDay(22);
+    const origin = baseURL ?? "http://localhost:3112";
+
+    // 1. Origin yok veya yabancı site → 403
+    const noOrigin = await request.post("/api/live-price", {
+      data: { from: "AMS", to: "IST", date: dep, returnDate: ret, price: 115, currency: "EUR" },
+    });
+    expect(noOrigin.status()).toBe(403);
+
+    const badOrigin = await request.post("/api/live-price", {
+      headers: { origin: "https://evil.example" },
+      data: { from: "AMS", to: "IST", date: dep, returnDate: ret, price: 115, currency: "EUR" },
+    });
+    expect(badOrigin.status()).toBe(403);
+
+    // 2. Aynı köken ama sahte aşırı düşük fiyat (€40 vs mock en ucuz ay €112 → %55 altı) → 422
+    const fakeLow = await request.post("/api/live-price", {
+      headers: { origin },
+      data: { from: "AMS", to: "IST", date: dep, returnDate: ret, price: 40, currency: "EUR" },
+    });
+    expect(fakeLow.status()).toBe(422);
+
+    // 3. Aynı köken + makul canlı fiyat (€108) → 200
+    const ok = await request.post("/api/live-price", {
+      headers: { origin },
+      data: { from: "AMS", to: "IST", date: dep, returnDate: ret, price: 108, currency: "EUR" },
+    });
+    expect(ok.status()).toBe(200);
+  });
+
+  test("Önceki /tr veya /en ziyareti Hollandaca kök URL'leri (/vluchten/..., /zoeken) kaçırmaz", async ({ page }) => {
+    await page.goto("/tr", { waitUntil: "domcontentloaded" });
+    await expect(page.locator("html")).toHaveAttribute("lang", "tr");
+
+    await page.goto("/vluchten/amsterdam/istanbul", { waitUntil: "domcontentloaded" });
+    expect(new URL(page.url()).pathname).toBe("/vluchten/amsterdam/istanbul");
+    await expect(page.locator("html")).toHaveAttribute("lang", "nl");
+
+    await page.goto("/en", { waitUntil: "domcontentloaded" });
+    await expect(page.locator("html")).toHaveAttribute("lang", "en");
+
+    const dep = nextMonthDay(15);
+    const ret = nextMonthDay(22);
+    await page.goto(`/zoeken?from=AMS&to=IST&date=${dep}&return=${ret}&adults=1`, { waitUntil: "domcontentloaded" });
+    expect(new URL(page.url()).pathname).toBe("/zoeken");
+    await expect(page.locator("html")).toHaveAttribute("lang", "nl");
+  });
 });

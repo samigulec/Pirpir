@@ -1,5 +1,5 @@
 import createMiddleware from "next-intl/middleware";
-import { NextResponse, type NextRequest } from "next/server";
+import { NextRequest, NextResponse } from "next/server";
 import { isAffiliate } from "./config/affiliate";
 import { MARKET_COOKIE, MARKET_GUESS_COOKIE, resolveMarket } from "./config/markets";
 import { isLocale, type Locale } from "./i18n/config";
@@ -9,8 +9,41 @@ import { refreshSession } from "./lib/auth/proxy-session";
 
 const intl = createMiddleware(routing);
 
+/** Öneksiz kanonik Hollandaca yollar: önceki /tr veya /en ziyaretinin NEXT_LOCALE çerezi bu adresleri başka dile kaçırmamalı. */
+const NL_CANONICAL_SEGMENTS = new Set([
+  "zoeken",
+  "vluchten",
+  "deals",
+  "boeking",
+  "inloggen",
+  "mijn-reizen",
+  "account",
+  "privacy",
+  "voorwaarden",
+]);
+
+function pinDutchRequest(request: NextRequest): NextRequest {
+  const headers = new Headers(request.headers);
+  headers.set("accept-language", "nl");
+  const rawCookie = headers.get("cookie") ?? "";
+  const parts = rawCookie
+    .split(";")
+    .map((s) => s.trim())
+    .filter((s) => s && !s.startsWith("NEXT_LOCALE="));
+  parts.push("NEXT_LOCALE=nl");
+  headers.set("cookie", parts.join("; "));
+  const req = new NextRequest(request.url, { method: request.method, headers });
+  req.cookies.set("NEXT_LOCALE", "nl");
+  return req;
+}
+
 export default async function proxy(request: NextRequest) {
-  const response = intl(request);
+  const firstSeg = request.nextUrl.pathname.split("/")[1] ?? "";
+  const forceNl = NL_CANONICAL_SEGMENTS.has(firstSeg);
+  const response = intl(forceNl ? pinDutchRequest(request) : request);
+  if (forceNl && request.cookies.get("NEXT_LOCALE")?.value !== "nl") {
+    response.cookies.set("NEXT_LOCALE", "nl", { path: "/", sameSite: "lax" });
+  }
   // Ortaklık modunda bilet satışı yoktur: tüm dillerde /biletlerim → /hesap, /rezervasyon/* → / (HTTP 307)
   if (isAffiliate()) {
     const rewrite = response.headers.get("x-middleware-rewrite");

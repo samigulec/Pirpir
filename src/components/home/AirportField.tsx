@@ -4,8 +4,7 @@ import { useEffect, useId, useRef, useState } from "react";
 import { useLocale, useTranslations } from "next-intl";
 import type { PlaceSuggestion } from "@/data/airports-core";
 
-/** Seçilen yer: havalimanı kodu ya da "city:LON" ve gösterilen ad. */
-/** `auto`: ziyaretçinin ülkesinden hazır gelen yer; kullanıcı kendi yerini seçince yerine geçer (yanına eklenmez). */
+/** Seçilen yer: havalimanı kodu ya da "city:LON" ve gösterilen ad. `auto` ziyaretçinin ülkesinden hazır gelen yeri işaretler. */
 export type Place = { code: string; label: string; auto?: true };
 export type AirportValue = Place[];
 
