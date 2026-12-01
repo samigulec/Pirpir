@@ -1,0 +1,43 @@
+name: Sync Live Card Prices
+
+on:
+  schedule:
+    # Her 6 saatte bir (00:17, 06:17, 12:17, 18:17 UTC) öncelikli 5 hub'ın canlı fiyatlarını günceller
+    - cron: "17 */6 * * *"
+  workflow_dispatch:
+    inputs:
+      max_routes:
+        description: "Doğrulanacak maksimum kart sayısı (varsayılan: 18)"
+        required: false
+        default: "18"
+
+concurrency:
+  group: sync-live-prices
+  cancel-in-progress: true
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: "npm"
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Install Chromium for Playwright
+        run: npx playwright install --with-deps chromium
+
+      - name: Run live price sync
+        env:
+          LIVE_URL: https://www.vluchtdeal.nl
+          CRON_SECRET: ${{ secrets.CRON_SECRET }}
+          MAX_ROUTES: ${{ github.event.inputs.max_routes || '18' }}
+        run: xvfb-run --auto-servernum --server-args="-screen 0 1280x900x24" node scripts/sync-live-prices.mjs
