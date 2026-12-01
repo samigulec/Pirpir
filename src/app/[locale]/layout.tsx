@@ -1,3 +1,4 @@
+import Script from "next/script";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { Analytics } from "@vercel/analytics/next";
@@ -51,6 +52,20 @@ export default async function LocaleLayout({
   return (
     <html lang={locale} className={`${fredoka.variable} ${baloo.variable} ${nunito.variable}`}>
       <body>
+        {process.env.NODE_ENV === "production" && (
+          <>
+            <Script
+              id="gtm-src"
+              src="https://www.googletagmanager.com/gtm.js?id=GTM-N52ZGZVJ"
+              strategy="afterInteractive"
+            />
+            <Script id="gtm-init" strategy="afterInteractive">{`
+              window.dataLayer = window.dataLayer || [];
+              function gtag(){dataLayer.push(arguments);}
+              gtag('js', new Date());
+            `}</Script>
+          </>
+        )}
         <NextIntlClientProvider>
           <CurrencyProvider rates={rates}>
             <LoginModalProvider>{children}</LoginModalProvider>
