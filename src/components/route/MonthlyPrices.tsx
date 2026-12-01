@@ -6,7 +6,7 @@ import { Link } from "@/i18n/navigation";
 import { formatDayShort, monthNames } from "@/lib/dates";
 import { intlLocale } from "@/lib/intl";
 import type { MonthPoint } from "@/lib/route-data";
-import { searchHref } from "@/lib/search";
+import { addDays, searchHref, todayIso } from "@/lib/search";
 import { useCurrency } from "../CurrencyProvider";
 
 export function MonthlyPrices({
@@ -15,12 +15,15 @@ export function MonthlyPrices({
   fromCode,
   toCode,
   live,
+  minDate,
 }: {
   months: MonthPoint[];
   defaultMonth: number;
   fromCode: string;
   toCode: string;
   live: boolean;
+  /** Geçmiş tarihli arama linki üretmemek için sunucudan gelen en erken kalkış tarihi (YYYY-MM-DD). */
+  minDate?: string;
 }) {
   const t = useTranslations("route.monthly");
   const tr = useTranslations("route");
@@ -38,11 +41,20 @@ export function MonthlyPrices({
   const selected = months[month] ?? months[0];
   const selectedPrice = selected?.price ?? null;
   const diff = selectedPrice !== null ? selectedPrice - min : null;
+  const floorDate = minDate ?? addDays(todayIso(), 3);
+  const rawDate = selected?.date ?? (selected?.ym ? `${selected.ym}-10` : floorDate);
+  const safeDate = rawDate < floorDate ? floorDate : rawDate;
+  const safeReturn =
+    selected?.returnDate && selected.returnDate > safeDate
+      ? selected.returnDate
+      : selected?.date && safeDate === selected.date
+        ? undefined
+        : addDays(safeDate, 7);
   const monthSearchHref = searchHref({
     from: fromCode,
     to: toCode,
-    date: selected?.date ?? `${selected?.ym}-10`,
-    returnDate: selected?.returnDate,
+    date: safeDate,
+    returnDate: safeReturn,
   });
 
   return (

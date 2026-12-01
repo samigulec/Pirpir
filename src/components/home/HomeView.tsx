@@ -8,7 +8,7 @@ import { MobileDeal } from "./MobileDeal";
 import { PopularFlights } from "./PopularFlights";
 import type { AirportValue } from "./AirportField";
 import type { PopularDestination } from "@/data/mock/home";
-import type { DealMap, RouteFactMap, RouteLinkMap } from "@/lib/deals";
+import type { Deal, DealMap, RouteFactMap, RouteLinkMap } from "@/lib/deals";
 
 type DealsPayload = { deals: DealMap; meta: RouteFactMap };
 
@@ -37,7 +37,9 @@ export function HomeView({
   const locale = useLocale();
   const [from, setFrom] = useState<AirportValue>([{ code: DEFAULT_FROM, label: coreCityByCode(DEFAULT_FROM, locale) }]);
   const [to, setTo] = useState<AirportValue>([]);
+  const [activeFco, setActiveFco] = useState<{ key: string; deal: Deal | null } | null>(null);
   const fromCodes = from.length ? from.map((p) => p.code) : [DEFAULT_FROM];
+  const fromKey = fromCodes.join(",");
   const fromLabel = from.map((p) => p.label).join(", ") || coreCityByCode(DEFAULT_FROM, locale);
   const hubs = DEFAULT_FROM === "AMS" ? ["AMS", "EIN", "RTM", "DUS", "BRU"] : undefined;
   const onPickHub = hubs ? (code: string) => setFrom([{ code, label: coreCityByCode(code, locale) }]) : undefined;
@@ -53,19 +55,46 @@ export function HomeView({
         defaults={defaults}
         afterHero={
           <Suspense fallback={<MobileDeal deal={null} from={fromCodes} />}>
-            <MobileDealFrom dealsWithMeta={dealsWithMeta} from={fromCodes} />
+            <MobileDealFrom
+              dealsWithMeta={dealsWithMeta}
+              from={fromCodes}
+              fromKey={fromKey}
+              defaultFrom={DEFAULT_FROM}
+              activeFco={activeFco}
+            />
           </Suspense>
         }
       />
       <Suspense fallback={<PopularFlights {...flights} deals={{}} meta={{}} routeLinks={routeLinks} loading />}>
-        <LiveFlights {...flights} initial={dealsWithMeta} initialRouteLinks={routeLinks} defaultFrom={DEFAULT_FROM} />
+        <LiveFlights
+          {...flights}
+          initial={dealsWithMeta}
+          initialRouteLinks={routeLinks}
+          defaultFrom={DEFAULT_FROM}
+          onFcoChange={setActiveFco}
+        />
       </Suspense>
     </>
   );
 }
 
-function MobileDealFrom({ dealsWithMeta, from }: { dealsWithMeta: Promise<DealsPayload>; from: string[] }) {
-  return <MobileDeal deal={use(dealsWithMeta).deals.fco ?? null} from={from} />;
+function MobileDealFrom({
+  dealsWithMeta,
+  from,
+  fromKey,
+  defaultFrom,
+  activeFco,
+}: {
+  dealsWithMeta: Promise<DealsPayload>;
+  from: string[];
+  fromKey: string;
+  defaultFrom: string;
+  activeFco: { key: string; deal: Deal | null } | null;
+}) {
+  const initialFco = use(dealsWithMeta).deals.fco ?? null;
+  // Kalkış şehri değiştiyse varsayılan şehrin (ör. AMS) fiyatını yeni kalkış linkine (ör. DUS) bağlama
+  const deal = activeFco?.key === fromKey ? activeFco.deal : fromKey === defaultFrom ? initialFco : null;
+  return <MobileDeal deal={deal} from={from} />;
 }
 
 /** Popüler uçuş kartları: sunucudan gelen fiyatlarla başlar, kalkış yeri değişince o yer için yeniden alınır. */
@@ -73,11 +102,13 @@ function LiveFlights({
   initial,
   initialRouteLinks,
   defaultFrom: DEFAULT_FROM,
+  onFcoChange,
   ...props
 }: Omit<ComponentProps<typeof PopularFlights>, "deals" | "meta" | "routeLinks" | "loading"> & {
   initial: Promise<DealsPayload>;
   initialRouteLinks: RouteLinkMap;
   defaultFrom: string;
+  onFcoChange: (v: { key: string; deal: Deal | null }) => void;
 }) {
   const first = use(initial);
   const key = props.fromCodes.join(",");
@@ -87,6 +118,10 @@ function LiveFlights({
     meta: first.meta,
     routeLinks: initialRouteLinks,
   });
+
+  useEffect(() => {
+    onFcoChange({ key: loaded.key, deal: loaded.deals.fco ?? null });
+  }, [loaded.key, loaded.deals.fco, onFcoChange]);
 
   // Sunucunun süresi içinde bitmeyen kartlar tamamlanır, diğerleri paylaşılan önbelleğin güncel fiyatıyla eşitlenir.
   useEffect(() => {

@@ -39,7 +39,7 @@ import { Link } from "@/i18n/navigation";
 import { formatDayShort } from "@/lib/dates";
 import { intlLocale } from "@/lib/intl";
 import { getRoutePageData, getStaticRouteSlugs, resolveRoute } from "@/lib/route-data";
-import { searchHref } from "@/lib/search";
+import { addDays, searchHref, todayIso } from "@/lib/search";
 import { absoluteUrl, alternatesFor, safeJsonLd } from "@/lib/seo";
 import { ablative, dative } from "@/lib/tr-suffix";
 
@@ -199,6 +199,7 @@ export default async function RoutePage({ params }: { params: Promise<Params> })
           fromCode={route.from.searchCode}
           toCode={route.to.searchCode}
           live={route.live}
+          minDate={addDays(todayIso(), 3)}
         />
         <CheapestDates route={route} />
         <Airports route={route} />

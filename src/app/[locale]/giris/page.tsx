@@ -2,8 +2,9 @@ import type { Metadata } from "next";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { SiteHeader } from "@/components/SiteHeader";
 import { LoginPageClient } from "@/components/auth/LoginPage";
+import { accountsEnabled } from "@/config/affiliate";
 import { isSupabaseConfigured } from "@/lib/auth/config";
-import { getPathname } from "@/i18n/navigation";
+import { getPathname, redirect } from "@/i18n/navigation";
 import { asLocale } from "@/lib/intl";
 
 export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }): Promise<Metadata> {
@@ -21,6 +22,11 @@ export default async function LoginPage({ params, searchParams }: { params: Prom
   const t = await getTranslations("account.login");
   // "next" kanonik yol olarak gelir (/hesap); dile göre çevrilir (/en/account).
   const rawNext = typeof q.next === "string" && q.next.startsWith("/") && !q.next.startsWith("//") ? q.next : undefined;
+  const isAdminNext = rawNext?.startsWith("/yonetim") ?? false;
+  // Hesaplar kapalıyken yönetim (/yonetim/*) dışındaki giriş istekleri temizce ana sayfaya yönlenir.
+  if (!accountsEnabled() && !isAdminNext) {
+    redirect({ href: "/", locale: asLocale(locale) });
+  }
   let next: string | undefined;
   try {
     next = rawNext ? getPathname({ href: rawNext as "/hesap", locale: asLocale(locale) }) : undefined;

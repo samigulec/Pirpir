@@ -14,7 +14,7 @@ import { countryOptions, DEFAULT_NATIONALITY } from "@/data/countries";
 import { SavedAlerts, SavedFavorites } from "@/components/account/SavedLists";
 import { cityByCode } from "@/data/airports";
 import { todayIso } from "@/lib/search";
-import { isAffiliate } from "@/config/affiliate";
+import { accountsEnabled, isAffiliate } from "@/config/affiliate";
 
 export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }): Promise<Metadata> {
   const { locale } = await params;
@@ -24,6 +24,7 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
 
 export default async function AccountPage({ params }: { params: Promise<{ locale: string }> }) {
   const { locale } = await params;
+  if (!accountsEnabled()) redirect({ href: "/", locale: asLocale(locale) });
   setRequestLocale(locale);
   const user = await getCurrentUser();
   if (!user) redirect({ href: { pathname: "/giris", query: { next: "/hesap" } }, locale: asLocale(locale) });

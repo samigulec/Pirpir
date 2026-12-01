@@ -122,6 +122,14 @@ export default async function HolidaySeasonPage({
         }
       }
 
+      // Tatil başlangıcı geçtiğinde önbelleksiz kartlar geçmiş tarihe link vermesin
+      if (date < minDate) {
+        date = minDate;
+        returnDate = addDays(minDate, 7);
+      } else if (!returnDate || returnDate <= date) {
+        returnDate = addDays(date, 7);
+      }
+
       return {
         destCode,
         destTp,

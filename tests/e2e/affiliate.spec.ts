@@ -384,4 +384,22 @@ test.describe("Ortaklık modu (sahte Travelpayouts sunucusu)", () => {
 
     expect(errors).toEqual([]);
   });
+
+  test("manifest.webmanifest 200 döner; hesap kapalıyken /inloggen ve /account ana sayfaya yönlenir (yönetim girişi açık kalır)", async ({ request }) => {
+    const manifest = await request.get("/manifest.webmanifest");
+    expect(manifest.status()).toBe(200);
+    const mf = await manifest.json();
+    expect(mf.name).toBe("vluchtdeal.nl");
+
+    const login = await request.get("/inloggen", { maxRedirects: 0 });
+    expect(login.status()).toBe(307);
+    expect(login.headers()["location"] ?? "").toMatch(/\/$/);
+
+    const acc = await request.get("/account", { maxRedirects: 0 });
+    expect(acc.status()).toBe(307);
+    expect(acc.headers()["location"] ?? "").toMatch(/\/$/);
+
+    const adminLogin = await request.get("/inloggen?next=%2Fyonetim%2Ffirsatlar", { maxRedirects: 0 });
+    expect(adminLogin.status()).toBe(200);
+  });
 });
