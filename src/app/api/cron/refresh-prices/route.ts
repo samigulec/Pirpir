@@ -4,6 +4,7 @@ import { isKnownPlace } from "@/data/airports";
 import { toTry } from "@/lib/currency";
 import { getRates } from "@/lib/currency-server";
 import { warmPopularHubs } from "@/lib/deals";
+import { triggerGithubPriceSync } from "@/lib/github-sync";
 import { recordLiveWidgetPrice } from "@/lib/live-price-store";
 import { addDays, todayIso } from "@/lib/search";
 
@@ -24,9 +25,18 @@ export async function GET(req: NextRequest) {
     return NextResponse.json({ error: "unauthorized" }, { status: 401 });
   }
   revalidateTag("route-monthly", "max");
-  const hubs = await warmPopularHubs();
-  console.log("Fiyat önbelleği tazelendi:", JSON.stringify(hubs));
-  return NextResponse.json({ ok: true, refreshedAt: new Date().toISOString(), hubs });
+  const wantDispatch = req.nextUrl.searchParams.get("dispatch") === "1";
+  const [hubs, dispatch] = await Promise.all([
+    warmPopularHubs(),
+    wantDispatch ? triggerGithubPriceSync() : Promise.resolve(undefined),
+  ]);
+  console.log("Fiyat önbelleği tazelendi:", JSON.stringify({ hubs, dispatch }));
+  return NextResponse.json({
+    ok: true,
+    refreshedAt: new Date().toISOString(),
+    hubs,
+    ...(dispatch ? { dispatch } : {}),
+  });
 }
 
 export async function POST(req: NextRequest) {

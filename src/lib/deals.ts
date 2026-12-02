@@ -274,7 +274,8 @@ async function tpMonthlyFor(
   const fact = factsFromMonthlyEntries(allEntries) ?? editorialRouteFacts(origins[0], dest);
 
   const today = todayIso();
-  const minDate = addDays(today, 3);
+  // En az 7 gün sonrasını seç: 3 gün içindeki son dakika uçuşları ertesi gün tarihi geçip fiyat kaymasına yol açıyor.
+  const minDate = addDays(today, 7);
   const maxDate = addDays(today, 365);
 
   // Aynı (date, returnDate) için son 48 saatte canlı widget fiyatı varsa eski önbellek fiyatını kesin canlı fiyatla güncelle
@@ -440,7 +441,7 @@ export async function getDestinationDealsWithMeta(
           destCodes.has(r.destination) &&
           r.return_date &&
           r.return_date > r.depart &&
-          r.depart >= addDays(today, 3) &&
+          r.depart >= addDays(today, 7) &&
           isFreshSeenDate(r.seen_at, today),
       );
       if (match && match.return_date) {
