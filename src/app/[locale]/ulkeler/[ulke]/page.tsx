@@ -17,7 +17,7 @@ import { intlLocale } from "@/lib/intl";
 import { airlineName } from "@/lib/providers/travelpayouts";
 import { cachedRouteMonthly, routeSlugsForCodes } from "@/lib/route-data";
 import { addDays, searchHref, todayIso } from "@/lib/search";
-import { absoluteUrl, alternatesFor, safeJsonLd } from "@/lib/seo";
+import { absoluteUrl, alternatesFor, safeJsonLd, socialMeta } from "@/lib/seo";
 
 type Params = { locale: string; ulke: string };
 
@@ -52,12 +52,12 @@ export async function generateMetadata({ params }: { params: Promise<Params> }):
   if (!spec) return {};
   const title = pick(spec.metaTitle, locale);
   const description = pick(spec.metaDescription, locale);
+  const href = { pathname: "/ulkeler/[ulke]" as const, params: { ulke } };
   return {
     title,
     description,
-    alternates: alternatesFor({ pathname: "/ulkeler/[ulke]", params: { ulke } }, locale),
-    openGraph: { title, description },
-    twitter: { card: "summary_large_image", title, description },
+    alternates: alternatesFor(href, locale),
+    ...socialMeta({ href, locale, title, description }),
   };
 }
 

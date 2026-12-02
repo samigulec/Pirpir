@@ -80,7 +80,7 @@ test.describe("Ortaklık modu (sahte Travelpayouts sunucusu)", () => {
     const originUrl = baseURL ?? "http://localhost:3112";
     await context.addCookies([{ name: "market", value: "NL", url: originUrl }]);
     await page.setViewportSize({ width: 1280, height: 900 });
-    await page.goto("/", { waitUntil: "networkidle" });
+    await page.goto("/tr", { waitUntil: "networkidle" });
     await expect(page.locator("#populer")).toBeVisible();
     await expect(page.locator("#populer").getByText(/tarihinde görüldü/i).first()).toBeVisible();
     await expect(

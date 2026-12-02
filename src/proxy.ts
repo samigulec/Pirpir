@@ -42,7 +42,8 @@ function pinDutchRequest(request: NextRequest): NextRequest {
 
 export default async function proxy(request: NextRequest) {
   const firstSeg = request.nextUrl.pathname.split("/")[1] ?? "";
-  const forceNl = NL_CANONICAL_SEGMENTS.has(firstSeg);
+  // Kök (/) ve öneksiz Hollandaca yollar: tarayıcı dili veya eski NEXT_LOCALE çerezi ne olursa olsun her zaman Hollandaca (nl) açılır.
+  const forceNl = firstSeg === "" || NL_CANONICAL_SEGMENTS.has(firstSeg);
   const response = intl(forceNl ? pinDutchRequest(request) : request);
   if (forceNl && request.cookies.get("NEXT_LOCALE")?.value !== "nl") {
     response.cookies.set("NEXT_LOCALE", "nl", { path: "/", sameSite: "lax" });

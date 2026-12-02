@@ -16,7 +16,7 @@ import { formatDayWithWeekday, formatRange } from "@/lib/dates";
 import { intlLocale } from "@/lib/intl";
 import { goHref } from "@/lib/outbound";
 import { airlineName } from "@/lib/providers/travelpayouts";
-import { alternatesFor } from "@/lib/seo";
+import { alternatesFor, socialMeta } from "@/lib/seo";
 
 export const dynamic = "force-dynamic";
 
@@ -31,7 +31,7 @@ export async function generateMetadata({
   const [t, rates, cur] = await Promise.all([
     getTranslations({ locale, namespace: "deals" }),
     getRates(),
-    serverCurrency(),
+    serverCurrency(null, locale),
   ]);
   const loc = intlLocale(locale);
   const route = `${cityByCode(found.deal.origin, locale)} → ${cityByCode(found.deal.destination, locale)}`;
@@ -39,12 +39,12 @@ export async function generateMetadata({
   const dates = formatRange(found.deal.depart, found.deal.return_date ?? undefined, loc);
   const title = `${route} · ${price}`;
   const description = `${route} (${dates}) · ${t("metaDescription")}`;
+  const href = { pathname: "/firsatlar/[id]" as const, params: { id } };
   return {
     title,
     description,
-    alternates: alternatesFor({ pathname: "/firsatlar/[id]", params: { id } }, locale),
-    openGraph: { title, description },
-    twitter: { card: "summary_large_image", title, description },
+    alternates: alternatesFor(href, locale),
+    ...socialMeta({ href, locale, title, description, includeDefaultImage: false }),
   };
 }
 

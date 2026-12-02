@@ -15,7 +15,7 @@ out={}
 for l in ["tr","en","nl","de","fr","es","it"]:
     h=json.load(open(f"{R}messages/{l}/home.json"))
     t=h["trust"]; s=h["search"]
-    chips=''.join(f'<span style="display:flex;align-items:center;gap:8px;background:#fff;border-radius:999px;padding:10px 18px;font-weight:800;font-size:19px;white-space:nowrap">{check}{t[k]}</span>' for k in ["secure","clear"])
+    chips=''.join(f'<span style="display:flex;align-items:center;gap:8px;background:#fff;border-radius:999px;padding:10px 18px;font-weight:800;font-size:19px;white-space:nowrap">{check}{t[k]}</span>' for k in ["free","clear"])
     D="font-family:var(--font-fredoka),var(--font-baloo),sans-serif"
     out[l]=f"""<style>*{{box-sizing:border-box}}body{{margin:0}} .ch svg{{width:100%;height:100%;display:block}}</style>
 <div id="cap" style="position:relative;width:1200px;height:630px;overflow:hidden;background:{SKY};font-family:var(--font-nunito),sans-serif;color:{INK}">

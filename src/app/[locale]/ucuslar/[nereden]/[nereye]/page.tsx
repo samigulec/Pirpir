@@ -40,7 +40,7 @@ import { formatDayShort } from "@/lib/dates";
 import { intlLocale } from "@/lib/intl";
 import { getRoutePageData, getStaticRouteSlugs, resolveRoute } from "@/lib/route-data";
 import { addDays, searchHref, todayIso } from "@/lib/search";
-import { absoluteUrl, alternatesFor, safeJsonLd } from "@/lib/seo";
+import { absoluteUrl, alternatesFor, safeJsonLd, socialMeta } from "@/lib/seo";
 import { ablative, dative } from "@/lib/tr-suffix";
 
 type Params = { locale: string; nereden: string; nereye: string };
@@ -74,12 +74,12 @@ export async function generateMetadata({ params }: { params: Promise<Params> }):
   const description = isDalamanNl
     ? `Goedkope vliegtickets van ${n.from} naar Dalaman Turkije (Marmaris, Fethiye & Ölüdeniz). Vergelijk goedkoopste maanden en actuele ticketprijzen.`
     : t("metaDescription", n);
+  const href = { pathname: "/ucuslar/[nereden]/[nereye]" as const, params: { nereden, nereye } };
   return {
     title,
     description,
-    alternates: alternatesFor({ pathname: "/ucuslar/[nereden]/[nereye]", params: { nereden, nereye } }, locale),
-    openGraph: { title, description },
-    twitter: { card: "summary_large_image", title, description },
+    alternates: alternatesFor(href, locale),
+    ...socialMeta({ href, locale, title, description, includeDefaultImage: false }),
   };
 }
 
