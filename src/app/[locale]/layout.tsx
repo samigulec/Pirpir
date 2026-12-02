@@ -23,8 +23,11 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
   const t = await getTranslations({ locale, namespace: "home" });
   return {
     metadataBase: new URL(siteUrl()),
-    // Ana sayfa başlığı "Nereye uçmak istersin?": sekmede ve paylaşım önizlemesinde "Ana sayfa"dan daha anlamlı
-    title: { default: `${brand.name} — ${t("hero.title")}`, template: `${brand.name} — %s` },
+    // Hollandaca ana sayfada yüksek hacimli "Goedkope vliegtickets vergelijken" başlığı, diğer dillerde hero başlığı
+    title: {
+      default: `${brand.name} — ${locale === "nl" ? t("metaTitle") : t("hero.title")}`,
+      template: `${brand.name} — %s`,
+    },
     description: t(isAffiliate() ? "metaDescriptionAff" : "metaDescription"),
     // WhatsApp, iMessage, Telegram, X ve Facebook önizlemesi: dile göre görsel (public/og, scripts/og-images.py ile üretilir)
     openGraph: {
