@@ -2,8 +2,8 @@
   "breadcrumb": "Kruimelpad",
   "home": "Home",
   "heroFrom": "Vanaf {from}",
-  "heroTitle": "Vluchten naar {to}",
-  "metaTitle": "Vluchten van {from} naar {to}",
+  "heroTitle": "Vliegtickets naar {to}",
+  "metaTitle": "Vliegtickets {from} – {to} | Goedkoop vliegen",
   "fromPrice": "retour vanaf <price></price>",
   "noPriceHero": "Bekijk live prijzen bij het zoeken",
   "seenOn": "Prijs gezien op {date}",
@@ -52,6 +52,6 @@
     "title": "Waar nog meer in {country}?",
     "titleOrigin": "Meer routes vanaf {from}"
   },
-  "metaDescription": "Goedkoopste maanden, aankomende data en recente prijzen voor vluchten van {from} naar {to}. Vergelijk data en bekijk live tickets.",
+  "metaDescription": "Goedkope vliegtickets van {from} naar {to} vergelijken. Bekijk goedkoopste maanden, actuele vliegticket prijzen en directe vluchten.",
   "ogFromPrice": "vanaf {price}"
 }

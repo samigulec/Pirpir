@@ -422,4 +422,48 @@ test.describe("Ortaklık modu (sahte Travelpayouts sunucusu)", () => {
     await expect(fromInput).toHaveValue("Düsseldorf");
     expect(errors).toEqual([]);
   });
+
+  test("Hollanda SEO hub sayfaları (/vanaf/eindhoven, /vanaf/dusseldorf, /bestemmingen/spanje, /bestemmingen/curacao, /bestemmingen/marokko) ve Vliegtickets başlıkları çalışır", async ({ page, request }) => {
+    const errors = trackErrors(page);
+
+    await page.goto("/vanaf/eindhoven", { waitUntil: "networkidle" });
+    await expect(page.locator("html")).toHaveAttribute("lang", "nl");
+    await expect(page.locator("h1")).toContainText(/Eindhoven Airport vluchten/i);
+    await expect(page.locator('script[type="application/ld+json"]')).toHaveCount(2);
+
+    await page.goto("/vanaf/dusseldorf", { waitUntil: "networkidle" });
+    await expect(page.locator("html")).toHaveAttribute("lang", "nl");
+    await expect(page.locator("h1")).toContainText(/Düsseldorf Airport vluchten/i);
+
+    await page.goto("/bestemmingen/spanje?from=EIN", { waitUntil: "networkidle" });
+    await expect(page.locator("html")).toHaveAttribute("lang", "nl");
+    await expect(page.locator("h1")).toContainText(/vliegtickets naar Spanje/i);
+    await expect(page.locator("main")).toContainText("EIN →");
+
+    await page.goto("/bestemmingen/curacao", { waitUntil: "networkidle" });
+    await expect(page.locator("html")).toHaveAttribute("lang", "nl");
+    await expect(page.locator("h1")).toContainText(/Vliegtickets Curaçao/i);
+    await expect(page.locator("main")).toContainText("AMS → CUR");
+    await expect(page.locator("main")).toContainText("DUS → CUR");
+
+    await page.goto("/bestemmingen/marokko", { waitUntil: "networkidle" });
+    await expect(page.locator("html")).toHaveAttribute("lang", "nl");
+    await expect(page.locator("main")).toContainText("Marrakech");
+    await expect(page.locator("main")).toContainText("Nador");
+
+    await page.goto("/vluchten/amsterdam/curacao", { waitUntil: "networkidle" });
+    await expect(page.locator("h1")).toContainText(/Vliegtickets naar Curaçao/i);
+
+    const dlmHtml = await (await request.get("/vluchten/amsterdam/dalaman", { headers: { "accept-language": "" } })).text();
+    expect(dlmHtml).toContain("Dalaman Turkije");
+
+    const sm = await (await request.get("/sitemap.xml")).text();
+    expect(sm).toContain("/vanaf/eindhoven");
+    expect(sm).toContain("/vanaf/dusseldorf");
+    expect(sm).toContain("/bestemmingen/curacao");
+    expect(sm).toContain("/bestemmingen/spanje");
+    expect(sm).toContain("/vluchten/amsterdam/curacao");
+
+    expect(errors).toEqual([]);
+  });
 });

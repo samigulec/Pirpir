@@ -79,6 +79,19 @@ export const coreAirports: Airport[] = [
   { code: "WAW", city: "Varşova", name: "Chopin", country: "PL", slug: "varsova", lat: 52.17, lon: 20.97, size: 3, aliases: ["Warsaw", "Warszawa"], i18n: { en: "Warsaw", nl: "Warschau", de: "Warschau", fr: "Varsovie", es: "Varsovia", it: "Varsavia" } },
   { code: "KRK", city: "Krakov", name: "Jan Pawel II", country: "PL", slug: "krakov", lat: 50.08, lon: 19.78, size: 2, aliases: ["Kraków", "Krakow", "Cracow"], i18n: { en: "Kraków", nl: "Krakau", de: "Krakau", fr: "Cracovie", es: "Cracovia", it: "Cracovia" } },
   { code: "DUB", city: "Dublin", name: "Dublin", country: "IE", slug: "dublin", lat: 53.43, lon: -6.26, size: 3, i18n: { en: "Dublin", nl: "Dublin", de: "Dublin", fr: "Dublin", es: "Dublín", it: "Dublino" } },
+  // Hollanda yüksek hacimli tatil ve aile-ziyareti destinasyonları (Google Keyword Planner NL)
+  { code: "CUR", city: "Curaçao", name: "Hato International", country: "CW", slug: "curacao", lat: 12.19, lon: -68.96, size: 3, aliases: ["Curacao", "Willemstad"], i18n: { en: "Curaçao", nl: "Curaçao", de: "Curaçao", fr: "Curaçao", es: "Curazao", it: "Curaçao" } },
+  { code: "PMI", city: "Mallorca", name: "Palma de Mallorca", country: "ES", slug: "mallorca", lat: 39.55, lon: 2.74, size: 3, aliases: ["Palma de Mallorca", "Palma"], i18n: { en: "Mallorca", nl: "Mallorca", de: "Mallorca", fr: "Majorque", es: "Mallorca", it: "Maiorca" } },
+  { code: "AGP", city: "Málaga", name: "Málaga-Costa del Sol", country: "ES", slug: "malaga", lat: 36.68, lon: -4.5, size: 3, aliases: ["Malaga", "Costa del Sol"], i18n: { en: "Málaga", nl: "Málaga", de: "Málaga", fr: "Malaga", es: "Málaga", it: "Malaga" } },
+  { code: "ALC", city: "Alicante", name: "Alicante-Elche", country: "ES", slug: "alicante", lat: 38.28, lon: -0.56, size: 3, aliases: ["Costa Blanca", "Benidorm"] },
+  { code: "VLC", city: "Valencia", name: "Valencia", country: "ES", slug: "valencia", lat: 39.49, lon: -0.48, size: 3, aliases: ["Valensiya"] },
+  { code: "SVQ", city: "Sevilla", name: "Sevilla", country: "ES", slug: "sevilla", lat: 37.42, lon: -5.89, size: 2, aliases: ["Seville"], i18n: { en: "Seville", nl: "Sevilla", de: "Sevilla", fr: "Séville", es: "Sevilla", it: "Siviglia" } },
+  { code: "IBZ", city: "Ibiza", name: "Ibiza", country: "ES", slug: "ibiza", lat: 38.87, lon: 1.37, size: 2, aliases: ["Eivissa"] },
+  { code: "RAK", city: "Marakeş", name: "Marrakesh Menara", country: "MA", slug: "marrakech", lat: 31.6, lon: -8.04, size: 3, aliases: ["Marrakech", "Marrakesh"], i18n: { en: "Marrakech", nl: "Marrakech", de: "Marrakesch", fr: "Marrakech", es: "Marrakech", it: "Marrakech" } },
+  { code: "NDR", city: "Nador", name: "Nador Al Aaroui", country: "MA", slug: "nador", lat: 34.99, lon: -3.03, size: 2, aliases: ["Al Aaroui"] },
+  { code: "TNG", city: "Tanca", name: "Tanger Ibn Battuta", country: "MA", slug: "tanger", lat: 35.73, lon: -5.92, size: 2, aliases: ["Tanger", "Tangier"], i18n: { en: "Tangier", nl: "Tanger", de: "Tanger", fr: "Tanger", es: "Tánger", it: "Tangeri" } },
+  { code: "CMN", city: "Kazablanka", name: "Mohammed V", country: "MA", slug: "casablanca", lat: 33.37, lon: -7.59, size: 3, aliases: ["Casablanca"], i18n: { en: "Casablanca", nl: "Casablanca", de: "Casablanca", fr: "Casablanca", es: "Casablanca", it: "Casablanca" } },
+  { code: "GZP", city: "Alanya", name: "Gazipaşa-Alanya", country: "TR", slug: "alanya", lat: 36.3, lon: 32.3, size: 2, aliases: ["Gazipaşa", "Gazipasa"] },
 ];
 
 /** Birden çok havalimanı olan şehirler: "Tüm havalimanları" seçeneği. Anahtarlar havalimanı kodlarıyla çakışmasın diye "city:" önekiyle kullanılır. */

@@ -12,6 +12,8 @@ export type PublicHref =
   | "/kosullar"
   | { pathname: "/firsatlar/[id]"; params: { id: string } }
   | { pathname: "/tatiller/[sezon]"; params: { sezon: string } }
+  | { pathname: "/kalkis/[havalimani]"; params: { havalimani: string } }
+  | { pathname: "/ulkeler/[ulke]"; params: { ulke: string } }
   | { pathname: "/ucuslar/[nereden]/[nereye]"; params: { nereden: string; nereye: string } };
 
 export function absoluteUrl(href: PublicHref, locale: string): string {

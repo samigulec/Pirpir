@@ -2,6 +2,8 @@ import { Link } from "@/i18n/navigation";
 import { getLocale, getTranslations } from "next-intl/server";
 import { brand } from "@/config/brand";
 import { isAffiliate } from "@/config/affiliate";
+import { AIRPORT_HUBS } from "@/data/airport-hubs";
+import { COUNTRY_HUBS } from "@/data/country-hubs";
 import { HOLIDAYS } from "@/data/holidays";
 import { pick } from "@/data/mock/routes";
 import { routeHref } from "@/lib/search";
@@ -32,9 +34,18 @@ export async function SiteFooter() {
         </nav>
         <nav aria-label={t("popular")} className="flex flex-col gap-2">
           <span className="font-extrabold">{t("popular")}</span>
+          {COUNTRY_HUBS.map((c) => (
+            <Link key={c.slug} href={{ pathname: "/ulkeler/[ulke]", params: { ulke: c.slug } }} className={link}>
+              {pick(c.badge, locale)}
+            </Link>
+          ))}
+          {AIRPORT_HUBS.filter((h) => h.slug === "eindhoven" || h.slug === "dusseldorf" || h.slug === "rotterdam").map((h) => (
+            <Link key={h.slug} href={{ pathname: "/kalkis/[havalimani]", params: { havalimani: h.slug } }} className={link}>
+              {pick(h.badge, locale)}
+            </Link>
+          ))}
           <Link href={routeHref({ from: "amsterdam", to: "istanbul" })} className={link}>{t("istanbul")}</Link>
           <Link href={routeHref({ from: "amsterdam", to: "antalya" })} className={link}>{t("antalya")}</Link>
-          <Link href={routeHref({ from: "amsterdam", to: "izmir" })} className={link}>{t("izmir")}</Link>
           {HOLIDAYS.filter((h) => h.slug === "zomervakantie" || h.slug === "meivakantie" || h.slug === "bayram").map((h) => (
             <Link key={h.slug} href={{ pathname: "/tatiller/[sezon]", params: { sezon: h.slug } }} className={link}>
               {pick(h.badge, locale)}

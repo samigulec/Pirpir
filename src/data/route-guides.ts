@@ -854,6 +854,277 @@ export const CITY_GUIDES: Record<string, CityGuide> = {
     ],
     others: ["BCN", "LIS", "ROM", "PAR"],
   },
+
+  CUR: {
+    illustration: "antalya",
+    heroBg: "#BFE3FF",
+    airportsShort: "CUR",
+    airports: [
+      {
+        code: "CUR",
+        name: { tr: "Curaçao Hato Havalimanı", en: "Curaçao International (Hato)", nl: "Curaçao International Airport (Hato)", de: "Flughafen Curaçao (Hato)", fr: "Aéroport international de Curaçao (Hato)", es: "Aeropuerto Internacional de Curazao (Hato)", it: "Aeroporto Internazionale di Curaçao (Hato)" },
+        side: { tr: "Willemstad'a ~12 km", en: "~12 km to Willemstad", nl: "~12 km van Willemstad", de: "~12 km bis Willemstad", fr: "~12 km de Willemstad", es: "~12 km de Willemstad", it: "~12 km da Willemstad" },
+        tone: "ink",
+        facts: [
+          { tr: "Amsterdam'dan KLM, TUI fly ve Corendon direkt uçar (~9–10 saat)", en: "Direct flights from Amsterdam with KLM, TUI fly and Corendon (~9–10h)", nl: "Rechtstreekse vluchten vanaf Schiphol met KLM, TUI fly en Corendon (~9–10 uur)", de: "Direktflüge ab Amsterdam mit KLM, TUI fly und Corendon (~9–10 Std.)", fr: "Vols directs depuis Amsterdam avec KLM, TUI fly et Corendon (~9–10 h)", es: "Vuelos directos desde Ámsterdam con KLM, TUI fly y Corendon (~9–10 h)", it: "Voli diretti da Amsterdam con KLM, TUI fly e Corendon (~9–10 h)" },
+          { tr: "Düsseldorf veya Brüksel çıkışlı aktarmalı biletler tatil dönemlerinde daha ucuz olabilir", en: "Connecting fares from Düsseldorf or Brussels can be cheaper during school holidays", nl: "In schoolvakanties zijn tickets vanaf Düsseldorf of Brussel vaak voordeliger", de: "In den Ferien sind Flüge ab Düsseldorf oder Brüssel oft günstiger", fr: "Pendant les vacances, les départs de Düsseldorf ou Bruxelles peuvent être moins chers", es: "En vacaciones escolares los vuelos desde Düsseldorf o Bruselas suelen ser más baratos", it: "Durante le vacanze i voli da Düsseldorf o Bruxelles possono costare meno" },
+          { tr: "Adada ulaşım için havalimanından araç kiralamak en pratik seçenektir", en: "Renting a car at Hato Airport is the easiest way to explore the island's beaches", nl: "Een huurauto vanaf Hato Airport is de handigste manier om alle stranden te bereiken", de: "Ein Mietwagen ab Hato Airport ist am praktischsten für alle Strände", fr: "Louer une voiture à Hato Airport est le plus pratique pour explorer les plages", es: "Alquilar un coche en Hato Airport es lo más práctico para recorrer las playas", it: "Noleggiare un'auto all'aeroporto Hato è il modo migliore per visitare le spiagge" },
+        ],
+      },
+    ],
+    tips: [
+      {
+        character: "gunes",
+        role: { tr: "Güneş · Curaçao notu", en: "Güneş · Curaçao tip", nl: "Güneş · tip voor Curaçao", de: "Güneş · Curaçao-Tipp", fr: "Güneş · conseil Curaçao", es: "Güneş · consejo Curazao", it: "Güneş · consiglio Curaçao" },
+        quote: { tr: "“Curaçao yıl boyu 28–31°C; Mayıs, Haziran ve Kasım genelde en uygun retourticket aylarıdır.”", en: "“Curaçao stays 28–31°C year-round; May, June and November usually offer the lowest return fares.”", nl: "“Op Curaçao is het het hele jaar 28–31°C; in mei, juni en november vind je vaak de laagste retourticket prijzen.”", de: "“Auf Curaçao sind es ganzjährig 28–31°C; Mai, Juni und November bieten oft die günstigsten Preise.”", fr: "“Il fait 28–31°C toute l'année à Curaçao ; mai, juin et novembre offrent souvent les meilleurs tarifs.”", es: "“En Curazao hace 28–31°C todo el año; mayo, junio y noviembre suelen tener las tarifas más bajas.”", it: "“A Curaçao ci sono 28–31°C tutto l'anno; maggio, giugno e novembre offrono spesso i prezzi migliori.”" },
+      },
+      BAG_TIP,
+      PASSPORT_TIP,
+    ],
+    others: ["AMS", "MAD", "LIS", "NYC"],
+  },
+
+  PMI: {
+    illustration: "barselona",
+    heroBg: "#FFE2C6",
+    airportsShort: "PMI",
+    airports: [
+      {
+        code: "PMI",
+        name: { tr: "Palma de Mallorca Havalimanı", en: "Palma de Mallorca Airport", nl: "Palma de Mallorca Airport", de: "Flughafen Palma de Mallorca", fr: "Aéroport de Palma de Majorque", es: "Aeropuerto de Palma de Mallorca", it: "Aeroporto di Palma di Maiorca" },
+        side: { tr: "Palma merkeze ~8 km", en: "~8 km to Palma centre", nl: "~8 km van Palma centrum", de: "~8 km bis Palma Zentrum", fr: "~8 km du centre de Palma", es: "~8 km del centro de Palma", it: "~8 km dal centro di Palma" },
+        tone: "ink",
+        facts: [
+          { tr: "Amsterdam, Eindhoven, Rotterdam ve Düsseldorf'tan çok sayıda direkt uçuş", en: "Frequent direct flights from Amsterdam, Eindhoven, Rotterdam and Düsseldorf", nl: "Veel rechtstreekse vluchten vanaf Amsterdam, Eindhoven, Rotterdam en Düsseldorf", de: "Zahlreiche Direktflüge ab Amsterdam, Eindhoven, Rotterdam und Düsseldorf", fr: "Nombreux vols directs depuis Amsterdam, Eindhoven, Rotterdam et Düsseldorf", es: "Numerosos vuelos directos desde Ámsterdam, Eindhoven, Róterdam y Düsseldorf", it: "Numerosi voli diretti da Amsterdam, Eindhoven, Rotterdam e Düsseldorf" },
+          { tr: "A1 otobüsüyle Palma merkeze yaklaşık 20 dakika", en: "About 20 minutes to Palma centre on bus A1", nl: "Met bus A1 in ongeveer 20 minuten naar Palma centrum", de: "Mit dem Bus A1 in ca. 20 Minuten ins Zentrum von Palma", fr: "Environ 20 minutes jusqu'au centre de Palma en bus A1", es: "Unos 20 minutos hasta el centro de Palma en el autobús A1", it: "Circa 20 minuti per il centro di Palma con l'autobus A1" },
+          { tr: "Transavia, Ryanair, easyJet, Vueling ve Eurowings bu hatta aktif", en: "Transavia, Ryanair, easyJet, Vueling and Eurowings operate this route", nl: "Transavia, Ryanair, easyJet, Vueling en Eurowings vliegen op Mallorca", de: "Transavia, Ryanair, easyJet, Vueling und Eurowings bedienen diese Strecke", fr: "Transavia, Ryanair, easyJet, Vueling et Eurowings desservent Majorque", es: "Transavia, Ryanair, easyJet, Vueling y Eurowings operan esta ruta", it: "Transavia, Ryanair, easyJet, Vueling ed Eurowings operano questa rotta" },
+        ],
+      },
+    ],
+    tips: [
+      {
+        character: "gunes",
+        role: { tr: "Güneş · Mallorca notu", en: "Güneş · Mallorca tip", nl: "Güneş · tip voor Mallorca", de: "Güneş · Mallorca-Tipp", fr: "Güneş · conseil Majorque", es: "Güneş · consejo Mallorca", it: "Güneş · consiglio Maiorca" },
+        quote: { tr: "“Nisan–Mayıs ve Eylül–Ekim'de Mallorca hem sıcak hem de yaz pikine göre çok daha ucuz.”", en: "“In April–May and September–October Mallorca is warm and far cheaper than peak summer.”", nl: "“In april–mei en september–oktober is Mallorca heerlijk warm én veel goedkoper dan in het hoogseizoen.”", de: "“Im April–Mai und September–Oktober ist Mallorca warm und deutlich günstiger als im Hochsommer.”", fr: "“En avril–mai et septembre–octobre, Majorque est douce et bien moins chère qu'en plein été.”", es: "“En abril–mayo y septiembre–octubre Mallorca es cálida y mucho más económica que en agosto.”", it: "“Ad aprile–maggio e settembre–ottobre Maiorca è calda e molto più economica dell'alta stagione.”" },
+      },
+      BAG_TIP,
+    ],
+    others: ["AGP", "ALC", "IBZ", "VLC", "BCN"],
+  },
+
+  AGP: {
+    illustration: "barselona",
+    heroBg: "#FFE2C6",
+    airportsShort: "AGP",
+    airports: [
+      {
+        code: "AGP",
+        name: { tr: "Málaga-Costa del Sol Havalimanı", en: "Málaga-Costa del Sol Airport", nl: "Málaga-Costa del Sol Airport", de: "Flughafen Málaga-Costa del Sol", fr: "Aéroport de Malaga-Costa del Sol", es: "Aeropuerto de Málaga-Costa del Sol", it: "Aeroporto di Malaga-Costa del Sol" },
+        side: { tr: "Málaga merkeze ~8 km", en: "~8 km to Málaga centre", nl: "~8 km van Málaga centrum", de: "~8 km bis Málaga Zentrum", fr: "~8 km du centre de Malaga", es: "~8 km del centro de Málaga", it: "~8 km dal centro di Malaga" },
+        tone: "ink",
+        facts: [
+          { tr: "C1 banliyö treniyle Málaga merkeze 12 dakika, Torremolinos ve Fuengirola'ya direkt", en: "C1 suburban train reaches Málaga centre in 12 min and continues to Torremolinos & Fuengirola", nl: "Met de C1-trein in 12 minuten naar Málaga centrum en door naar Torremolinos en Fuengirola", de: "Mit der S-Bahn C1 in 12 Min. nach Málaga Zentrum und weiter nach Torremolinos & Fuengirola", fr: "Train C1 en 12 min vers le centre de Malaga, Torremolinos et Fuengirola", es: "Tren Cercanías C1 en 12 min al centro de Málaga, Torremolinos y Fuengirola", it: "Treno C1 in 12 min per il centro di Malaga, Torremolinos e Fuengirola" },
+          { tr: "Eindhoven, Rotterdam, Amsterdam ve Düsseldorf'tan yıl boyu direkt uçuş", en: "Year-round direct flights from Eindhoven, Rotterdam, Amsterdam and Düsseldorf", nl: "Het hele jaar directe vluchten vanaf Eindhoven, Rotterdam, Amsterdam en Düsseldorf", de: "Ganzjährige Direktflüge ab Eindhoven, Rotterdam, Amsterdam und Düsseldorf", fr: "Vols directs toute l'année depuis Eindhoven, Rotterdam, Amsterdam et Düsseldorf", es: "Vuelos directos todo el año desde Eindhoven, Róterdam, Ámsterdam y Düsseldorf", it: "Voli diretti tutto l'anno da Eindhoven, Rotterdam, Amsterdam e Düsseldorf" },
+          { tr: "Transavia, Ryanair, Vueling ve KLM ana taşıyıcılar", en: "Transavia, Ryanair, Vueling and KLM operate daily services", nl: "Transavia, Ryanair, Vueling en KLM vliegen dagelijks op Málaga", de: "Transavia, Ryanair, Vueling und KLM fliegen täglich nach Málaga", fr: "Transavia, Ryanair, Vueling et KLM assurent des vols quotidiens", es: "Transavia, Ryanair, Vueling y KLM operan vuelos diarios", it: "Transavia, Ryanair, Vueling e KLM operano voli giornalieri" },
+        ],
+      },
+    ],
+    tips: [
+      {
+        character: "gunes",
+        role: { tr: "Güneş · Málaga notu", en: "Güneş · Málaga tip", nl: "Güneş · tip voor Málaga", de: "Güneş · Málaga-Tipp", fr: "Güneş · conseil Malaga", es: "Güneş · consejo Málaga", it: "Güneş · consiglio Malaga" },
+        quote: { tr: "“Kış güneşinde bile 18–20°C; Eindhoven ve Rotterdam kalkışları genelde en ucuzu.”", en: "“Even winter sun hits 18–20°C; Eindhoven and Rotterdam departures are often cheapest.”", nl: "“Zelfs in de winter 18–20°C; vliegtickets vanaf Eindhoven en Rotterdam zijn vaak het voordeligst.”", de: "“Selbst im Winter 18–20°C; Abflüge ab Eindhoven und Rotterdam sind oft am günstigsten.”", fr: "“Même en hiver il fait 18–20°C ; les départs d'Eindhoven et Rotterdam sont souvent les moins chers.”", es: "“Incluso en invierno alcanza 18–20°C; los vuelos desde Eindhoven y Róterdam suelen ser los más baratos.”", it: "“Anche in inverno ci sono 18–20°C; i voli da Eindhoven e Rotterdam sono spesso i più convenienti.”" },
+      },
+      BAG_TIP,
+    ],
+    others: ["ALC", "SVQ", "PMI", "VLC", "BCN"],
+  },
+
+  ALC: {
+    illustration: "barselona",
+    heroBg: "#FFE2C6",
+    airportsShort: "ALC",
+    airports: [
+      {
+        code: "ALC",
+        name: { tr: "Alicante-Elche Havalimanı", en: "Alicante-Elche Airport", nl: "Alicante-Elche Airport", de: "Flughafen Alicante-Elche", fr: "Aéroport d'Alicante-Elche", es: "Aeropuerto de Alicante-Elche", it: "Aeroporto di Alicante-Elche" },
+        side: { tr: "Alicante ~11 km · Benidorm ~55 km", en: "~11 km to Alicante · ~55 km to Benidorm", nl: "~11 km van Alicante · ~55 km van Benidorm", de: "~11 km bis Alicante · ~55 km bis Benidorm", fr: "~11 km d'Alicante · ~55 km de Benidorm", es: "~11 km de Alicante · ~55 km de Benidorm", it: "~11 km da Alicante · ~55 km da Benidorm" },
+        tone: "ink",
+        facts: [
+          { tr: "Eindhoven, Rotterdam ve Amsterdam'dan yıl boyu yoğun Transavia & Ryanair seferleri", en: "Frequent year-round Transavia & Ryanair flights from Eindhoven, Rotterdam and Amsterdam", nl: "Het hele jaar door veel Transavia- en Ryanair-vluchten vanaf Eindhoven, Rotterdam en Amsterdam", de: "Ganzjährig viele Transavia- und Ryanair-Flüge ab Eindhoven, Rotterdam und Amsterdam", fr: "Vols fréquents Transavia et Ryanair depuis Eindhoven, Rotterdam et Amsterdam", es: "Vuelos frecuentes de Transavia y Ryanair desde Eindhoven, Róterdam y Ámsterdam", it: "Voli frequenti Transavia e Ryanair da Eindhoven, Rotterdam e Amsterdam" },
+          { tr: "C6 otobüsüyle Alicante merkeze ~20 dakika; Benidorm ve Torrevieja'ya direkt otobüs var", en: "Bus C6 to Alicante centre (~20 min), plus direct coaches to Benidorm and Torrevieja", nl: "Bus C6 rijdt in ~20 min naar Alicante centrum; directe bussen naar Benidorm en Torrevieja", de: "Bus C6 in ~20 Min. nach Alicante Zentrum; Direktbusse nach Benidorm und Torrevieja", fr: "Bus C6 vers le centre d'Alicante (~20 min) et cars directs pour Benidorm et Torrevieja", es: "Autobús C6 al centro de Alicante (~20 min) y buses directos a Benidorm y Torrevieja", it: "Bus C6 per il centro di Alicante (~20 min) e pullman diretti per Benidorm e Torrevieja" },
+        ],
+      },
+    ],
+    tips: [
+      {
+        character: "gunes",
+        role: { tr: "Güneş · Costa Blanca notu", en: "Güneş · Costa Blanca tip", nl: "Güneş · tip voor Costa Blanca", de: "Güneş · Costa-Blanca-Tipp", fr: "Güneş · conseil Costa Blanca", es: "Güneş · consejo Costa Blanca", it: "Güneş · consiglio Costa Blanca" },
+        quote: { tr: "“Salı–Çarşamba uçuşları Eindhoven ve Rotterdam çıkışlarında hafta sonuna göre yarı fiyatına inebilir.”", en: "“Tuesday–Wednesday flights from Eindhoven and Rotterdam can be half the weekend price.”", nl: "“Dinsdag- en woensdagvluchten vanaf Eindhoven of Rotterdam zijn vaak veel goedkoper dan het weekend.”", de: "“Flüge dienstags oder mittwochs ab Eindhoven oder Rotterdam sind oft deutlich günstiger.”", fr: "“Les vols du mardi et mercredi depuis Eindhoven ou Rotterdam coûtent souvent bien moins cher.”", es: "“Los vuelos de martes y miércoles desde Eindhoven o Róterdam suelen ser mucho más baratos.”", it: "“I voli di martedì e mercoledì da Eindhoven o Rotterdam costano spesso molto meno.”" },
+      },
+      BAG_TIP,
+    ],
+    others: ["AGP", "VLC", "PMI", "IBZ", "BCN"],
+  },
+
+  VLC: {
+    illustration: "barselona",
+    heroBg: "#FFE2C6",
+    airportsShort: "VLC",
+    airports: [
+      {
+        code: "VLC",
+        name: { tr: "Valencia Havalimanı", en: "Valencia Airport", nl: "Valencia Airport (Manises)", de: "Flughafen Valencia", fr: "Aéroport de Valence", es: "Aeropuerto de Valencia", it: "Aeroporto di Valencia" },
+        side: { tr: "Merkeze ~8 km", en: "~8 km to city centre", nl: "~8 km van het centrum", de: "~8 km bis ins Zentrum", fr: "~8 km du centre-ville", es: "~8 km del centro", it: "~8 km dal centro" },
+        tone: "ink",
+        facts: [
+          { tr: "Metro 3 ve 5 numaralı hatlarla 20 dakikada doğrudan şehir merkezine", en: "Metro lines 3 and 5 reach the city centre in 20 minutes", nl: "Met metrolijn 3 en 5 sta je in 20 minuten midden in het centrum", de: "Mit den Metro-Linien 3 und 5 in 20 Minuten direkt ins Zentrum", fr: "Les lignes de métro 3 et 5 rejoignent le centre en 20 minutes", es: "Las líneas 3 y 5 de metro llegan al centro en 20 minutos", it: "Le linee metro 3 e 5 raggiungono il centro in 20 minuti" },
+          { tr: "Eindhoven, Amsterdam ve Rotterdam'dan direkt Transavia, Ryanair, KLM ve Vueling uçuşları", en: "Direct flights from Eindhoven, Amsterdam and Rotterdam with Transavia, Ryanair, KLM and Vueling", nl: "Rechtstreeks vanaf Eindhoven, Amsterdam en Rotterdam met Transavia, Ryanair, KLM en Vueling", de: "Direktflüge ab Eindhoven, Amsterdam und Rotterdam mit Transavia, Ryanair, KLM und Vueling", fr: "Vols directs depuis Eindhoven, Amsterdam et Rotterdam avec Transavia, Ryanair, KLM et Vueling", es: "Vuelos directos desde Eindhoven, Ámsterdam y Róterdam con Transavia, Ryanair, KLM y Vueling", it: "Voli diretti da Eindhoven, Amsterdam e Rotterdam con Transavia, Ryanair, KLM e Vueling" },
+        ],
+      },
+    ],
+    tips: [BAG_TIP, PASSPORT_TIP],
+    others: ["ALC", "BCN", "PMI", "AGP", "SVQ"],
+  },
+
+  SVQ: {
+    illustration: "barselona",
+    heroBg: "#FFE2C6",
+    airportsShort: "SVQ",
+    airports: [
+      {
+        code: "SVQ",
+        name: { tr: "Sevilla Havalimanı", en: "Seville Airport (San Pablo)", nl: "Sevilla Airport (San Pablo)", de: "Flughafen Sevilla", fr: "Aéroport de Séville", es: "Aeropuerto de Sevilla", it: "Aeroporto di Siviglia" },
+        side: { tr: "Merkeze ~10 km", en: "~10 km to centre", nl: "~10 km van het centrum", de: "~10 km bis ins Zentrum", fr: "~10 km du centre", es: "~10 km del centro", it: "~10 km dal centro" },
+        tone: "ink",
+        facts: [
+          { tr: "EA ekspres otobüsüyle Santa Justa tren garı ve merkeze ~30 dakika", en: "EA airport bus reaches Santa Justa station and the centre in ~30 min", nl: "Met bus EA in ca. 30 minuten naar station Santa Justa en het centrum", de: "Mit dem Bus EA in ca. 30 Min. zum Bahnhof Santa Justa und ins Zentrum", fr: "Bus EA en ~30 min vers la gare Santa Justa et le centre", es: "Autobús EA en ~30 min hasta la estación de Santa Justa y el centro", it: "Autobus EA in ~30 min verso la stazione Santa Justa e il centro" },
+          { tr: "Eindhoven, Amsterdam ve Rotterdam'dan direkt Ryanair & Transavia seferleri", en: "Direct Ryanair & Transavia flights from Eindhoven, Amsterdam and Rotterdam", nl: "Rechtstreekse vluchten met Ryanair en Transavia vanaf Eindhoven, Amsterdam en Rotterdam", de: "Direktflüge mit Ryanair und Transavia ab Eindhoven, Amsterdam und Rotterdam", fr: "Vols directs Ryanair et Transavia depuis Eindhoven, Amsterdam et Rotterdam", es: "Vuelos directos de Ryanair y Transavia desde Eindhoven, Ámsterdam y Róterdam", it: "Voli diretti Ryanair e Transavia da Eindhoven, Amsterdam e Rotterdam" },
+        ],
+      },
+    ],
+    tips: [BAG_TIP, PASSPORT_TIP],
+    others: ["AGP", "VLC", "MAD", "BCN", "LIS"],
+  },
+
+  IBZ: {
+    illustration: "barselona",
+    heroBg: "#FFE2C6",
+    airportsShort: "IBZ",
+    airports: [
+      {
+        code: "IBZ",
+        name: { tr: "Ibiza Havalimanı", en: "Ibiza Airport", nl: "Ibiza Airport", de: "Flughafen Ibiza", fr: "Aéroport d'Ibiza", es: "Aeropuerto de Ibiza", it: "Aeroporto di Ibiza" },
+        side: { tr: "Ibiza merkeze ~7 km", en: "~7 km to Ibiza Town", nl: "~7 km van Ibiza-Stad", de: "~7 km bis Ibiza-Stadt", fr: "~7 km d'Ibiza-Ville", es: "~7 km de Ibiza ciudad", it: "~7 km da Ibiza città" },
+        tone: "ink",
+        facts: [
+          { tr: "10 numaralı otobüsle Ibiza merkeze ~20 dakika", en: "Bus 10 connects to Ibiza Town in ~20 minutes", nl: "Bus 10 rijdt in ~20 minuten naar Ibiza-Stad", de: "Bus 10 fährt in ~20 Minuten nach Ibiza-Stadt", fr: "Le bus 10 rejoint Ibiza-Ville en ~20 minutes", es: "El autobús 10 llega a Ibiza ciudad en ~20 minutos", it: "L'autobus 10 collega a Ibiza città in ~20 minuti" },
+          { tr: "Nisan–Ekim arası Amsterdam, Eindhoven, Rotterdam ve Düsseldorf'tan sık direkt uçuş", en: "Frequent April–October direct flights from Amsterdam, Eindhoven, Rotterdam and Düsseldorf", nl: "Van april t/m oktober veel directe vluchten vanaf Amsterdam, Eindhoven, Rotterdam en Düsseldorf", de: "Von April bis Oktober häufige Direktflüge ab Amsterdam, Eindhoven, Rotterdam und Düsseldorf", fr: "Vols directs fréquents d'avril à octobre depuis Amsterdam, Eindhoven, Rotterdam et Düsseldorf", es: "Vuelos directos frecuentes de abril a octubre desde Ámsterdam, Eindhoven, Róterdam y Düsseldorf", it: "Voli diretti frequenti da aprile a ottobre da Amsterdam, Eindhoven, Rotterdam e Düsseldorf" },
+        ],
+      },
+    ],
+    tips: [BAG_TIP, PASSPORT_TIP],
+    others: ["PMI", "ALC", "VLC", "BCN", "AGP"],
+  },
+
+  RAK: {
+    illustration: "dubai",
+    heroBg: "#FFE8B8",
+    airportsShort: "RAK",
+    airports: [
+      {
+        code: "RAK",
+        name: { tr: "Marakeş Menara Havalimanı", en: "Marrakesh Menara Airport", nl: "Marrakech Menara Airport", de: "Flughafen Marrakesch-Menara", fr: "Aéroport de Marrakech-Ménara", es: "Aeropuerto de Marrakech-Menara", it: "Aeroporto di Marrakech-Menara" },
+        side: { tr: "Medina'ya ~6 km", en: "~6 km to the Medina", nl: "~6 km van de Medina", de: "~6 km bis zur Medina", fr: "~6 km de la Médina", es: "~6 km de la Medina", it: "~6 km dalla Medina" },
+        tone: "ink",
+        facts: [
+          { tr: "L19 havalimanı otobüsüyle Jemaa el-Fnaa meydanına ~20 dakika", en: "Airport bus L19 reaches Jemaa el-Fnaa square in ~20 min", nl: "Met bus L19 in ca. 20 minuten naar het Jemaa el-Fnaa plein", de: "Mit dem Bus L19 in ca. 20 Minuten zum Platz Djemaa el Fna", fr: "Bus L19 en ~20 min jusqu'à la place Jemaa el-Fna", es: "Autobús L19 en ~20 min hasta la plaza Jemaa el-Fna", it: "Autobus L19 in ~20 min fino a piazza Jemaa el-Fna" },
+          { tr: "Amsterdam, Eindhoven, Brüksel ve Düsseldorf'tan Transavia, Ryanair, easyJet ve TUI fly uçuşları", en: "Direct flights from Amsterdam, Eindhoven, Brussels and Düsseldorf with Transavia, Ryanair, easyJet & TUI fly", nl: "Rechtstreekse vluchten vanaf Amsterdam, Eindhoven, Brussel en Düsseldorf met Transavia, Ryanair, easyJet en TUI fly", de: "Direktflüge ab Amsterdam, Eindhoven, Brüssel und Düsseldorf mit Transavia, Ryanair, easyJet & TUI fly", fr: "Vols directs depuis Amsterdam, Eindhoven, Bruxelles et Düsseldorf avec Transavia, Ryanair, easyJet et TUI fly", es: "Vuelos directos desde Ámsterdam, Eindhoven, Bruselas y Düsseldorf con Transavia, Ryanair, easyJet y TUI fly", it: "Voli diretti da Amsterdam, Eindhoven, Bruxelles e Düsseldorf con Transavia, Ryanair, easyJet e TUI fly" },
+        ],
+      },
+    ],
+    tips: [BAG_TIP, PASSPORT_TIP],
+    others: ["NDR", "TNG", "CMN", "AGP"],
+  },
+
+  NDR: {
+    illustration: "dubai",
+    heroBg: "#FFE8B8",
+    airportsShort: "NDR",
+    airports: [
+      {
+        code: "NDR",
+        name: { tr: "Nador Al Aaroui Havalimanı", en: "Nador International Airport", nl: "Nador Al Aaroui Airport", de: "Flughafen Nador", fr: "Aéroport de Nador-Al Aroui", es: "Aeropuerto de Nador", it: "Aeroporto di Nador" },
+        side: { tr: "Nador merkeze ~24 km", en: "~24 km to Nador centre", nl: "~24 km van Nador centrum", de: "~24 km bis Nador Zentrum", fr: "~24 km du centre de Nador", es: "~24 km del centro de Nador", it: "~24 km dal centro di Nador" },
+        tone: "ink",
+        facts: [
+          { tr: "Amsterdam, Rotterdam, Eindhoven, Brüksel ve Düsseldorf'tan Air Arabia Maroc, Royal Air Maroc, TUI fly ve Transavia seferleri", en: "Air Arabia Maroc, Royal Air Maroc, TUI fly and Transavia serve Nador from NL, BE and DE", nl: "Air Arabia Maroc, Royal Air Maroc, TUI fly en Transavia vliegen vanaf Nederland, België en Düsseldorf op Nador", de: "Air Arabia Maroc, Royal Air Maroc, TUI fly und Transavia fliegen ab NL, BE und Düsseldorf nach Nador", fr: "Air Arabia Maroc, Royal Air Maroc, TUI fly et Transavia relient les Pays-Bas, la Belgique et Düsseldorf à Nador", es: "Air Arabia Maroc, Royal Air Maroc, TUI fly y Transavia conectan Países Bajos, Bélgica y Düsseldorf con Nador", it: "Air Arabia Maroc, Royal Air Maroc, TUI fly e Transavia collegano Paesi Bassi, Belgio e Düsseldorf a Nador" },
+          { tr: "Yaz tatilinde (Temmuz–Ağustos) erken rezervasyon ve Düsseldorf/Brüksel kıyaslaması ciddi tasarruf sağlar", en: "Booking early and comparing Düsseldorf/Brussels saves significantly in July–August", nl: "In de zomervakantie loont vroeg boeken en vergelijken met Brussel (BRU) en Düsseldorf (DUS)", de: "In den Sommerferien lohnt sich frühes Buchen und der Vergleich mit Brüssel und Düsseldorf", fr: "En été, réserver tôt et comparer avec Bruxelles et Düsseldorf permet de belles économies", es: "En verano conviene reservar con antelación y comparar con Bruselas y Düsseldorf", it: "In estate conviene prenotare presto e confrontare Bruxelles e Düsseldorf" },
+        ],
+      },
+    ],
+    tips: [BAG_TIP, PASSPORT_TIP],
+    others: ["TNG", "CMN", "RAK", "AGP"],
+  },
+
+  TNG: {
+    illustration: "dubai",
+    heroBg: "#FFE8B8",
+    airportsShort: "TNG",
+    airports: [
+      {
+        code: "TNG",
+        name: { tr: "Tanca Ibn Battuta Havalimanı", en: "Tangier Ibn Battuta Airport", nl: "Tanger Ibn Battuta Airport", de: "Flughafen Tanger", fr: "Aéroport de Tanger-Ibn Battouta", es: "Aeropuerto de Tánger", it: "Aeroporto di Tangeri" },
+        side: { tr: "Tanca merkeze ~15 km", en: "~15 km to Tangier centre", nl: "~15 km van Tanger centrum", de: "~15 km bis Tanger Zentrum", fr: "~15 km du centre de Tanger", es: "~15 km del centro de Tánger", it: "~15 km dal centro di Tangeri" },
+        tone: "ink",
+        facts: [
+          { tr: "Rotterdam, Amsterdam, Eindhoven ve Brüksel'den direkt Air Arabia Maroc, Royal Air Maroc, Transavia ve Ryanair uçuşları", en: "Direct flights from Rotterdam, Amsterdam, Eindhoven and Brussels with Air Arabia Maroc, RAM, Transavia & Ryanair", nl: "Directe vluchten vanaf Rotterdam, Amsterdam, Eindhoven en Brussel met Air Arabia Maroc, Royal Air Maroc, Transavia en Ryanair", de: "Direktflüge ab Rotterdam, Amsterdam, Eindhoven und Brüssel mit Air Arabia Maroc, RAM, Transavia & Ryanair", fr: "Vols directs depuis Rotterdam, Amsterdam, Eindhoven et Bruxelles avec Air Arabia Maroc, RAM, Transavia et Ryanair", es: "Vuelos directos desde Róterdam, Ámsterdam, Eindhoven y Bruselas con Air Arabia Maroc, RAM, Transavia y Ryanair", it: "Voli diretti da Rotterdam, Amsterdam, Eindhoven e Bruxelles con Air Arabia Maroc, RAM, Transavia e Ryanair" },
+        ],
+      },
+    ],
+    tips: [BAG_TIP, PASSPORT_TIP],
+    others: ["NDR", "CMN", "RAK", "AGP"],
+  },
+
+  CMN: {
+    illustration: "dubai",
+    heroBg: "#FFE8B8",
+    airportsShort: "CMN",
+    airports: [
+      {
+        code: "CMN",
+        name: { tr: "Kazablanka Mohammed V Havalimanı", en: "Casablanca Mohammed V Airport", nl: "Casablanca Mohammed V Airport", de: "Flughafen Casablanca", fr: "Aéroport de Casablanca-Mohammed V", es: "Aeropuerto de Casablanca", it: "Aeroporto di Casablanca" },
+        side: { tr: "Merkeze ~30 km (ONCF tren bağlantısı)", en: "~30 km to centre (ONCF airport train)", nl: "~30 km van het centrum (ONCF-trein)", de: "~30 km bis ins Zentrum (ONCF-Zug)", fr: "~30 km du centre (train ONCF)", es: "~30 km del centro (tren ONCF)", it: "~30 km dal centro (treno ONCF)" },
+        tone: "ink",
+        facts: [
+          { tr: "Havalimanı terminalinden kalkan ONCF treniyle Casa Voyageurs'a ~35 dakika", en: "ONCF airport train reaches Casa Voyageurs station in ~35 min", nl: "De ONCF-trein vanaf de terminal rijdt in ~35 minuten naar station Casa Voyageurs", de: "Der ONCF-Zug ab dem Terminal erreicht Casa Voyageurs in ~35 Min.", fr: "Le train ONCF depuis le terminal rejoint Casa Voyageurs en ~35 min", es: "El tren ONCF desde la terminal llega a Casa Voyageurs en ~35 min", it: "Il treno ONCF dal terminal raggiunge Casa Voyageurs in ~35 min" },
+          { tr: "Amsterdam, Rotterdam ve Brüksel'den Royal Air Maroc ve Transavia direkt uçar", en: "Royal Air Maroc and Transavia fly direct from Amsterdam, Rotterdam and Brussels", nl: "Royal Air Maroc en Transavia vliegen rechtstreeks vanaf Amsterdam, Rotterdam en Brussel", de: "Royal Air Maroc und Transavia fliegen direkt ab Amsterdam, Rotterdam und Brüssel", fr: "Royal Air Maroc et Transavia volent en direct depuis Amsterdam, Rotterdam et Bruxelles", es: "Royal Air Maroc y Transavia vuelan directo desde Ámsterdam, Róterdam y Bruselas", it: "Royal Air Maroc e Transavia volano diretti da Amsterdam, Rotterdam e Bruxelles" },
+        ],
+      },
+    ],
+    tips: [BAG_TIP, PASSPORT_TIP],
+    others: ["RAK", "NDR", "TNG"],
+  },
+
+  GZP: {
+    illustration: "antalya",
+    heroBg: "#BFE3FF",
+    airportsShort: "GZP",
+    airports: [
+      {
+        code: "GZP",
+        name: { tr: "Gazipaşa-Alanya Havalimanı", en: "Gazipaşa-Alanya Airport", nl: "Gazipaşa-Alanya Airport", de: "Flughafen Gazipaşa-Alanya", fr: "Aéroport de Gazipaşa-Alanya", es: "Aeropuerto de Gazipaşa-Alanya", it: "Aeroporto di Gazipaşa-Alanya" },
+        side: { tr: "Alanya merkeze ~40 km", en: "~40 km to Alanya centre", nl: "~40 km van Alanya centrum", de: "~40 km bis Alanya Zentrum", fr: "~40 km du centre d'Alanya", es: "~40 km del centro de Alanya", it: "~40 km dal centro di Alanya" },
+        tone: "ink",
+        facts: [
+          { tr: "Alanya otellerine Antalya Havalimanı'na göre 1 saatten fazla zaman kazandırır", en: "Saves over an hour of transfer time to Alanya compared to Antalya Airport (AYT)", nl: "Bespaart ruim een uur transfer naar Alanya vergeleken met Antalya Airport (AYT)", de: "Spart über eine Stunde Transferzeit nach Alanya gegenüber Antalya (AYT)", fr: "Fait gagner plus d'une heure de transfert vers Alanya par rapport à Antalya (AYT)", es: "Ahorra más de una hora de traslado a Alanya frente al aeropuerto de Antalya (AYT)", it: "Fa risparmiare oltre un'ora di trasferimento verso Alanya rispetto ad Antalya (AYT)" },
+          { tr: "Corendon yaz sezonunda Amsterdam ve Rotterdam'dan direkt uçar; yıl boyu Pegasus & THY İstanbul aktarmalı gelir", en: "Corendon flies direct in summer from NL; Pegasus & Turkish Airlines connect year-round via Istanbul", nl: "Corendon vliegt in de zomer rechtstreeks vanaf Nederland; via Istanbul vlieg je het hele jaar met Pegasus en Turkish Airlines", de: "Corendon fliegt im Sommer direkt; ganzjährig Verbindungen über Istanbul mit Pegasus & Turkish Airlines", fr: "Corendon opère des vols directs en été ; liaisons toute l'année via Istanbul avec Pegasus et Turkish Airlines", es: "Corendon vuela directo en verano; todo el año con escala en Estambul vía Pegasus y Turkish Airlines", it: "Corendon vola diretto in estate; collegamenti tutto l'anno via Istanbul con Pegasus e Turkish Airlines" },
+        ],
+      },
+    ],
+    tips: [BAG_TIP, PASSPORT_TIP],
+    others: ["AYT", "DLM", "BJV", "IST"],
+  },
 };
 
 export const CITY_HERO_ART: Record<string, { illustration: HeroArtKey; heroBg: string }> = {
@@ -884,6 +1155,18 @@ export const CITY_HERO_ART: Record<string, { illustration: HeroArtKey; heroBg: s
   DXB: { illustration: "dubai", heroBg: "#FFE2C6" },
   NYC: { illustration: "new-york", heroBg: "#D7ECFF" },
   JFK: { illustration: "new-york", heroBg: "#D7ECFF" },
+  CUR: { illustration: "antalya", heroBg: "#BFE3FF" },
+  PMI: { illustration: "barselona", heroBg: "#FFE2C6" },
+  AGP: { illustration: "barselona", heroBg: "#FFE2C6" },
+  ALC: { illustration: "barselona", heroBg: "#FFE2C6" },
+  VLC: { illustration: "barselona", heroBg: "#FFE2C6" },
+  SVQ: { illustration: "barselona", heroBg: "#FFE2C6" },
+  IBZ: { illustration: "barselona", heroBg: "#FFE2C6" },
+  RAK: { illustration: "dubai", heroBg: "#FFE8B8" },
+  NDR: { illustration: "dubai", heroBg: "#FFE8B8" },
+  TNG: { illustration: "dubai", heroBg: "#FFE8B8" },
+  CMN: { illustration: "dubai", heroBg: "#FFE8B8" },
+  GZP: { illustration: "antalya", heroBg: "#BFE3FF" },
 };
 
 export function heroArtForDestination(code: string): { illustration: HeroArtKey; heroBg: string } {

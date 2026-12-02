@@ -67,8 +67,13 @@ export async function generateMetadata({ params }: { params: Promise<Params> }):
   if (!entry) return {};
   const t = await getTranslations({ locale, namespace: "route" });
   const n = names(entry.from.searchCode, entry.to.searchCode, locale);
-  const title = t("metaTitle", n);
-  const description = t("metaDescription", n);
+  const isDalamanNl = locale === "nl" && entry.to.tpCode === "DLM";
+  const title = isDalamanNl
+    ? `Vliegtickets ${n.from} – Dalaman Turkije | Goedkoop vliegen`
+    : t("metaTitle", n);
+  const description = isDalamanNl
+    ? `Goedkope vliegtickets van ${n.from} naar Dalaman Turkije (Marmaris, Fethiye & Ölüdeniz). Vergelijk goedkoopste maanden en actuele ticketprijzen.`
+    : t("metaDescription", n);
   return {
     title,
     description,

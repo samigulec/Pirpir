@@ -147,9 +147,9 @@ test.describe("İçerik, yönlendirme ve güvenlik kontrolleri", () => {
     await expect(page.locator("h1")).toContainText(/Ankara/i);
     await expect(page.getByRole("heading", { name: /Hangi havalimanı/i })).toHaveCount(1);
 
-    // Rehberi olmayan katalog rota sayfası (Eindhoven → Malaga): açılır ama havalimanı/ipucu uydurmaz (bölümler gizli)
-    await page.goto("/tr/ucuslar/eindhoven/malaga", { waitUntil: "networkidle" });
-    await expect(page.locator("h1")).toContainText(/M[aá]laga/i);
+    // Rehberi olmayan katalog rota sayfası (Eindhoven → Faro): açılır ama havalimanı/ipucu uydurmaz (bölümler gizli)
+    await page.goto("/tr/ucuslar/eindhoven/faro", { waitUntil: "networkidle" });
+    await expect(page.locator("h1")).toContainText(/Faro/i);
     await expect(page.getByRole("heading", { name: /Hangi havalimanı/i })).toHaveCount(0);
     await expect(page.getByRole("heading", { name: /için ipuçları/i })).toHaveCount(0);
 

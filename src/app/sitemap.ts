@@ -1,5 +1,7 @@
 import type { MetadataRoute } from "next";
 import { siteUrl } from "@/config/brand";
+import { getAllAirportHubSlugs } from "@/data/airport-hubs";
+import { getAllCountryHubSlugs } from "@/data/country-hubs";
 import { getAllHolidaySlugs } from "@/data/holidays";
 import { getPathname } from "@/i18n/navigation";
 import { routing } from "@/i18n/routing";
@@ -11,6 +13,8 @@ type Href =
   | "/gizlilik"
   | "/kosullar"
   | { pathname: "/tatiller/[sezon]"; params: { sezon: string } }
+  | { pathname: "/kalkis/[havalimani]"; params: { havalimani: string } }
+  | { pathname: "/ulkeler/[ulke]"; params: { ulke: string } }
   | { pathname: "/ucuslar/[nereden]/[nereye]"; params: { nereden: string; nereye: string } };
 
 // Arama motorları için herkese açık sayfalar, her dilde ayrı adresle ve diğer dillerin karşılıklarıyla.
@@ -21,6 +25,8 @@ export default function sitemap(): MetadataRoute.Sitemap {
   const pages: Href[] = [
     "/",
     "/firsatlar",
+    ...getAllAirportHubSlugs().map((havalimani) => ({ pathname: "/kalkis/[havalimani]" as const, params: { havalimani } })),
+    ...getAllCountryHubSlugs().map((ulke) => ({ pathname: "/ulkeler/[ulke]" as const, params: { ulke } })),
     ...getAllHolidaySlugs().map((sezon) => ({ pathname: "/tatiller/[sezon]" as const, params: { sezon } })),
     ...getAllRouteSlugs().map((params) => ({ pathname: "/ucuslar/[nereden]/[nereye]" as const, params })),
     "/gizlilik",
