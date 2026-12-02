@@ -14,7 +14,7 @@ export async function triggerGithubPriceSync(maxRoutes?: number): Promise<Dispat
 
   const repo = process.env.GITHUB_WORKFLOW_REPO?.trim() || "samigulec/vluchtdeal";
   const workflow = process.env.GITHUB_WORKFLOW_FILE?.trim() || "sync-live-prices.yml";
-  const ref = process.env.GITHUB_WORKFLOW_REF?.trim() || "claude/relaxed-hamilton-imw25d";
+  const ref = process.env.GITHUB_WORKFLOW_REF?.trim() || "main";
 
   try {
     const res = await fetch(
