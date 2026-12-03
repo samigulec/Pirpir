@@ -457,12 +457,31 @@ test.describe("Ortaklık modu (sahte Travelpayouts sunucusu)", () => {
     const dlmHtml = await (await request.get("/vluchten/amsterdam/dalaman", { headers: { "accept-language": "" } })).text();
     expect(dlmHtml).toContain("Dalaman Turkije");
 
+    // Havayolu SEO hub sayfaları (Corendon, Transavia, Pegasus, SunExpress)
+    for (const [slug, label] of [
+      ["corendon", "Corendon"],
+      ["transavia", "Transavia"],
+      ["pegasus", "Pegasus"],
+      ["sunexpress", "SunExpress"],
+    ] as const) {
+      await page.goto(`/vliegtickets/${slug}`, { waitUntil: "networkidle" });
+      await expect(page.locator("html")).toHaveAttribute("lang", "nl");
+      await expect(page.locator("h1")).toContainText(label);
+      await expect(page.locator('script[type="application/ld+json"]')).toHaveCount(2);
+      await expect(page.locator('meta[property="og:locale"]')).toHaveAttribute("content", "nl_NL");
+      await expect(page.locator('meta[property="og:image"]')).toHaveAttribute("content", /\/og\/home-nl\.png$/);
+    }
+
     const sm = await (await request.get("/sitemap.xml")).text();
     expect(sm).toContain("/vanaf/eindhoven");
     expect(sm).toContain("/vanaf/dusseldorf");
     expect(sm).toContain("/bestemmingen/curacao");
     expect(sm).toContain("/bestemmingen/spanje");
     expect(sm).toContain("/vluchten/amsterdam/curacao");
+    expect(sm).toContain("/vliegtickets/corendon");
+    expect(sm).toContain("/vliegtickets/transavia");
+    expect(sm).toContain("/vliegtickets/pegasus");
+    expect(sm).toContain("/vliegtickets/sunexpress");
 
     expect(errors).toEqual([]);
   });

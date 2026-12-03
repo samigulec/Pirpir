@@ -78,35 +78,38 @@ const COPY = {
   } satisfies L,
 };
 
-export function TripExtras({ city, iata, locale }: { city: string; iata: string; locale: string }) {
+export function TripExtras({
+  city,
+  iata,
+  locale,
+  checkin,
+  checkout,
+  compact = false,
+}: {
+  city: string;
+  iata: string;
+  locale: string;
+  checkin?: string;
+  checkout?: string;
+  compact?: boolean;
+}) {
   if (!isAffiliate()) return null;
-  const carUrl = carPartnerUrl({ city, iata });
-  const hotelUrl = hotelPartnerUrl({ city, iata });
+  const carUrl = carPartnerUrl({ city, iata, checkin, checkout, locale });
+  const hotelUrl = hotelPartnerUrl({ city, iata, checkin, checkout, locale });
   if (!carUrl && !hotelUrl) return null;
 
   const fill = (l: L) => pick(l, locale).replaceAll("{city}", city);
 
   return (
-    <section className="flex flex-col gap-4 rounded-[30px] bg-field p-6 md:p-8">
+    <section
+      data-testid="trip-extras"
+      className={`flex flex-col gap-4 rounded-[30px] bg-field ${compact ? "p-5 md:p-6" : "p-6 md:p-8"}`}
+    >
       <div className="flex flex-col gap-1">
-        <h2 className="m-0 font-display text-[26px] font-bold text-ink">{pick(COPY.title, locale)}</h2>
+        <h2 className={`m-0 font-display font-bold text-ink ${compact ? "text-[22px]" : "text-[26px]"}`}>{pick(COPY.title, locale)}</h2>
         <p className="m-0 text-xs font-semibold text-muted">{pick(COPY.note, locale)}</p>
       </div>
       <div className="grid gap-4 md:grid-cols-2">
-        {carUrl && (
-          <a
-            href={carUrl}
-            target="_blank"
-            rel="sponsored noopener noreferrer"
-            className="flex flex-col justify-between gap-3 rounded-[24px] border-2 border-solid border-line bg-white p-5 text-ink no-underline transition-colors hover:border-primary"
-          >
-            <div className="flex flex-col gap-1">
-              <span className="font-display text-[20px] font-bold text-ink">{fill(COPY.carTitle)}</span>
-              <span className="text-sm font-semibold text-muted">{pick(COPY.carDesc, locale)}</span>
-            </div>
-            <span className="font-display text-[15px] font-semibold text-primary">{pick(COPY.carCta, locale)}</span>
-          </a>
-        )}
         {hotelUrl && (
           <a
             href={hotelUrl}
@@ -119,6 +122,20 @@ export function TripExtras({ city, iata, locale }: { city: string; iata: string;
               <span className="text-sm font-semibold text-muted">{pick(COPY.hotelDesc, locale)}</span>
             </div>
             <span className="font-display text-[15px] font-semibold text-primary">{pick(COPY.hotelCta, locale)}</span>
+          </a>
+        )}
+        {carUrl && (
+          <a
+            href={carUrl}
+            target="_blank"
+            rel="sponsored noopener noreferrer"
+            className="flex flex-col justify-between gap-3 rounded-[24px] border-2 border-solid border-line bg-white p-5 text-ink no-underline transition-colors hover:border-primary"
+          >
+            <div className="flex flex-col gap-1">
+              <span className="font-display text-[20px] font-bold text-ink">{fill(COPY.carTitle)}</span>
+              <span className="text-sm font-semibold text-muted">{pick(COPY.carDesc, locale)}</span>
+            </div>
+            <span className="font-display text-[15px] font-semibold text-primary">{pick(COPY.carCta, locale)}</span>
           </a>
         )}
       </div>

@@ -4,6 +4,7 @@ import { getTranslations, setRequestLocale } from "next-intl/server";
 import { SiteHeader } from "@/components/SiteHeader";
 import { SimpleFooter } from "@/components/SiteFooter";
 import { Price } from "@/components/Price";
+import { TripExtras } from "@/components/route/TripExtras";
 import { cityByCode, countryName, expandCode, findAirport } from "@/data/airports";
 import { AIRPORT_HUBS } from "@/data/airport-hubs";
 import { COUNTRY_HUBS, countryHubBySlug, getAllCountryHubSlugs } from "@/data/country-hubs";
@@ -316,6 +317,12 @@ export default async function CountryHubPage({
           </div>
           <p className="m-0 text-sm font-semibold text-muted">{pick(UI.priceNote, locale)}</p>
         </section>
+
+        <TripExtras
+          city={cityByCode(spec.destinations[0], locale)}
+          iata={spec.destinations[0].replace(/^city:/i, "").toUpperCase()}
+          locale={locale}
+        />
 
         <section className="flex flex-col gap-4">
           <h2 className="m-0 font-display text-[26px] font-bold text-ink md:text-[32px]">{pick(UI.faqTitle, locale)}</h2>

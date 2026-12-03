@@ -17,6 +17,7 @@ const NL_CANONICAL_SEGMENTS = new Set([
   "vakanties",
   "vanaf",
   "bestemmingen",
+  "vliegtickets",
   "boeking",
   "inloggen",
   "mijn-reizen",
