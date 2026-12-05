@@ -41,13 +41,28 @@ export const outboundPartner = (): OutboundPartner =>
  * gösterilir (`src/components/results/LiveWidget.tsx`). Gizli değildir (sayfa kaynağında görünür).
  * Sunucuda test ortamı için `PIRPIR_DISABLE_LIVE_WIDGET=1` veya çalışma zamanı `TP_WL_WIDGET_ID` desteklenir.
  */
+/**
+ * Bilinen üretim widget kimliği (Travelpayouts projesi 608596, vluchtdeal.nl). Ortam değişkeni hiç tanımlı değilse ya da
+ * silinmiş eski bir kimlikte kaldıysa bu kullanılır. Eski 25161 (flypirpir projesi) Travelpayouts'ta silindi: betiği
+ * "whitelabel web not found" döner ve sonuç sayfası canlı liste yerine önbellekli listeye düşüyordu.
+ */
+const DEFAULT_WL_WIDGET_ID = "25152";
+const RETIRED_WL_WIDGET_IDS = new Set(["25161"]);
+
 export function liveWidgetId(): string | null {
   if (typeof window === "undefined") {
-    if (process.env.PIRPIR_DISABLE_LIVE_WIDGET === "1") return null;
+    // Test anahtarı yalnızca uçtan uca testlerde (PIRPIR_E2E=1) geçerli: canlıda (Cloudflare/Vercel) yanlışlıkla
+    // tanımlanırsa canlı liste kapanmasın
+    if (process.env.PIRPIR_DISABLE_LIVE_WIDGET === "1" && process.env.PIRPIR_E2E === "1") return null;
     const runtime = process.env.TP_WL_WIDGET_ID?.trim();
-    if (runtime) return runtime;
+    if (runtime) return RETIRED_WL_WIDGET_IDS.has(runtime) ? DEFAULT_WL_WIDGET_ID : runtime;
   }
-  return process.env.NEXT_PUBLIC_TP_WL_WIDGET_ID?.trim() || null;
+  const raw = process.env.NEXT_PUBLIC_TP_WL_WIDGET_ID;
+  // Hiç tanımlı değilse varsayılan; bilerek boş bırakıldıysa ("") canlı liste kapalı (testler ve örnek veri modu)
+  if (raw === undefined) return DEFAULT_WL_WIDGET_ID;
+  const v = raw.trim();
+  if (!v) return null;
+  return RETIRED_WL_WIDGET_IDS.has(v.replace(/\D/g, "")) ? DEFAULT_WL_WIDGET_ID : v;
 }
 
 /** Widget betiğinin adresi: değişkende tam adres (Travelpayouts kodundaki `script.src`) ya da yalnızca `wl_id` olabilir */
