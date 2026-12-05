@@ -13,7 +13,11 @@ export async function GET(req: NextRequest) {
   if (!secret || req.headers.get("authorization") !== `Bearer ${secret}`) {
     return NextResponse.json({ error: "unauthorized" }, { status: 401 });
   }
-  revalidateTag("route-monthly", "max");
+  try {
+    revalidateTag("route-monthly", "max");
+  } catch (err) {
+    console.warn("revalidateTag atlandı:", err instanceof Error ? err.message : err);
+  }
   const [summary, hubs, dispatch] = await Promise.all([
     scanDeals(),
     warmPopularHubs(),

@@ -24,7 +24,11 @@ export async function GET(req: NextRequest) {
   if (!isAuthorized(req)) {
     return NextResponse.json({ error: "unauthorized" }, { status: 401 });
   }
-  revalidateTag("route-monthly", "max");
+  try {
+    revalidateTag("route-monthly", "max");
+  } catch (err) {
+    console.warn("revalidateTag atlandı:", err instanceof Error ? err.message : err);
+  }
   const wantDispatch = req.nextUrl.searchParams.get("dispatch") === "1";
   const [hubs, dispatch] = await Promise.all([
     warmPopularHubs(),

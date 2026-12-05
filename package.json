@@ -11,6 +11,7 @@
     "e2e": "npm run check:messages && playwright test",
     "verify:live": "node scripts/verify-live.mjs",
     "sync:prices": "node scripts/sync-live-prices.mjs",
+    "deals:posts": "node scripts/daily-deal-posts.mjs",
     "svg": "node scripts/svg-to-tsx.mjs",
     "airports": "node scripts/build-airports.mjs",
     "cf:build": "opennextjs-cloudflare build",
