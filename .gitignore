@@ -9,3 +9,8 @@ next-env.d.ts
 scripts/.og-html.json
 playwright-report/
 test-results/
+
+# Cloudflare
+.open-next
+.wrangler
+.dev.vars
