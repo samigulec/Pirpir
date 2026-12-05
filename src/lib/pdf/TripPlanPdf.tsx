@@ -1,20 +1,25 @@
-import path from "node:path";
 import { Circle, Document, Ellipse, Font, Image, Page, Path, Rect, StyleSheet, Svg, Text, View, renderToBuffer } from "@react-pdf/renderer";
+import { fontDataUrl } from "@/lib/font-file";
 
 // PDF'te tarayıcı yazı tipleri yok: Türkçe harfleri ve ₺ simgesini içeren Nunito dosyaları gömülür.
 // (Fredoka'nın dosyasında ğ, ş, İ ve ₺ olmadığı için başlıklarda da Nunito kullanılır.)
-const FONT_DIR = path.join(process.cwd(), "assets/fonts");
+// Dosyalar data URL olarak verilir: hem Node sunucusunda hem Cloudflare Workers'ta (disk yok) çalışır.
+const FONT_FILES = [
+  ["Nunito_400Regular.ttf", 400],
+  ["Nunito_600SemiBold.ttf", 600],
+  ["Nunito_700Bold.ttf", 700],
+  ["Nunito_800ExtraBold.ttf", 800],
+] as const;
 
-function registerFonts() {
-  Font.register({
-    family: "Nunito",
-    fonts: [
-      { src: path.join(FONT_DIR, "Nunito_400Regular.ttf"), fontWeight: 400 },
-      { src: path.join(FONT_DIR, "Nunito_600SemiBold.ttf"), fontWeight: 600 },
-      { src: path.join(FONT_DIR, "Nunito_700Bold.ttf"), fontWeight: 700 },
-      { src: path.join(FONT_DIR, "Nunito_800ExtraBold.ttf"), fontWeight: 800 },
-    ],
-  });
+async function registerFonts() {
+  const fonts = await Promise.all(
+    FONT_FILES.map(async ([file, fontWeight]) => {
+      const src = await fontDataUrl(file);
+      if (!src) throw new Error(`PDF yazı tipi yüklenemedi: ${file}`);
+      return { src, fontWeight };
+    }),
+  );
+  Font.register({ family: "Nunito", fonts });
 }
 // Kelimeler hecelenmesin (tire eklenmesin)
 Font.registerHyphenationCallback((word) => [word]);
@@ -26,10 +31,10 @@ let queue: Promise<unknown> = Promise.resolve();
  * kaybolduğu görüldü; bu yüzden çizimler sırayla yapılır ve yazı tipleri her seferinde dosyadan taze yüklenir.
  */
 export function renderPlanPdf(d: PlanData): Promise<Buffer> {
-  const run = queue.then(() => {
+  const run = queue.then(async () => {
     // Yalnız kendi yazı tipimiz yenilenir (varsayılan Helvetica kayıtlı kalmalı)
     delete Font.getRegisteredFonts().Nunito;
-    registerFonts();
+    await registerFonts();
     return renderToBuffer(<TripPlanPdf d={d} />);
   });
   queue = run.catch(() => undefined);

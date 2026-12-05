@@ -1,6 +1,5 @@
 import { ImageResponse } from "next/og";
-import { readFile } from "node:fs/promises";
-import path from "node:path";
+import { loadFontFile } from "@/lib/font-file";
 import { getTranslations } from "next-intl/server";
 import { brand } from "@/config/brand";
 import { marketById, resolveMarket } from "@/config/markets";
@@ -15,14 +14,7 @@ export const runtime = "nodejs";
 export const size = { width: 1200, height: 630 };
 export const contentType = "image/png";
 
-async function loadFont(file: string): Promise<ArrayBuffer | null> {
-  try {
-    const buf = await readFile(path.join(process.cwd(), "assets", "fonts", file));
-    return buf.buffer.slice(buf.byteOffset, buf.byteOffset + buf.byteLength);
-  } catch {
-    return null;
-  }
-}
+const loadFont = loadFontFile;
 
 export default async function DealOgImage({
   params,

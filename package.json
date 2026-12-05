@@ -12,7 +12,11 @@
     "verify:live": "node scripts/verify-live.mjs",
     "sync:prices": "node scripts/sync-live-prices.mjs",
     "svg": "node scripts/svg-to-tsx.mjs",
-    "airports": "node scripts/build-airports.mjs"
+    "airports": "node scripts/build-airports.mjs",
+    "cf:build": "opennextjs-cloudflare build",
+    "cf:preview": "opennextjs-cloudflare build && opennextjs-cloudflare preview",
+    "cf:deploy": "opennextjs-cloudflare build && opennextjs-cloudflare deploy",
+    "cf:typegen": "wrangler types --env-interface CloudflareEnv cloudflare-env.d.ts"
   },
   "dependencies": {
     "@react-pdf/renderer": "^4.9.0",
@@ -26,6 +30,7 @@
     "server-only": "^0.0.1"
   },
   "devDependencies": {
+    "@opennextjs/cloudflare": "^1.20.20",
     "@playwright/test": "^1.65.1",
     "@types/node": "^26.6.5",
     "@types/react": "^19.3.0",
@@ -33,6 +38,7 @@
     "autoprefixer": "^10.6.1",
     "postcss": "^8.5.30",
     "tailwindcss": "^3.4.19",
-    "typescript": "^5.9.3"
+    "typescript": "^5.9.3",
+    "wrangler": "^4.171.0"
   }
 }
