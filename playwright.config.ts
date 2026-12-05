@@ -106,6 +106,7 @@ export default defineConfig({
             NEXT_PUBLIC_TP_WL_WIDGET_ID: "",
             PIRPIR_DISABLE_LIVE_WIDGET: "1",
             ECB_RATES_URL: "http://127.0.0.1:1/offline",
+            PIRPIR_DISABLE_ANALYTICS: "1",
           },
         },
         {
@@ -132,6 +133,7 @@ export default defineConfig({
             NEXT_PUBLIC_TP_WL_WIDGET_ID: "",
             PIRPIR_DISABLE_LIVE_WIDGET: "1",
             ECB_RATES_URL: "http://127.0.0.1:1/offline",
+            PIRPIR_DISABLE_ANALYTICS: "1",
           },
         },
         {
@@ -148,6 +150,7 @@ export default defineConfig({
             TP_WL_WIDGET_ID: "25244",
             PIRPIR_DISABLE_LIVE_WIDGET: "",
             ECB_RATES_URL: "http://127.0.0.1:1/offline",
+            PIRPIR_DISABLE_ANALYTICS: "1",
           },
         },
       ],

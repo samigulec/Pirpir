@@ -54,7 +54,8 @@ export default async function LocaleLayout({
   return (
     <html lang={locale} className={`${fredoka.variable} ${baloo.variable} ${nunito.variable}`}>
       <head>
-        {process.env.NODE_ENV === "production" && (
+        {/* Uçtan uca testlerde (PIRPIR_DISABLE_ANALYTICS=1) analitik betiği yüklenmez: dış ağ olmayan ortamda yükleme hatası testleri düşürür */}
+        {process.env.NODE_ENV === "production" && process.env.PIRPIR_DISABLE_ANALYTICS !== "1" && (
           <>
             <script async src="https://www.googletagmanager.com/gtag/js?id=G-DWSDH6GMSF" />
             <script

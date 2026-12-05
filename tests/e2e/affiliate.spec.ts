@@ -6,7 +6,8 @@ function trackErrors(page: Page) {
   const errors: string[] = [];
   page.on("pageerror", (err) => errors.push(`pageerror: ${err.message}`));
   page.on("console", (msg) => {
-    if (msg.type() === "error") errors.push(`console.error: ${msg.text()}`);
+    // Google Analytics betiği dış ağı olmayan test ortamında yüklenemez; sitenin kendi hatası değildir
+    if (msg.type() === "error" && !/googletagmanager\.com/.test(msg.location().url)) errors.push(`console.error: ${msg.text()}`);
   });
   return errors;
 }

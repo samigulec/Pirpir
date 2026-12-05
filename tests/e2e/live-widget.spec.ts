@@ -1,5 +1,6 @@
 import { test, expect, type Page } from "@playwright/test";
 import { cleanWidgetUrl, widgetSyncQuery } from "../../src/lib/live-widget-url";
+import { liveWidgetId } from "../../src/config/affiliate";
 import { cleanDurationText, computeTabSummaries, formatTotalMins, parseDurationMins } from "../../src/lib/live-widget-summary";
 
 /**
@@ -393,6 +394,27 @@ async function interceptWidget(page: Page) {
 }
 
 test.describe("Canlı widget (8.1–12.8)", () => {
+  test("Widget kimliği: ayar yoksa yeni kimlik (25152), silinmiş eski 25161 yeni kimliğe çevrilir, boş ayar kapatır", async () => {
+    const keep = { pub: process.env.NEXT_PUBLIC_TP_WL_WIDGET_ID, run: process.env.TP_WL_WIDGET_ID, off: process.env.PIRPIR_DISABLE_LIVE_WIDGET };
+    try {
+      delete process.env.TP_WL_WIDGET_ID;
+      delete process.env.PIRPIR_DISABLE_LIVE_WIDGET;
+      delete process.env.NEXT_PUBLIC_TP_WL_WIDGET_ID;
+      expect(liveWidgetId()).toBe("25152");
+      process.env.NEXT_PUBLIC_TP_WL_WIDGET_ID = "25161";
+      expect(liveWidgetId()).toBe("25152");
+      process.env.NEXT_PUBLIC_TP_WL_WIDGET_ID = "";
+      expect(liveWidgetId()).toBeNull();
+      process.env.NEXT_PUBLIC_TP_WL_WIDGET_ID = "30000";
+      expect(liveWidgetId()).toBe("30000");
+    } finally {
+      for (const [k, v] of [["NEXT_PUBLIC_TP_WL_WIDGET_ID", keep.pub], ["TP_WL_WIDGET_ID", keep.run], ["PIRPIR_DISABLE_LIVE_WIDGET", keep.off]] as const) {
+        if (v === undefined) delete process.env[k];
+        else process.env[k] = v;
+      }
+    }
+  });
+
   test("Yardımcılar: cleanWidgetUrl (language/currency), widgetSyncQuery ve süre/özet hesaplama", async () => {
     const cleaned = cleanWidgetUrl(
       "https://www.vluchtdeal.nl/tr/ara?from=AMS&to=ADB&date=2027-01-02&return=2027-01-09&adults=1&checkedBags=1&marker=812756",
