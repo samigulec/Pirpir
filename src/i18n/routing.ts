@@ -1,11 +1,13 @@
 import { defineRouting } from "next-intl/routing";
 
-// Hollandaca varsayılan dil ve önek almaz (/, /zoeken, /vluchten/...); diğer diller önekli (/tr/ara, /en/search, /de/suche).
-// Kök (/) tarayıcı diline göre yönlenir; açık Hollandaca yolların (/zoeken, /vluchten/...) kaçırılmaması src/proxy.ts'te korunur.
+// Hollandaca varsayılan dil ve önek almaz (/, /zoeken, /vluchten/...); diğer diller yalnızca açık önek ile (/tr, /en, /de, ...).
+// localeDetection: false → siteye (/) giren veya WhatsApp/iMessage'da paylaşan tarayıcı/telefon dili Türkçe/İngilizce olsa bile
+// otomatik olarak /tr veya /en'e yönlendirmez; her zaman Hollandaca (nl) açılır ve Hollandaca önizleme gider.
 export const routing = defineRouting({
   locales: ["tr", "en", "nl", "de", "fr", "es", "it"],
   defaultLocale: "nl",
   localePrefix: "as-needed",
+  localeDetection: false,
   pathnames: {
     "/": "/",
     "/ara": { tr: "/ara", en: "/search", nl: "/zoeken", de: "/suche", fr: "/recherche", es: "/buscar", it: "/cerca" },
@@ -70,6 +72,15 @@ export const routing = defineRouting({
       fr: "/destinations/[ulke]",
       es: "/destinos/[ulke]",
       it: "/destinazioni/[ulke]",
+    },
+    "/havayollari/[havayolu]": {
+      tr: "/havayollari/[havayolu]",
+      en: "/airlines/[havayolu]",
+      nl: "/vliegtickets/[havayolu]",
+      de: "/airlines/[havayolu]",
+      fr: "/compagnies/[havayolu]",
+      es: "/aerolineas/[havayolu]",
+      it: "/compagnie/[havayolu]",
     },
     "/yonetim/firsatlar": "/yonetim/firsatlar",
     "/yonetim/tiklamalar": "/yonetim/tiklamalar",

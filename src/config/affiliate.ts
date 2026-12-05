@@ -51,8 +51,9 @@ const RETIRED_WL_WIDGET_IDS = new Set(["25161"]);
 
 export function liveWidgetId(): string | null {
   if (typeof window === "undefined") {
-    // Test anahtarı yalnızca test/önizlemede geçerli: canlıda yanlışlıkla tanımlanırsa canlı liste kapanmasın
-    if (process.env.PIRPIR_DISABLE_LIVE_WIDGET === "1" && process.env.VERCEL_ENV !== "production") return null;
+    // Test anahtarı yalnızca uçtan uca testlerde (PIRPIR_E2E=1) geçerli: canlıda (Cloudflare/Vercel) yanlışlıkla
+    // tanımlanırsa canlı liste kapanmasın
+    if (process.env.PIRPIR_DISABLE_LIVE_WIDGET === "1" && process.env.PIRPIR_E2E === "1") return null;
     const runtime = process.env.TP_WL_WIDGET_ID?.trim();
     if (runtime) return RETIRED_WL_WIDGET_IDS.has(runtime) ? DEFAULT_WL_WIDGET_ID : runtime;
   }
@@ -86,18 +87,37 @@ export const liveListFor = (q: { from: string[]; to: string[] }, widgetId?: stri
  */
 export const liveSearch = () => isAffiliate() && !!liveWidgetId();
 
-function resolvePartnerTemplate(raw: string | undefined, vars: { city: string; iata: string }): string | null {
+export type PartnerTemplateVars = {
+  city: string;
+  iata: string;
+  checkin?: string;
+  checkout?: string;
+  locale?: string;
+};
+
+function resolvePartnerTemplate(raw: string | undefined, vars: PartnerTemplateVars): string | null {
   const tpl = raw?.trim();
   if (!tpl || !/^https:\/\//i.test(tpl)) return null;
   return tpl
     .replaceAll("{city}", encodeURIComponent(vars.city))
-    .replaceAll("{iata}", encodeURIComponent(vars.iata));
+    .replaceAll("{iata}", encodeURIComponent(vars.iata))
+    .replaceAll("{checkin}", encodeURIComponent(vars.checkin ?? ""))
+    .replaceAll("{checkout}", encodeURIComponent(vars.checkout ?? ""))
+    .replaceAll("{locale}", encodeURIComponent(vars.locale ?? "nl"));
+}
+
+function readPartnerEnv(runtimeKey: "TP_CAR_URL" | "TP_HOTEL_URL", publicValue: string | undefined): string | undefined {
+  if (typeof window === "undefined") {
+    const runtime = process.env[runtimeKey]?.trim();
+    if (runtime) return runtime;
+  }
+  return publicValue;
 }
 
 /** İsteğe bağlı araç kiralama ortaklık bağlantısı (DiscoverCars / Travelpayouts). Boşsa kart gizlenir. */
-export const carPartnerUrl = (vars: { city: string; iata: string }) =>
-  resolvePartnerTemplate(process.env.NEXT_PUBLIC_TP_CAR_URL, vars);
+export const carPartnerUrl = (vars: PartnerTemplateVars) =>
+  resolvePartnerTemplate(readPartnerEnv("TP_CAR_URL", process.env.NEXT_PUBLIC_TP_CAR_URL), vars);
 
-/** İsteğe bağlı otel ortaklık bağlantısı (Booking / Hotellook / Travelpayouts). Boşsa kart gizlenir. */
-export const hotelPartnerUrl = (vars: { city: string; iata: string }) =>
-  resolvePartnerTemplate(process.env.NEXT_PUBLIC_TP_HOTEL_URL, vars);
+/** İsteğe bağlı otel ortaklık bağlantısı (Booking / Agoda / Hotellook / Travelpayouts). Boşsa kart gizlenir. */
+export const hotelPartnerUrl = (vars: PartnerTemplateVars) =>
+  resolvePartnerTemplate(readPartnerEnv("TP_HOTEL_URL", process.env.NEXT_PUBLIC_TP_HOTEL_URL), vars);

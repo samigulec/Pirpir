@@ -4,6 +4,7 @@ import { getTranslations, setRequestLocale } from "next-intl/server";
 import { SiteHeader } from "@/components/SiteHeader";
 import { SimpleFooter } from "@/components/SiteFooter";
 import { Price } from "@/components/Price";
+import { TripExtras } from "@/components/route/TripExtras";
 import { cityByCode, countryName, expandCode, findAirport } from "@/data/airports";
 import { AIRPORT_HUBS } from "@/data/airport-hubs";
 import { COUNTRY_HUBS, countryHubBySlug, getAllCountryHubSlugs } from "@/data/country-hubs";
@@ -17,7 +18,7 @@ import { intlLocale } from "@/lib/intl";
 import { airlineName } from "@/lib/providers/travelpayouts";
 import { cachedRouteMonthly, routeSlugsForCodes } from "@/lib/route-data";
 import { addDays, searchHref, todayIso } from "@/lib/search";
-import { absoluteUrl, alternatesFor, safeJsonLd } from "@/lib/seo";
+import { absoluteUrl, alternatesFor, safeJsonLd, socialMeta } from "@/lib/seo";
 
 type Params = { locale: string; ulke: string };
 
@@ -52,12 +53,12 @@ export async function generateMetadata({ params }: { params: Promise<Params> }):
   if (!spec) return {};
   const title = pick(spec.metaTitle, locale);
   const description = pick(spec.metaDescription, locale);
+  const href = { pathname: "/ulkeler/[ulke]" as const, params: { ulke } };
   return {
     title,
     description,
-    alternates: alternatesFor({ pathname: "/ulkeler/[ulke]", params: { ulke } }, locale),
-    openGraph: { title, description },
-    twitter: { card: "summary_large_image", title, description },
+    alternates: alternatesFor(href, locale),
+    ...socialMeta({ href, locale, title, description }),
   };
 }
 
@@ -233,6 +234,7 @@ export default async function CountryHubPage({
                       params: { ulke },
                       ...(hub !== "AMS" ? { query: { from: hub } } : {}),
                     }}
+                    rel={hub !== "AMS" ? "nofollow" : undefined}
                     aria-current={active ? "page" : undefined}
                     className={`inline-flex min-h-[40px] items-center rounded-pill border-2 border-solid px-4 py-1.5 text-sm font-extrabold no-underline transition-colors ${
                       active
@@ -298,7 +300,7 @@ export default async function CountryHubPage({
                   )}
 
                   <div className="flex flex-wrap items-center justify-between gap-2 border-0 border-t border-solid border-line pt-3">
-                    <Link href={liveUrl} className="text-sm font-extrabold text-primary no-underline hover:underline">
+                    <Link href={liveUrl} rel="nofollow" className="text-sm font-extrabold text-primary no-underline hover:underline">
                       {pick(UI.seeLive, locale)}
                     </Link>
                     {c.routeSlugs && (
@@ -316,6 +318,12 @@ export default async function CountryHubPage({
           </div>
           <p className="m-0 text-sm font-semibold text-muted">{pick(UI.priceNote, locale)}</p>
         </section>
+
+        <TripExtras
+          city={cityByCode(spec.destinations[0], locale)}
+          iata={spec.destinations[0].replace(/^city:/i, "").toUpperCase()}
+          locale={locale}
+        />
 
         <section className="flex flex-col gap-4">
           <h2 className="m-0 font-display text-[26px] font-bold text-ink md:text-[32px]">{pick(UI.faqTitle, locale)}</h2>

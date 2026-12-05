@@ -62,8 +62,9 @@ export function ShareTrip({
   const sharePdf = async () => {
     setPdfBusy(true);
     try {
-      const res = await fetch(`/api/bilet-pdf/${encodeURIComponent(bookingId)}?lang=${locale}&cur=${cur}`);
-      const file = new File([await res.blob()], fileName, { type: "application/pdf" });
+      const { fetchPlanPdf } = await import("@/lib/pdf/client");
+      const { blob } = await fetchPlanPdf(bookingId, locale, cur);
+      const file = new File([blob], fileName, { type: "application/pdf" });
       await navigator.share({ title, text: full, files: [file] });
     } catch {
       // Vazgeçildi ya da paylaşılamadı

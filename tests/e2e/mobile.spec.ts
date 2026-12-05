@@ -20,8 +20,9 @@ test.describe("Telefon görünümü (iPhone 13)", () => {
   test("Ana sayfa yatay taşma ve JS hatası olmadan açılır", async ({ page }) => {
     const errors = trackErrors(page);
     await page.goto("/", { waitUntil: "networkidle" });
+    await expect(page.locator("html")).toHaveAttribute("lang", "nl");
     await expect(page.locator("h1")).toBeVisible();
-    await expect(page.getByRole("button", { name: "Bilet bul" })).toBeVisible();
+    await expect(page.getByRole("button", { name: "Zoek vluchten" })).toBeVisible();
 
     const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
     expect(overflow).toBeLessThanOrEqual(2);

@@ -2,6 +2,7 @@ import { Link } from "@/i18n/navigation";
 import { getLocale, getTranslations } from "next-intl/server";
 import { brand } from "@/config/brand";
 import { isAffiliate } from "@/config/affiliate";
+import { AIRLINE_HUBS } from "@/data/airline-hubs";
 import { AIRPORT_HUBS } from "@/data/airport-hubs";
 import { COUNTRY_HUBS } from "@/data/country-hubs";
 import { HOLIDAYS } from "@/data/holidays";
@@ -42,6 +43,11 @@ export async function SiteFooter() {
           {AIRPORT_HUBS.filter((h) => h.slug === "eindhoven" || h.slug === "dusseldorf" || h.slug === "rotterdam").map((h) => (
             <Link key={h.slug} href={{ pathname: "/kalkis/[havalimani]", params: { havalimani: h.slug } }} className={link}>
               {pick(h.badge, locale)}
+            </Link>
+          ))}
+          {AIRLINE_HUBS.map((a) => (
+            <Link key={a.slug} href={{ pathname: "/havayollari/[havayolu]", params: { havayolu: a.slug } }} className={link}>
+              {pick(a.badge, locale)}
             </Link>
           ))}
           <Link href={routeHref({ from: "amsterdam", to: "istanbul" })} className={link}>{t("istanbul")}</Link>

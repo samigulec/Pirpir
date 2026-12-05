@@ -16,7 +16,7 @@ import { priceSource } from "@/lib/flights";
 import { intlLocale } from "@/lib/intl";
 import { airlineName } from "@/lib/providers/travelpayouts";
 import { searchHref } from "@/lib/search";
-import { alternatesFor } from "@/lib/seo";
+import { alternatesFor, socialMeta } from "@/lib/seo";
 
 export const dynamic = "force-dynamic";
 
@@ -29,8 +29,7 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
     title,
     description,
     alternates: alternatesFor("/firsatlar", locale),
-    openGraph: { title, description },
-    twitter: { card: "summary_large_image", title, description },
+    ...socialMeta({ href: "/firsatlar", locale, title, description }),
   };
 }
 

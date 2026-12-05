@@ -452,7 +452,7 @@ test.describe("Canlı widget (8.1–12.8)", () => {
   test("8.1 Europe/Amsterdam saat diliminde 2–9 Ocak seçimi 1–8 Ocak'a kaymaz (ana sayfa → sonuç → yenileme → üst çubuk → urlchange)", async ({ page }) => {
     await interceptWidget(page);
 
-    await page.goto("/", { waitUntil: "networkidle" });
+    await page.goto("/tr", { waitUntil: "networkidle" });
     const fromInput = page.getByLabel("Nereden").first();
     await fromInput.click();
     await page.getByRole("combobox", { name: "Nereden" }).first().click();

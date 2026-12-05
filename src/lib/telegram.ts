@@ -1,4 +1,4 @@
-// Fırsat yayınlandığında isteğe bağlı Telegram kanalına kısa mesaj + OG görseli gönderir.
+// Fırsat yayınlandığında isteğe bağlı Telegram kanalına kısa Felemenkçe (varsayılan) veya Türkçe mesaj + OG görseli gönderir.
 // Kapalı özellik: TELEGRAM_BOT_TOKEN veya TELEGRAM_CHANNEL_ID boşsa hiçbir şey yapmaz.
 import { siteUrl } from "../config/brand";
 import { coreCityByCode } from "../data/airports-core";
@@ -13,10 +13,13 @@ export type TelegramDealInput = Pick<
   toCity?: string;
 };
 
+export type TelegramLocale = "nl" | "tr";
+
 export type TelegramPostOptions = {
   token?: string;
   channelId?: string;
   baseUrl?: string;
+  locale?: TelegramLocale;
   fetchImpl?: typeof fetch;
 };
 
@@ -36,34 +39,48 @@ export function isTelegramConfigured(opts: Pick<TelegramPostOptions, "token" | "
   return Boolean(token && channelId);
 }
 
-/** Fırsat için Telegram `sendPhoto` gövdesi (OG görseli + kısa Türkçe açıklama). */
-export function buildDealTelegramPayload(deal: TelegramDealInput, baseUrl?: string): { photo: string; caption: string } {
+/** Fırsat için Telegram `sendPhoto` gövdesi (OG görseli + kısa Felemenkçe [varsayılan] veya Türkçe açıklama). */
+export function buildDealTelegramPayload(
+  deal: TelegramDealInput,
+  baseUrl?: string,
+  locale: TelegramLocale = "nl",
+): { photo: string; caption: string } {
   const base = (baseUrl ?? siteUrl()).replace(/\/$/, "");
-  const dealUrl = `${base}/firsatlar/${deal.id}`;
-  const photo = `${dealUrl}/opengraph-image`;
+  const isNl = locale === "nl";
+  const dealUrl = isNl ? `${base}/deals/${deal.id}` : `${base}/tr/firsatlar/${deal.id}`;
+  const photo = `${base}/${locale}/firsatlar/${deal.id}/opengraph-image`;
 
-  const fromCity = deal.fromCity || coreCityByCode(deal.origin, "tr");
-  const toCity = deal.toCity || coreCityByCode(deal.destination, "tr");
-  const trip = deal.return_date ? "Gidiş-dönüş" : "Tek yön";
-  const dates = formatRange(deal.depart, deal.return_date ?? undefined, "tr-TR");
+  const fromCity = deal.fromCity || coreCityByCode(deal.origin, locale);
+  const toCity = deal.toCity || coreCityByCode(deal.destination, locale);
+  const trip = deal.return_date ? (isNl ? "retour" : "Gidiş-dönüş") : isNl ? "enkele reis" : "Tek yön";
+  const intl = isNl ? "nl-NL" : "tr-TR";
+  const dates = formatRange(deal.depart, deal.return_date ?? undefined, intl);
   const priceEur = Math.round(deal.price_eur);
   const normalEur = Math.round(deal.median_eur);
   const pct = deal.median_eur > 0 ? Math.round(((deal.median_eur - deal.price_eur) / deal.median_eur) * 100) : 0;
 
   const priceLine =
     pct > 0 && normalEur > priceEur
-      ? `€${priceEur} · ${trip} (normalde €${normalEur}, %${pct} daha ucuz)`
-      : `€${priceEur} · ${trip}`;
+      ? isNl
+        ? `💶 €${priceEur} ${trip} (normaal €${normalEur} · ${pct}% goedkoper)`
+        : `💶 €${priceEur} · ${trip} (normalde €${normalEur}, %${pct} daha ucuz)`
+      : `💶 €${priceEur} ${trip}`;
 
   const lines = [
-    `${fromCity} → ${toCity} (${deal.origin} → ${deal.destination})`,
+    isNl
+      ? `✈️ Vluchtdeal gespot: ${fromCity} → ${toCity} (${deal.origin} → ${deal.destination})`
+      : `✈️ ${fromCity} → ${toCity} (${deal.origin} → ${deal.destination})`,
     priceLine,
-    `Tarih: ${dates}`,
+    isNl ? `📅 ${dates}` : `📅 Tarih: ${dates}`,
   ];
   if (deal.seen_at) {
-    lines.push(`Fiyat ${formatDayWithWeekday(deal.seen_at, "tr-TR")} tarihinde görüldü`);
+    lines.push(
+      isNl
+        ? `🕒 Gezien op ${formatDayWithWeekday(deal.seen_at, intl)}`
+        : `🕒 Fiyat ${formatDayWithWeekday(deal.seen_at, intl)} tarihinde görüldü`,
+    );
   }
-  lines.push("", dealUrl);
+  lines.push("", `👉 ${dealUrl}`);
 
   return { photo, caption: lines.join("\n") };
 }
@@ -79,7 +96,8 @@ export async function postDealToTelegram(
   const { token, channelId } = resolveConfig(opts);
   if (!token || !channelId) return { sent: false, reason: "unconfigured" };
 
-  const { photo, caption } = buildDealTelegramPayload(deal, opts.baseUrl);
+  const locale = opts.locale ?? ((process.env.TELEGRAM_LOCALE?.trim().toLowerCase() === "tr" ? "tr" : "nl") as TelegramLocale);
+  const { photo, caption } = buildDealTelegramPayload(deal, opts.baseUrl, locale);
   const fetchFn = opts.fetchImpl ?? fetch;
 
   try {

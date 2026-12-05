@@ -84,15 +84,26 @@ async function refreshServerCache() {
     return;
   }
   console.log(`[1/4] GET ${BASE}/api/cron/refresh-prices çağrılıyor...`);
-  const res = await fetch(`${BASE}/api/cron/refresh-prices`, {
-    headers: { authorization: `Bearer ${CRON_SECRET}` },
-    signal: AbortSignal.timeout(55_000),
-  });
-  const txt = await res.text();
-  if (!res.ok) {
-    throw new Error(`GET /api/cron/refresh-prices HTTP ${res.status}: ${txt.slice(0, 200)}`);
+  try {
+    const res = await fetch(`${BASE}/api/cron/refresh-prices`, {
+      headers: { authorization: `Bearer ${CRON_SECRET}` },
+      signal: AbortSignal.timeout(55_000),
+    });
+    const txt = await res.text();
+    if (res.status === 401) {
+      throw new Error(
+        `GET /api/cron/refresh-prices HTTP 401 (unauthorized): Cloudflare Workers dashboard'undaki CRON_SECRET ile GitHub Secrets CRON_SECRET eşleşmiyor!`,
+      );
+    }
+    if (!res.ok) {
+      console.warn(`  ! GET /api/cron/refresh-prices HTTP ${res.status} (${txt.slice(0, 200)}) — canlı Chrome doğrulaması yine de devam ediyor.`);
+      return;
+    }
+    console.log("  Sunucu önbelleği tazelendi:", txt.slice(0, 300));
+  } catch (err) {
+    if (err instanceof Error && err.message.includes("HTTP 401")) throw err;
+    console.warn("  ! Sunucu önbellek tazeleme uyarısı:", err instanceof Error ? err.message : err);
   }
-  console.log("  Sunucu önbelleği tazelendi:", txt.slice(0, 300));
 }
 
 async function selectTargets() {
@@ -231,6 +242,11 @@ async function main() {
     locale: "nl-NL",
     timezoneId: "Europe/Amsterdam",
   });
+  // Fiyat doğrulama botu GA4 ve Vercel Analytics verilerini kirletmesin
+  await ctx.route(
+    /googletagmanager\.com|google-analytics\.com|analytics\.google\.com|\/_vercel\/insights/,
+    (route) => route.abort(),
+  );
 
   for (const t of targets) {
     const page = await ctx.newPage();

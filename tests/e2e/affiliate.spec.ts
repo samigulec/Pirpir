@@ -32,7 +32,7 @@ test.describe("Ortaklık modu (sahte Travelpayouts sunucusu)", () => {
   test("Rota sayfası gerçek aylık grafik, veri olmayan ayda 'Fiyata bak' ve en ucuz tarihleri gösterir", async ({ page }) => {
     const errors = trackErrors(page);
     // Viyana → İstanbul derlemede statik üretilmediği için ortaklık sunucusunda ISR ile sahte Travelpayouts'tan dolar
-    await page.goto("/tr/ucuslar/viyana/istanbul", { waitUntil: "networkidle" });
+    await page.goto("/tr/ucuslar/wenen/istanbul", { waitUntil: "networkidle" });
 
     await expect(page.locator("h1")).toBeVisible();
     await expect(page.getByText(/Aviasales önbelleğinde/i)).toBeVisible();
@@ -45,12 +45,12 @@ test.describe("Ortaklık modu (sahte Travelpayouts sunucusu)", () => {
     await emptyMonth.click();
     await expect(page.getByText("Bu ay için kayıtlı fiyat yok")).toBeVisible();
 
-    // En ucuz tarihlerde görülme günü, Seç (searchHref) ve Fırsata git (goHref, src=route:viyana-istanbul) bulunur
+    // En ucuz tarihlerde görülme günü, Seç (searchHref) ve Fırsata git (goHref, src=route:wenen-istanbul) bulunur
     await expect(page.getByText(/tarihinde görüldü/i).first()).toBeVisible();
     const goLink = page.locator("a[href^='/git?']").first();
     await expect(goLink).toBeVisible();
     const href = (await goLink.getAttribute("href")) ?? "";
-    expect(href).toContain("src=route%3Aviyana-istanbul");
+    expect(href).toContain("src=route%3Awenen-istanbul");
 
     expect(errors).toEqual([]);
   });
@@ -81,7 +81,7 @@ test.describe("Ortaklık modu (sahte Travelpayouts sunucusu)", () => {
     const originUrl = baseURL ?? "http://localhost:3112";
     await context.addCookies([{ name: "market", value: "NL", url: originUrl }]);
     await page.setViewportSize({ width: 1280, height: 900 });
-    await page.goto("/", { waitUntil: "networkidle" });
+    await page.goto("/tr", { waitUntil: "networkidle" });
     await expect(page.locator("#populer")).toBeVisible();
     await expect(page.locator("#populer").getByText(/tarihinde görüldü/i).first()).toBeVisible();
     await expect(
@@ -244,20 +244,20 @@ test.describe("Ortaklık modu (sahte Travelpayouts sunucusu)", () => {
     };
     const ok = await postDealToTelegram(sample, {
       token: "test-bot-token",
-      channelId: "@flypirpir_test",
-      baseUrl: "https://flypirpir.nl",
+      channelId: "@vluchtdeal_test",
+      baseUrl: "https://www.vluchtdeal.nl",
       fetchImpl: okFetch,
     });
     expect(ok).toEqual({ sent: true });
     expect(capturedUrl).toBe("https://api.telegram.org/bottest-bot-token/sendPhoto");
-    expect(capturedBody.chat_id).toBe("@flypirpir_test");
-    expect(capturedBody.photo).toBe("https://flypirpir.nl/firsatlar/11111111-2222-3333-4444-555555555555/opengraph-image");
-    expect(capturedBody.caption).toContain("Amsterdam → İstanbul (AMS → IST)");
+    expect(capturedBody.chat_id).toBe("@vluchtdeal_test");
+    expect(capturedBody.photo).toBe("https://www.vluchtdeal.nl/nl/firsatlar/11111111-2222-3333-4444-555555555555/opengraph-image");
+    expect(capturedBody.caption).toContain("Amsterdam → Istanbul (AMS → IST)");
     expect(capturedBody.caption).toContain("€110");
-    expect(capturedBody.caption).toContain("normalde €200");
-    expect(capturedBody.caption).toContain("7 – 12 Şubat");
-    expect(capturedBody.caption).toContain("9 Oca tarihinde görüldü");
-    expect(capturedBody.caption).toContain("https://flypirpir.nl/firsatlar/11111111-2222-3333-4444-555555555555");
+    expect(capturedBody.caption).toContain("normaal €200");
+    expect(capturedBody.caption).toContain("7 – 12 feb");
+    expect(capturedBody.caption).toContain("Gezien op");
+    expect(capturedBody.caption).toContain("https://www.vluchtdeal.nl/deals/11111111-2222-3333-4444-555555555555");
 
     // 3. API 500 ya da ağ hatası yayınlamayı engellemez (hata fırlatmaz)
     const errRes = await postDealToTelegram(sample, {
@@ -458,12 +458,45 @@ test.describe("Ortaklık modu (sahte Travelpayouts sunucusu)", () => {
     const dlmHtml = await (await request.get("/vluchten/amsterdam/dalaman", { headers: { "accept-language": "" } })).text();
     expect(dlmHtml).toContain("Dalaman Turkije");
 
+    // Havayolu SEO hub sayfaları (Corendon, Transavia, Pegasus, SunExpress)
+    for (const [slug, label] of [
+      ["corendon", "Corendon"],
+      ["transavia", "Transavia"],
+      ["pegasus", "Pegasus"],
+      ["sunexpress", "SunExpress"],
+    ] as const) {
+      await page.goto(`/vliegtickets/${slug}`, { waitUntil: "networkidle" });
+      await expect(page.locator("html")).toHaveAttribute("lang", "nl");
+      await expect(page.locator("h1")).toContainText(label);
+      await expect(page.locator('script[type="application/ld+json"]')).toHaveCount(2);
+      await expect(page.locator('meta[property="og:locale"]')).toHaveAttribute("content", "nl_NL");
+      await expect(page.locator('meta[property="og:image"]')).toHaveAttribute("content", /\/og\/home-nl\.png$/);
+    }
+
+    // Eski Türkçe şehir slug'larından kanonik Felemenkçe slug'lara kalıcı 301 yönlendirme
+    for (const [oldPath, expectedPath] of [
+      ["/vluchten/eindhoven/barselona", "/vluchten/eindhoven/barcelona"],
+      ["/vluchten/rotterdam/lizbon", "/vluchten/rotterdam/lissabon"],
+      ["/vluchten/bruksel/atina", "/vluchten/brussel/athene"],
+      ["/tr/ucuslar/viyana/istanbul", "/tr/ucuslar/wenen/istanbul"],
+    ] as const) {
+      const redir = await request.get(oldPath, { maxRedirects: 0 });
+      expect(redir.status(), `${oldPath} 301`).toBe(301);
+      expect(redir.headers()["location"], `${oldPath} location`).toContain(expectedPath);
+    }
+
     const sm = await (await request.get("/sitemap.xml")).text();
     expect(sm).toContain("/vanaf/eindhoven");
     expect(sm).toContain("/vanaf/dusseldorf");
     expect(sm).toContain("/bestemmingen/curacao");
     expect(sm).toContain("/bestemmingen/spanje");
     expect(sm).toContain("/vluchten/amsterdam/curacao");
+    expect(sm).toContain("/vluchten/eindhoven/barcelona");
+    expect(sm).toContain("/vluchten/rotterdam/lissabon");
+    expect(sm).toContain("/vliegtickets/corendon");
+    expect(sm).toContain("/vliegtickets/transavia");
+    expect(sm).toContain("/vliegtickets/pegasus");
+    expect(sm).toContain("/vliegtickets/sunexpress");
 
     expect(errors).toEqual([]);
   });

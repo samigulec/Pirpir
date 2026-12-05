@@ -1,0 +1,25 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "vluchtdeal",
+  "main": "worker.ts",
+  "compatibility_date": "2026-12-01",
+  "compatibility_flags": ["nodejs_compat", "global_fetch_strictly_public"],
+  "assets": {
+    "directory": ".open-next/assets",
+    "binding": "ASSETS"
+  },
+  "services": [
+    { "binding": "WORKER_SELF_REFERENCE", "service": "vluchtdeal" }
+  ],
+  // Sayfa önbelleği (KV: vluchtdeal-cache)
+  "kv_namespaces": [
+    { "binding": "NEXT_INC_CACHE_KV", "id": "a92f463464f14cfa9b16321bdb67e6aa" }
+  ],
+  // Eski vercel.json cron'ları (UTC): 05:00 fiyat alarmları, 06:00 fırsat taraması
+  "triggers": {
+    "crons": ["0 5 * * *", "0 6 * * *"]
+  },
+  // Variabelen uit het dashboard (bijv. ADMIN_EMAILS) niet wissen bij deploy
+  "keep_vars": true,
+  "observability": { "enabled": true }
+}

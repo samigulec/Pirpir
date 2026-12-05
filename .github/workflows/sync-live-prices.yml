@@ -2,7 +2,7 @@ name: Sync Live Card Prices
 
 on:
   schedule:
-    # Her 6 saatte bir (00:17, 06:17, 12:17, 18:17 UTC) öncelikli 5 hub'ın canlı fiyatlarını günceller
+    # Her 6 saatte bir (00:17, 06:17, 12:17, 18:17 UTC, main) öncelikli 5 hub'ın canlı fiyatlarını günceller
     - cron: "17 0,6,12,18 * * *"
   workflow_dispatch:
     inputs:

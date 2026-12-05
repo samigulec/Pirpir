@@ -17,20 +17,26 @@ function futureDate(daysAhead: number): string {
 }
 
 test.describe("Ana sayfalar ve gezinme", () => {
-  test("Ana sayfa (TR ve EN) hatasız açılır", async ({ page }) => {
+  test("Ana sayfa (NL, TR ve EN) hatasız açılır", async ({ page }) => {
     const errors = trackErrors(page);
 
+    // Kök (/) tarayıcı dili tr-TR olsa bile her zaman Hollandaca (nl) açılır
     await page.goto("/", { waitUntil: "networkidle" });
+    await expect(page.locator("html")).toHaveAttribute("lang", "nl");
     await expect(page.locator("h1")).toBeVisible();
     await expect(page.locator("#populer")).toBeVisible();
 
-    // Kategori filtresi: Tümü / Türkiye / Avrupa / Deniz & güneş / Şehir turu
-    for (const label of ["Türkiye", "Avrupa", "Deniz & güneş", "Şehir turu", "Tümü"]) {
+    // Kategori filtresi (NL): Turkije / Europa / Zon & zee / Stedentrips / Alles
+    for (const label of ["Turkije", "Europa", "Zon & zee", "Stedentrips", "Alles"]) {
       const tab = page.getByRole("tab", { name: label });
       await tab.click();
       await expect(tab).toHaveAttribute("aria-selected", "true");
       await expect(page.locator("#populer a").first()).toBeVisible();
     }
+
+    await page.goto("/tr", { waitUntil: "networkidle" });
+    await expect(page.locator("html")).toHaveAttribute("lang", "tr");
+    await expect(page.locator("h1")).toBeVisible();
 
     await page.goto("/en", { waitUntil: "networkidle" });
     await expect(page.locator("h1")).toBeVisible();
@@ -41,7 +47,7 @@ test.describe("Ana sayfalar ve gezinme", () => {
 
   test("Arama kutusundan sonuç sayfasına tam akış (şehir → öneri → takvim → Bilet bul)", async ({ page }) => {
     const errors = trackErrors(page);
-    await page.goto("/", { waitUntil: "networkidle" });
+    await page.goto("/tr", { waitUntil: "networkidle" });
 
     // Nereye alanına şehir yaz ve öneriden seç
     const toInput = page.getByLabel("Nereye", { exact: true }).first();
@@ -154,12 +160,12 @@ test.describe("İçerik, yönlendirme ve güvenlik kontrolleri", () => {
     await expect(page.getByRole("heading", { name: /Hangi havalimanı/i })).toHaveCount(0);
     await expect(page.getByRole("heading", { name: /için ipuçları/i })).toHaveCount(0);
 
-    // Ana sayfadaki Popüler rotalar iç bağlantıları rota sayfalarına gider
+    // Ana sayfadaki Popüler rotalar iç bağlantıları Hollandaca rota sayfalarına gider
     await page.goto("/", { waitUntil: "networkidle" });
     const routeLinks = page.locator("#rotalar a");
     expect(await routeLinks.count()).toBeGreaterThanOrEqual(5);
     const firstHref = (await routeLinks.first().getAttribute("href")) ?? "";
-    expect(firstHref).toMatch(/^\/tr\/ucuslar\//);
+    expect(firstHref).toMatch(/^\/vluchten\//);
 
     // Sitemap TR koridorlarını içerir; bilinmeyen rota 404 döner
     const sm = await (await request.get("/sitemap.xml")).text();
@@ -247,9 +253,29 @@ test.describe("İçerik, yönlendirme ve güvenlik kontrolleri", () => {
 
   test("SEO temelleri: canonical, 7 dil hreflang + x-default, FAQPage, BreadcrumbList (Offer yok) ve rota OG PNG", async ({ page, request }) => {
     // 1. Ana sayfa: canonical, 7 dil + x-default, FAQPage JSON-LD (Offer yok)
+    // Türkçe tarayıcı / WhatsApp önizlemesi veya eski NEXT_LOCALE=tr çerezi ile bile "/" her zaman Hollandaca (200, nl) açılmalı!
     const defaultRoot = await request.get("/", { maxRedirects: 0, headers: { "accept-language": "" } });
     expect(defaultRoot.status()).toBe(200);
     expect(await defaultRoot.text()).toContain('<html lang="nl"');
+
+    const trAcceptRoot = await request.get("/", {
+      maxRedirects: 0,
+      headers: { "accept-language": "tr-TR,tr;q=0.9,en-US;q=0.8", cookie: "NEXT_LOCALE=tr" },
+    });
+    expect(trAcceptRoot.status()).toBe(200);
+    const trAcceptHtml = await trAcceptRoot.text();
+    expect(trAcceptHtml).toContain('<html lang="nl"');
+    expect(trAcceptHtml).toContain('property="og:locale" content="nl_NL"');
+    expect(trAcceptHtml).toContain("/og/home-nl.png");
+
+    // 1b. Paylaşılan tüm Hollandaca iniş sayfalarında og:image + og:locale="nl_NL" eksiksiz olmalı
+    for (const nlPath of ["/vanaf/eindhoven", "/bestemmingen/spanje", "/deals", "/vakanties/zomervakantie"]) {
+      const r = await request.get(nlPath, { maxRedirects: 0, headers: { "accept-language": "tr-TR,tr;q=0.9" } });
+      expect(r.status(), `${nlPath} status`).toBe(200);
+      const html = await r.text();
+      expect(html, `${nlPath} og:locale`).toContain('property="og:locale" content="nl_NL"');
+      expect(html, `${nlPath} og:image`).toContain("/og/home-nl.png");
+    }
 
     await page.goto("/", { waitUntil: "networkidle" });
     await expect(page.locator('link[rel="canonical"]')).toHaveAttribute("href", /.+/);

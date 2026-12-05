@@ -16,7 +16,7 @@ import { intlLocale } from "@/lib/intl";
 import { airlineName } from "@/lib/providers/travelpayouts";
 import { cachedRouteMonthly, routeSlugsForCodes } from "@/lib/route-data";
 import { addDays, searchHref, todayIso } from "@/lib/search";
-import { absoluteUrl, alternatesFor, safeJsonLd } from "@/lib/seo";
+import { absoluteUrl, alternatesFor, safeJsonLd, socialMeta } from "@/lib/seo";
 
 type Params = { locale: string; sezon: string };
 
@@ -50,12 +50,12 @@ export async function generateMetadata({ params }: { params: Promise<Params> }):
   if (!spec) return {};
   const title = pick(spec.metaTitle, locale);
   const description = pick(spec.metaDescription, locale);
+  const href = { pathname: "/tatiller/[sezon]" as const, params: { sezon } };
   return {
     title,
     description,
-    alternates: alternatesFor({ pathname: "/tatiller/[sezon]", params: { sezon } }, locale),
-    openGraph: { title, description },
-    twitter: { card: "summary_large_image", title, description },
+    alternates: alternatesFor(href, locale),
+    ...socialMeta({ href, locale, title, description }),
   };
 }
 
@@ -212,6 +212,7 @@ export default async function HolidaySeasonPage({
                     params: { sezon },
                     ...(hub === "AMS" ? {} : { query: { from: hub } }),
                   }}
+                  rel={hub !== "AMS" ? "nofollow" : undefined}
                   aria-current={active ? "page" : undefined}
                   className={`inline-flex min-h-[40px] items-center rounded-pill border-2 border-solid px-4 py-1.5 font-display text-sm font-semibold no-underline transition-colors ${
                     active

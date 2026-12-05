@@ -16,6 +16,7 @@ import { paxTotal, searchHref, todayIso, type MultiQuery } from "@/lib/search";
 import { ResultsSearchBar } from "@/components/results/ResultsSearchBar";
 import { cheapestWithBags } from "@/lib/extras";
 import { Pirpir } from "@/components/characters";
+import { TripExtras } from "@/components/route/TripExtras";
 import { flexQueries, parseSearch, validateSearchServer } from "@/lib/search-server";
 import type { Offer } from "@/lib/providers/types";
 
@@ -137,6 +138,17 @@ export default async function ResultsPage({
             {/* Ana liste canlı uçuşlar: sunucudaki kayıtlı fiyat aramasını beklemeden hemen başlar */}
             {/* Anahtarsız: widget kendi şeridinden başka güne geçince adres güncellenir, widget yerinde kalır */}
             {isLiveList && <LiveWidget q={q} widgetId={widgetId} />}
+            {/* İsteğe bağlı otel & araç kiralama ortaklık kartları (yalnızca TP_HOTEL_URL / TP_CAR_URL tanımlıysa çizilir) */}
+            {q.to.length === 1 && (
+              <TripExtras
+                city={toCity}
+                iata={q.to[0].replace(/^city:/i, "").toUpperCase()}
+                checkin={q.date}
+                checkout={q.returnDate || undefined}
+                locale={locale}
+                compact
+              />
+            )}
           </>
         )}
       </main>
