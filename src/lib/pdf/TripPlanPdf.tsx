@@ -1,45 +1,24 @@
-import { Circle, Document, Ellipse, Font, Image, Page, Path, Rect, StyleSheet, Svg, Text, View, renderToBuffer } from "@react-pdf/renderer";
-import { fontDataUrl } from "@/lib/font-file";
+import { Circle, Document, Ellipse, Font, Image, Page, Path, Rect, StyleSheet, Svg, Text, View } from "@react-pdf/renderer";
 
+// PDF tarayıcıda çizilir (src/lib/pdf/client.tsx). Cloudflare Workers'ta react-pdf'in yerleşim motoru
+// (Yoga, WebAssembly) çalışamadığı için sunucu yalnız veriyi hazırlar (/api/bilet-plan).
 // PDF'te tarayıcı yazı tipleri yok: Türkçe harfleri ve ₺ simgesini içeren Nunito dosyaları gömülür.
 // (Fredoka'nın dosyasında ğ, ş, İ ve ₺ olmadığı için başlıklarda da Nunito kullanılır.)
-// Dosyalar data URL olarak verilir: hem Node sunucusunda hem Cloudflare Workers'ta (disk yok) çalışır.
-const FONT_FILES = [
+export const PLAN_FONT_FILES = [
   ["Nunito_400Regular.ttf", 400],
   ["Nunito_600SemiBold.ttf", 600],
   ["Nunito_700Bold.ttf", 700],
   ["Nunito_800ExtraBold.ttf", 800],
 ] as const;
 
-async function registerFonts() {
-  const fonts = await Promise.all(
-    FONT_FILES.map(async ([file, fontWeight]) => {
-      const src = await fontDataUrl(file);
-      if (!src) throw new Error(`PDF yazı tipi yüklenemedi: ${file}`);
-      return { src, fontWeight };
-    }),
-  );
-  Font.register({ family: "Nunito", fonts });
+/** Nunito'yu verilen adreslerle kaydeder (tarayıcıda /fonts/…). Önceki kayıt silinir: paylaşılan yazı tipi
+ *  nesneleri sonraki PDF'lerde bazı harflerin kaybolmasına yol açıyordu. */
+export function registerPlanFonts(srcFor: (file: string) => string) {
+  delete Font.getRegisteredFonts().Nunito;
+  Font.register({ family: "Nunito", fonts: PLAN_FONT_FILES.map(([file, fontWeight]) => ({ src: srcFor(file), fontWeight })) });
 }
 // Kelimeler hecelenmesin (tire eklenmesin)
 Font.registerHyphenationCallback((word) => [word]);
-
-let queue: Promise<unknown> = Promise.resolve();
-
-/**
- * PDF'i çizer. Yazı tipi nesneleri belgeler arasında paylaşılınca sonraki PDF'lerde bazı harflerin
- * kaybolduğu görüldü; bu yüzden çizimler sırayla yapılır ve yazı tipleri her seferinde dosyadan taze yüklenir.
- */
-export function renderPlanPdf(d: PlanData): Promise<Buffer> {
-  const run = queue.then(async () => {
-    // Yalnız kendi yazı tipimiz yenilenir (varsayılan Helvetica kayıtlı kalmalı)
-    delete Font.getRegisteredFonts().Nunito;
-    await registerFonts();
-    return renderToBuffer(<TripPlanPdf d={d} />);
-  });
-  queue = run.catch(() => undefined);
-  return run;
-}
 
 const C = {
   ink: "#1E2A44",

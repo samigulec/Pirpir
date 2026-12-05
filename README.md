@@ -171,7 +171,7 @@ flowchart LR
   A --> B["src/lib/bookings.ts"]
   B --> S[("Supabase<br/>auth + Postgres with RLS")]
   B --> C[("Browser cookie<br/>demo mode")]
-  A --> PDF["/api/bilet-pdf<br/>react-pdf travel plan"]
+  A --> PDF["/api/bilet-plan<br/>travel plan data (PDF drawn in browser)"]
   A --> ICS["/api/takvim<br/>.ics reminders"]
 ```
 

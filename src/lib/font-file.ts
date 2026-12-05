@@ -37,10 +37,3 @@ export function loadFontFile(file: string): Promise<ArrayBuffer | null> {
   }
   return p;
 }
-
-/** react-pdf için: yazı tipini data URL olarak verir (diske bağlı değil). */
-export async function fontDataUrl(file: string): Promise<string | null> {
-  const buf = await loadFontFile(file);
-  if (!buf) return null;
-  return `data:font/ttf;base64,${Buffer.from(buf).toString("base64")}`;
-}
