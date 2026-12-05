@@ -1,0 +1,7 @@
+{
+  "name": "@swc/core",
+  "version": "1.16.18",
+  "description": "Stub: next-intl laadt @swc/core alleen voor berichtextractie (niet gebruikt). De echte native addon faalt in de Cloudflare build-omgeving.",
+  "main": "index.js",
+  "license": "MIT"
+}
