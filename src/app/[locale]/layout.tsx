@@ -54,16 +54,13 @@ export default async function LocaleLayout({
   return (
     <html lang={locale} className={`${fredoka.variable} ${baloo.variable} ${nunito.variable}`}>
       <head>
-        {/* Yalnızca gerçek Vercel canlı yayınında (VERCEL_ENV=production) yükle: yerel testler ve preview'lar GA4'ü kirletmesin */}
-        {process.env.VERCEL_ENV === "production" && (
-          <>
-            <script async src="https://www.googletagmanager.com/gtag/js?id=G-DWSDH6GMSF" />
-            <script
-              dangerouslySetInnerHTML={{
-                __html: `window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config','G-DWSDH6GMSF');`,
-              }}
-            />
-          </>
+        {/* Yalnızca gerçek canlı alan adında (vluchtdeal.nl / www.vluchtdeal.nl) yükle: Cloudflare/Vercel fark etmez, localhost E2E ve preview'lar GA4'ü kirletmez */}
+        {process.env.NODE_ENV === "production" && (
+          <script
+            dangerouslySetInnerHTML={{
+              __html: `(function(){var h=location.hostname;if(h!=="www.vluchtdeal.nl"&&h!=="vluchtdeal.nl")return;window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}window.gtag=gtag;gtag('js',new Date());gtag('config','G-DWSDH6GMSF');var s=document.createElement('script');s.async=true;s.src='https://www.googletagmanager.com/gtag/js?id=G-DWSDH6GMSF';document.head.appendChild(s);})();`,
+            }}
+          />
         )}
       </head>
       <body>
