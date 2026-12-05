@@ -11,9 +11,9 @@
   "services": [
     { "binding": "WORKER_SELF_REFERENCE", "service": "vluchtdeal" }
   ],
-  // Sayfa önbelleği. İlk kurulumda: npx wrangler kv namespace create NEXT_INC_CACHE_KV  → çıkan id'yi buraya yaz
+  // Sayfa önbelleği (KV: vluchtdeal-cache)
   "kv_namespaces": [
-    { "binding": "NEXT_INC_CACHE_KV", "id": "BURAYA_KV_ID" }
+    { "binding": "NEXT_INC_CACHE_KV", "id": "a92f463464f14cfa9b16321bdb67e6aa" }
   ],
   // Eski vercel.json cron'ları (UTC): 05:00 fiyat alarmları, 06:00 fırsat taraması
   "triggers": {
