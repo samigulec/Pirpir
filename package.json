@@ -13,7 +13,7 @@
     "sync:prices": "node scripts/sync-live-prices.mjs",
     "svg": "node scripts/svg-to-tsx.mjs",
     "airports": "node scripts/build-airports.mjs",
-    "cf:build": "mkdir -p -m 700 .swc-native && SWC_NATIVE_BINDING_CACHE=$PWD/.swc-native opennextjs-cloudflare build",
+    "cf:build": "SWC_NATIVE_BINDING_CACHE=$(mktemp -d) opennextjs-cloudflare build",
     "cf:preview": "npm run cf:build && opennextjs-cloudflare preview",
     "cf:deploy": "opennextjs-cloudflare deploy",
     "cf:typegen": "wrangler types --env-interface CloudflareEnv cloudflare-env.d.ts"
