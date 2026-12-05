@@ -234,6 +234,7 @@ export default async function CountryHubPage({
                       params: { ulke },
                       ...(hub !== "AMS" ? { query: { from: hub } } : {}),
                     }}
+                    rel={hub !== "AMS" ? "nofollow" : undefined}
                     aria-current={active ? "page" : undefined}
                     className={`inline-flex min-h-[40px] items-center rounded-pill border-2 border-solid px-4 py-1.5 text-sm font-extrabold no-underline transition-colors ${
                       active
@@ -299,7 +300,7 @@ export default async function CountryHubPage({
                   )}
 
                   <div className="flex flex-wrap items-center justify-between gap-2 border-0 border-t border-solid border-line pt-3">
-                    <Link href={liveUrl} className="text-sm font-extrabold text-primary no-underline hover:underline">
+                    <Link href={liveUrl} rel="nofollow" className="text-sm font-extrabold text-primary no-underline hover:underline">
                       {pick(UI.seeLive, locale)}
                     </Link>
                     {c.routeSlugs && (

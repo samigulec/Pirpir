@@ -212,6 +212,7 @@ export default async function HolidaySeasonPage({
                     params: { sezon },
                     ...(hub === "AMS" ? {} : { query: { from: hub } }),
                   }}
+                  rel={hub !== "AMS" ? "nofollow" : undefined}
                   aria-current={active ? "page" : undefined}
                   className={`inline-flex min-h-[40px] items-center rounded-pill border-2 border-solid px-4 py-1.5 font-display text-sm font-semibold no-underline transition-colors ${
                     active

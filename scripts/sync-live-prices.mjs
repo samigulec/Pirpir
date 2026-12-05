@@ -231,6 +231,11 @@ async function main() {
     locale: "nl-NL",
     timezoneId: "Europe/Amsterdam",
   });
+  // Fiyat doğrulama botu GA4 ve Vercel Analytics verilerini kirletmesin
+  await ctx.route(
+    /googletagmanager\.com|google-analytics\.com|analytics\.google\.com|\/_vercel\/insights/,
+    (route) => route.abort(),
+  );
 
   for (const t of targets) {
     const page = await ctx.newPage();

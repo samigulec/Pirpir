@@ -236,6 +236,7 @@ export default async function AirlineHubPage({
                   <Link
                     key={hub}
                     href={{ pathname: "/havayollari/[havayolu]", params: { havayolu }, query: { from: hub } }}
+                    rel="nofollow"
                     className={`inline-flex min-h-[42px] items-center gap-1.5 rounded-pill px-4 py-1.5 text-sm font-extrabold no-underline transition-colors ${
                       active
                         ? "bg-primary text-white"
@@ -306,6 +307,7 @@ export default async function AirlineHubPage({
                   <div className="flex flex-wrap items-center gap-2 pt-1">
                     <Link
                       href={liveSearchUrl}
+                      rel="nofollow"
                       className="inline-flex min-h-[40px] flex-1 items-center justify-center rounded-pill bg-primary px-4 text-sm font-extrabold text-white no-underline hover:bg-primary-dark"
                     >
                       {pick(UI.ctaLive, locale)}

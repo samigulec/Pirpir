@@ -54,7 +54,8 @@ export default async function LocaleLayout({
   return (
     <html lang={locale} className={`${fredoka.variable} ${baloo.variable} ${nunito.variable}`}>
       <head>
-        {process.env.NODE_ENV === "production" && (
+        {/* Yalnızca gerçek Vercel canlı yayınında (VERCEL_ENV=production) yükle: yerel testler ve preview'lar GA4'ü kirletmesin */}
+        {process.env.VERCEL_ENV === "production" && (
           <>
             <script async src="https://www.googletagmanager.com/gtag/js?id=G-DWSDH6GMSF" />
             <script
